@@ -1,0 +1,1457 @@
+{% extends "website/website_base.html" %}
+{% load static %}
+{% block title %}Create Complaint{% endblock %}
+{% block extra_head %}
+
+<style>
+  .complaint-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .form-label-premium {
+    font-size: 13px;
+    font-weight: 300;
+    color: #475569;
+    text-transform: none;
+    letter-spacing: normal;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+
+  .input-group-premium {
+    position: relative;
+    margin-bottom: 0.35rem;
+  }
+
+  .input-group-premium i:not(.bi-chevron-down) {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ca8a04;
+    font-size: 0.9rem;
+    opacity: 0.7;
+    z-index: 5;
+  }
+
+  .form-control-premium {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.7rem 1.1rem 0.7rem 0.8rem;
+    font-size: 12px;
+    font-weight: 500;
+    color: #0f172a;
+    transition: all 0.25s ease;
+    width: 100%;
+  }
+
+  .input-group-premium .form-control-premium,
+  .input-group-premium .form-control-premium:focus,
+  .input-group-premium .form-control-premium:hover,
+  .input-group-premium .form-control-premium:active,
+  .input-group-premium .form-control-premium.is-invalid {
+    padding-left: 2.8rem !important;
+  }
+
+  .form-control-premium:focus {
+    border-color: #ca8a04;
+    box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.1);
+    background: #fff;
+    outline: none;
+  }
+
+  .form-control-premium::placeholder {
+    color: #94a3b8 !important;
+    opacity: 0.8;
+  }
+
+  .history-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+  }
+
+  .history-item:hover {
+    border-color: #ca8a04;
+    transform: translateX(4px);
+  }
+
+  /* Custom Select Box */
+  .custom-select-wrapper {
+    position: relative;
+  }
+
+  .politician-dropdown-box {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    z-index: 2060;
+    margin-top: 0;
+    overflow: hidden;
+    animation: slideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-10px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .politician-list-scroll {
+    max-height: 350px;
+    overflow-y: auto;
+  }
+
+  .politician-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f8fafc;
+  }
+
+  .politician-item:hover {
+    background: #f8fafc;
+  }
+
+  .politician-item.selected {
+    background: #f0f7ff;
+  }
+
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
+  /* ===== REGION CUSTOM DROPDOWN ===== */
+  .region-select-wrapper {
+    position: relative;
+  }
+
+  .custom-select-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    z-index: 2060;
+    overflow: hidden;
+    animation: slideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .custom-select-menu-scroll {
+    max-height: 280px;
+    overflow-y: auto;
+  }
+
+  .custom-select-item {
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    border-bottom: 1px solid #f8fafc;
+    font-size: 13px;
+    color: #0f172a;
+    font-weight: 400;
+  }
+
+  .custom-select-item:last-child {
+    border-bottom: none;
+  }
+
+  .custom-select-item:hover {
+    background: #f8fafc;
+  }
+
+  .custom-select-item.selected {
+    background: #fffbeb;
+    color: #92400e;
+    font-weight: 600;
+  }
+
+  .custom-select-item .item-check {
+    margin-left: auto;
+    color: #ca8a04;
+    font-size: 0.85rem;
+    display: none;
+  }
+
+  .custom-select-item.selected .item-check {
+    display: inline;
+  }
+
+  /* SMALL PREVIEW */
+  #previewLinkBox {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.75rem;
+    transition: all 0.25s ease;
+  }
+
+  #previewLinkBox:hover {
+    border-color: #ca8a04;
+    box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.1);
+  }
+
+  /* IMAGE */
+  .preview-img {
+    width: 70px;
+    height: 70px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+  }
+
+  /* RESPONSIVE OVERRIDES */
+  @media (max-width: 991px) {
+    .complaint-shell {
+      padding: 0.5rem 1rem 3rem !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .complaint-shell .d-flex.align-items-center.justify-content-between {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 1rem !important;
+    }
+
+    .status-badge-premium {
+      width: 100%;
+      justify-content: center;
+    }
+
+    #submitComplaintBtn {
+      width: 100% !important;
+      min-width: auto !important;
+      padding: 1rem !important;
+    }
+  }
+
+  /* PREMIUM VALIDATION STYLES */
+  .invalid-feedback-premium {
+    display: none;
+    font-size: 11px;
+    color: #ef4444;
+    margin-top: 5px;
+    font-weight: 500;
+    align-items: center;
+    gap: 6px;
+    padding-left: 0.25rem;
+    animation: premiumFeedbackFade 0.25s ease-out;
+  }
+
+  .input-group-premium:has(.is-invalid) ~ .invalid-feedback-premium,
+  .custom-select-wrapper.is-invalid ~ .invalid-feedback-premium,
+  .form-control-premium.is-invalid ~ .invalid-feedback-premium,
+  .is-invalid ~ .invalid-feedback-premium {
+    display: flex !important;
+  }
+
+  @keyframes premiumFeedbackFade {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .form-control-premium.is-invalid {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+    background-image: none !important;
+  }
+
+  .custom-select-wrapper.is-invalid .form-control-premium {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+  }
+
+  .status-badge-premium {
+    background: #f0fdf4;
+    border: 1px solid #dcfce7;
+    color: #166534;
+    padding: 0.4rem 0.8rem;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Toast Premium Styles */
+  .toast-premium {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 16px;
+    box-shadow:
+      0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    min-width: 320px;
+    max-width: 420px;
+    position: relative;
+    overflow: hidden;
+    animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .toast-premium.error {
+    border-left: 4px solid #ef4444;
+  }
+
+  .toast-premium.success {
+    border-left: 4px solid #ca8a04;
+  }
+
+  .toast-premium-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .toast-icon {
+    font-size: 1.25rem;
+  }
+
+  .toast-premium.error .toast-icon {
+    color: #ef4444;
+  }
+
+  .toast-premium.success .toast-icon {
+    color: #ca8a04;
+  }
+
+  .toast-content {
+    flex-grow: 1;
+  }
+
+  .toast-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #0f172a;
+    margin-bottom: 2px;
+  }
+
+  .toast-message {
+    font-size: 12px;
+    font-weight: 400;
+    color: #475569;
+    line-height: 1.4;
+  }
+
+  .toast-close-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 0;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+  }
+
+  .toast-close-btn:hover {
+    color: #475569;
+  }
+
+  .toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: #ca8a04;
+    width: 100%;
+    animation: toastProgress 4s linear forwards;
+  }
+
+  .toast-premium.error .toast-progress {
+    background: #ef4444;
+  }
+
+  @keyframes toastSlideIn {
+    from {
+      transform: translateX(120%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes toastFadeOut {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(120%);
+      opacity: 0;
+    }
+  }
+
+  .toast-fade-out {
+    animation: toastFadeOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes toastProgress {
+    from {
+      width: 100%;
+    }
+    to {
+      width: 0%;
+    }
+  }
+
+  /* File upload area */
+  .file-upload-area {
+    border: 2px dashed #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    text-align: center;
+    transition: all 0.25s ease;
+    cursor: pointer;
+  }
+
+  .file-upload-area:hover,
+  .file-upload-area.dragover {
+    border-color: #ca8a04;
+    background: rgba(202, 138, 4, 0.03);
+  }
+</style>
+
+{% endblock %}
+
+{% block content %}
+
+<!-- Toast Container -->
+<div
+  id="toast-container"
+  class="position-fixed top-0 end-0 p-3"
+  style="z-index: 9999"
+></div>
+
+<section class="container-fluid px-4 pt-0 pb-5 complaint-shell">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1
+        class="text-slate-900 fw-black mb-1"
+        style="
+          font-size: 16px;
+          letter-spacing: -0.01em;
+          text-transform: uppercase;
+        "
+      >
+        Create Complaint
+      </h1>
+      <p class="text-slate-500 mb-0" style="font-size: 12px; font-weight: 300">
+        Initiate a formal grievance protocol for regional administrative review.
+      </p>
+    </div>
+    <div class="d-flex gap-3">
+      <div
+        class="status-badge-premium"
+        style="font-size: 11px; padding: 0.3rem 0.7rem"
+      >
+        <i class="bi bi-shield-check"></i>
+        Formal Protocol Active
+      </div>
+    </div>
+  </div>
+
+  <form
+    id="complaintForm"
+    method="post"
+    enctype="multipart/form-data"
+    action="/new_complaint/"
+    class="bg-white border border-slate-100 rounded-4 p-3 p-xl-4 shadow-sm"
+    novalidate
+  >
+    {% csrf_token %}
+
+    <input type="hidden" name="progress" value="0" />
+    <input type="hidden" name="start_date" id="start_date" />
+
+    <div class="row g-4">
+      <!-- LEFT COLUMN: Primary Details -->
+      <div class="col-xl-8">
+        <div class="row g-3">
+          <!-- LEADER SELECT -->
+          <div class="col-md-6">
+            <label class="form-label-premium"
+              >Select Leader <span class="text-danger">*</span></label
+            >
+            <div class="custom-select-wrapper" id="politicianSelectWrapper">
+              <div class="input-group-premium">
+                <i class="bi bi-person-bounding-box"></i>
+                <div
+                  id="selectedPoliticianDisplay"
+                  class="form-control-premium d-flex align-items-center gap-3 cursor-pointer"
+                  onclick="togglePoliticianDropdown()"
+                >
+                  <img
+                    id="selectedPoliticianImg"
+                    src="{% static 'images/default_user.png' %}"
+                    class="rounded-circle"
+                    style="
+                      width: 24px;
+                      height: 24px;
+                      object-fit: cover;
+                      display: none;
+                    "
+                  />
+                  <span
+                    id="selectedPoliticianName"
+                    class="text-slate-400"
+                    style="font-size: 12px; font-weight: 300"
+                    >Search Leader...</span
+                  >
+                  <i
+                    id="politicianDropdownArrow"
+                    class="bi bi-chevron-down ms-auto text-slate-400"
+                    style="
+                      position: static;
+                      font-size: 0.8rem;
+                      transition:
+                        transform 0.2s ease,
+                        color 0.2s ease;
+                    "
+                  ></i>
+                </div>
+              </div>
+
+              <!-- Hidden select for form submission -->
+              <select
+                name="officer_incharge"
+                id="officerSelect"
+                style="display: none"
+                required
+              >
+                <option value="">Search Leader...</option>
+                {% for u in users %}
+                <option
+                  value="{{ u.id }}"
+                  data-src="{% if u.profile_photo %}{{ u.profile_photo.url }}{% endif %}"
+                  data-subtitle="{% if u.position %}{{ u.position }}{% else %}Official{% endif %}"
+                >
+                  {{ u.first_name }} {{ u.last_name }}
+                </option>
+                {% endfor %}
+              </select>
+
+              <div
+                id="politicianDropdown"
+                class="politician-dropdown-box d-none"
+              >
+                <div
+                  class="p-3 border-bottom border-slate-100 bg-slate-50 sticky-top"
+                >
+                  <div class="position-relative">
+                    <i
+                      class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-slate-400"
+                    ></i>
+                    <input
+                      type="text"
+                      id="politicianSearchInput"
+                      class="form-control-premium w-100 ps-5"
+                      placeholder="Type to filter leaders..."
+                      autocomplete="off"
+                      oninput="filterPoliticians()"
+                    />
+                  </div>
+                </div>
+                <div class="politician-list-scroll" id="politicianList">
+                  {% for p in users %}
+                  <div
+                    class="politician-item"
+                    data-id="{{ p.id }}"
+                    data-name="{{ p.first_name }} {{ p.last_name }}"
+                    data-position="{% if p.position %}{{ p.position }}{% else %}Official{% endif %}"
+                    data-img="{% if p.profile_photo %}{{ p.profile_photo.url }}{% else %}{% static 'images/default_user.png' %}{% endif %}"
+                    onclick="selectPolitician(this)"
+                  >
+                    <img
+                      src="{% if p.profile_photo %}{{ p.profile_photo.url }}{% else %}{% static 'images/default_user.png' %}{% endif %}"
+                      class="rounded-circle"
+                      style="width: 40px; height: 40px; object-fit: cover"
+                    />
+                    <div class="flex-grow-1">
+                      <div class="text-slate-900" style="font-size: 14px">
+                        {{ p.first_name }} {{ p.last_name }}
+                      </div>
+                      <div
+                        class="text-slate-400 fw-medium"
+                        style="font-size: 11px"
+                      >
+                        {% if p.position %}{{ p.position }}{% else %}Official{% endif %}
+                      </div>
+                    </div>
+                    <div class="selection-check d-none">
+                      <i class="bi bi-check-circle-fill text-success"></i>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="invalid-feedback-premium" id="politician-error">
+              <i class="bi bi-exclamation-circle-fill"></i> Please select a
+              leader.
+            </div>
+          </div>
+
+          <!-- SUBJECT -->
+          <div class="col-md-6">
+            <label class="form-label-premium"
+              >Grievance Subject <span class="text-danger">*</span></label
+            >
+            <div class="input-group-premium">
+              <i class="bi bi-chat-left-text"></i>
+              <input
+                type="text"
+                name="title"
+                id="titleInput"
+                class="form-control-premium w-100"
+                placeholder="Brief subject of your grievance"
+                required
+                style="font-weight: 300"
+              />
+            </div>
+            <div class="invalid-feedback-premium" id="title-error">
+              <i class="bi bi-exclamation-circle-fill"></i> Please enter a
+              subject (at least 3 characters).
+            </div>
+          </div>
+
+          <!-- REGION -->
+          <div class="col-md-6">
+            <label class="form-label-premium"
+              >Region <span class="text-danger">*</span></label
+            >
+            <div class="region-select-wrapper" id="regionSelectWrapper">
+              <div class="input-group-premium">
+                <i class="bi bi-geo-alt"></i>
+                <div
+                  id="selectedRegionDisplay"
+                  class="form-control-premium d-flex align-items-center cursor-pointer"
+                  onclick="toggleRegionDropdown()"
+                >
+                  <span
+                    id="selectedRegionName"
+                    class="text-slate-400"
+                    style="font-size: 12px; font-weight: 300"
+                    >Select Region...</span
+                  >
+                  <i
+                    id="regionDropdownArrow"
+                    class="bi bi-chevron-down ms-auto text-slate-400"
+                    style="
+                      position: static;
+                      font-size: 0.8rem;
+                      transition:
+                        transform 0.2s ease,
+                        color 0.2s ease;
+                    "
+                  ></i>
+                </div>
+              </div>
+
+              <!-- Hidden input for form submission -->
+              <input type="hidden" name="region" id="regionIdInput" />
+
+              <!-- Custom dropdown menu -->
+              <div id="regionDropdown" class="custom-select-menu d-none">
+                <!-- Search box -->
+                <div
+                  class="p-3 border-bottom border-slate-100 bg-slate-50 sticky-top"
+                >
+                  <div class="position-relative">
+                    <i
+                      class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-slate-400"
+                    ></i>
+                    <input
+                      type="text"
+                      id="regionSearchInput"
+                      class="form-control-premium w-100 ps-5"
+                      placeholder="Search region..."
+                      autocomplete="off"
+                      oninput="filterRegions()"
+                    />
+                  </div>
+                </div>
+                <!-- Items -->
+                <div class="custom-select-menu-scroll" id="regionList">
+                  {% for r in regions %}
+                  <div
+                    class="custom-select-item"
+                    data-id="{{ r.id }}"
+                    data-name="{{ r.name }}"
+                    onclick="selectRegion(this)"
+                  >
+                    <i
+                      class="bi bi-map text-slate-300"
+                      style="font-size: 0.85rem"
+                    ></i>
+                    {{ r.name }}
+                    <i class="bi bi-check2 item-check"></i>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="invalid-feedback-premium" id="region-error">
+              <i class="bi bi-exclamation-circle-fill"></i> Please select a
+              region.
+            </div>
+          </div>
+
+          <!-- PROTOCOL LETTER PREVIEW LINK -->
+          <div class="col-md-6">
+            <label class="form-label-premium">Protocol Letter</label>
+            <div
+              id="previewLinkBox"
+              class="border border-slate-100 bg-slate-50 rounded-4 text-center d-flex align-items-center justify-content-center"
+              style="height: 44px; cursor: pointer"
+              onclick="document.getElementById('openLetterModal').click()"
+            >
+              <a
+                href="#"
+                id="previewLink"
+                class="text-gold fw-bold text-decoration-none"
+                style="font-size: 13px"
+              >
+                <i class="bi bi-file-earmark-pdf me-1"></i>
+                View &amp; Edit Letter
+              </a>
+            </div>
+          </div>
+
+          <!-- DESCRIPTION -->
+          <div class="col-12">
+            <label class="form-label-premium"
+              >Detailed Description <span class="text-danger">*</span></label
+            >
+            <div class="input-group-premium" style="align-items: flex-start">
+              <i
+                class="bi bi-pencil-square"
+                style="top: 1.25rem; transform: none"
+              ></i>
+              <textarea
+                name="description"
+                id="descriptionInput"
+                class="form-control-premium w-100"
+                style="min-height: 120px; font-weight: 300; padding-top: 0.7rem"
+                placeholder="Describe your grievance in detail — include dates, locations, and people involved..."
+                required
+              ></textarea>
+            </div>
+            <div class="invalid-feedback-premium" id="description-error">
+              <i class="bi bi-exclamation-circle-fill"></i> Please provide a
+              description (at least 10 characters).
+            </div>
+          </div>
+
+          <!-- ATTACH -->
+          <div class="col-12">
+            <label class="form-label-premium"
+              >Supporting Attachments
+              <span class="text-muted fw-normal" style="font-size: 11px"
+                >(Optional)</span
+              ></label
+            >
+            <label for="imageInput" class="file-upload-area w-100 d-block mb-1">
+              <i
+                class="bi bi-cloud-arrow-up text-slate-300"
+                style="font-size: 1.5rem"
+              ></i>
+              <div class="text-slate-400 mt-1" style="font-size: 12px">
+                Click to upload or drag &amp; drop images
+              </div>
+              <input
+                type="file"
+                name="document"
+                id="imageInput"
+                class="d-none"
+                accept="image/*"
+                multiple
+              />
+            </label>
+            <div id="imagePreview" class="d-flex flex-wrap gap-2 mt-2"></div>
+          </div>
+
+          <!-- PROTOCOL NOTICE -->
+          <div class="col-12">
+            <div
+              class="p-2 bg-white border border-slate-200 rounded-4 d-flex align-items-center gap-3"
+              style="margin-top: 0.25rem"
+            >
+              <i class="bi bi-info-circle text-blue-500"></i>
+              <p
+                class="text-slate-500 extra-small fw-medium mb-0"
+                style="font-size: 11px; line-height: 1.2"
+              >
+                <strong>Protocol Notice:</strong> Your complaint will be
+                reviewed by the concerned officer and a formal response will
+                follow.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: History Sidebar -->
+      <div class="col-xl-4">
+        <div class="p-3 p-xl-4 rounded-4 bg-slate-50 border border-slate-100">
+          <div class="mb-3 pb-3 border-bottom border-slate-200">
+            <label
+              class="form-label-premium"
+              style="font-size: 15px; font-weight: 300; margin-bottom: 10px"
+              >Complaint History</label
+            >
+            {% for h in complaints|slice:":5" %}
+            <div class="history-item">
+              <div
+                class="d-flex justify-content-between align-items-start mb-2"
+              >
+                <span
+                  class="text-slate-400"
+                  style="font-size: 10px; text-transform: uppercase"
+                  >{{ h.created_at|date:"d M Y" }}</span
+                >
+                {% if h.progress == 100 %}
+                <span
+                  class="badge bg-success-subtle text-success"
+                  style="font-size: 9px; border-radius: 6px; padding: 4px 8px"
+                  >RESOLVED</span
+                >
+                {% elif h.progress > 0 %}
+                <span
+                  class="badge bg-info-subtle text-info"
+                  style="font-size: 9px; border-radius: 6px; padding: 4px 8px"
+                  >IN PROGRESS</span
+                >
+                {% else %}
+                <span
+                  class="badge bg-warning-subtle text-warning"
+                  style="font-size: 9px; border-radius: 6px; padding: 4px 8px"
+                  >PENDING</span
+                >
+                {% endif %}
+              </div>
+              <div class="text-slate-900 small mb-1">{{ h.title }}</div>
+              <div
+                class="text-slate-400 extra-small truncate-2 fw-medium"
+                style="font-size: 11px; line-height: 1.4"
+              >
+                {{ h.description|truncatechars:80 }}
+              </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-4">
+              <i
+                class="bi bi-file-earmark-text text-slate-200 fs-1 d-block mb-2"
+              ></i>
+              <p class="text-slate-400 extra-small text-uppercase">
+                No prior records
+              </p>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- User Identity Card -->
+          <div class="mb-2">
+            <label
+              class="form-label-premium"
+              style="font-size: 13px; font-weight: 300; margin-bottom: 8px"
+              >Your Identification</label
+            >
+            <div
+              class="d-flex align-items-center gap-3 bg-white p-2 rounded-4 border border-slate-100"
+            >
+              <div class="bg-success-subtle text-success p-2 rounded-3">
+                <i class="bi bi-person-badge-fill"></i>
+              </div>
+              <div>
+                <div class="text-slate-900" style="font-size: 12px">
+                  {{ user.first_name }} {{ user.last_name }}
+                </div>
+                <div
+                  class="text-slate-400 text-uppercase tracking-wider"
+                  style="font-size: 11px"
+                >
+                  {% if user.region %}{{ user.region }}{% else %}No Region Set{% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div
+      class="mt-4 pt-3 border-top border-slate-100 d-flex justify-content-end"
+    >
+      <button type="button" id="openLetterModal" style="display: none"></button>
+      <button
+        type="button"
+        id="submitComplaintBtn"
+        class="btn-premium px-5 py-3 shadow-lg"
+        style="
+          background: linear-gradient(135deg, #ca8a04 0%, #854d0e 100%);
+          color: #fff;
+          min-width: 320px;
+          font-size: 13px;
+          font-weight: 800;
+          letter-spacing: 0.15em;
+          border-radius: 12px;
+          border: none;
+          text-transform: uppercase;
+          cursor: pointer;
+          transition: opacity 0.2s ease;
+        "
+      >
+        <i class="bi bi-send-check-fill me-2"></i>
+        Submit Complaint
+      </button>
+    </div>
+  </form>
+</section>
+
+{% include "website/partials/letter_modal.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Set today's date on the hidden start_date field
+  document.getElementById("start_date").value = new Date()
+    .toISOString()
+    .split("T")[0];
+
+  // ================= POLITICIAN SELECTION =================
+  function togglePoliticianDropdown() {
+    const dropdown = document.getElementById("politicianDropdown");
+    const arrow = document.getElementById("politicianDropdownArrow");
+    const display = document.getElementById("selectedPoliticianDisplay");
+
+    dropdown.classList.toggle("d-none");
+
+    if (!dropdown.classList.contains("d-none")) {
+      document.getElementById("politicianSearchInput").focus();
+      arrow.style.transform = "rotate(180deg)";
+      arrow.style.color = "#c5a059";
+      arrow.classList.remove("text-slate-400");
+      display.style.borderColor = "#ca8a04";
+      display.style.boxShadow = "0 0 0 4px rgba(202, 138, 4, 0.1)";
+    } else {
+      arrow.style.transform = "rotate(0deg)";
+      arrow.style.color = "";
+      arrow.classList.add("text-slate-400");
+      display.style.borderColor = "";
+      display.style.boxShadow = "";
+    }
+  }
+
+  function selectPolitician(element) {
+    const id = element.dataset.id;
+    const name = element.dataset.name;
+    const img = element.dataset.img;
+
+    // Update Hidden Select to keep letter_modal.html working
+    const selectEl = document.getElementById("officerSelect");
+    selectEl.value = id;
+    const event = new Event("change");
+    selectEl.dispatchEvent(event);
+
+    document
+      .getElementById("politicianSelectWrapper")
+      .classList.remove("is-invalid");
+
+    // Update Display
+    const imgEl = document.getElementById("selectedPoliticianImg");
+    imgEl.src = img;
+    imgEl.style.display = "block";
+
+    const nameEl = document.getElementById("selectedPoliticianName");
+    nameEl.innerText = name;
+    nameEl.classList.remove("text-slate-400");
+    nameEl.classList.add("text-slate-900", "fw-medium");
+
+    // UI Feedback
+    document.querySelectorAll(".politician-item").forEach((item) => {
+      item.classList.remove("selected");
+      item.querySelector(".selection-check").classList.add("d-none");
+    });
+    element.classList.add("selected");
+    element.querySelector(".selection-check").classList.remove("d-none");
+
+    // Close Dropdown
+    togglePoliticianDropdown();
+  }
+
+  function filterPoliticians() {
+    const query = document
+      .getElementById("politicianSearchInput")
+      .value.toLowerCase();
+    const items = document.querySelectorAll(".politician-item");
+
+    items.forEach((item) => {
+      const name = item.dataset.name.toLowerCase();
+      const position = item.dataset.position.toLowerCase();
+      if (name.includes(query) || position.includes(query)) {
+        item.classList.remove("d-none");
+      } else {
+        item.classList.add("d-none");
+      }
+    });
+  }
+
+  // ================= REGION DROPDOWN =================
+  function toggleRegionDropdown() {
+    const dropdown = document.getElementById("regionDropdown");
+    const arrow = document.getElementById("regionDropdownArrow");
+    const display = document.getElementById("selectedRegionDisplay");
+
+    dropdown.classList.toggle("d-none");
+
+    if (!dropdown.classList.contains("d-none")) {
+      document.getElementById("regionSearchInput").focus();
+      arrow.style.transform = "rotate(180deg)";
+      arrow.style.color = "#c5a059";
+      arrow.classList.remove("text-slate-400");
+      display.style.borderColor = "#ca8a04";
+      display.style.boxShadow = "0 0 0 4px rgba(202, 138, 4, 0.1)";
+    } else {
+      arrow.style.transform = "rotate(0deg)";
+      arrow.style.color = "";
+      arrow.classList.add("text-slate-400");
+      display.style.borderColor = "";
+      display.style.boxShadow = "";
+    }
+  }
+
+  function selectRegion(element) {
+    const id = element.dataset.id;
+    const name = element.dataset.name;
+
+    // Set hidden input value
+    document.getElementById("regionIdInput").value = id;
+
+    // Clear validation state
+    const wrapper = document.getElementById("regionSelectWrapper");
+    wrapper.classList.remove("is-invalid");
+    const display = document.getElementById("selectedRegionDisplay");
+    display.style.borderColor = "";
+    display.style.boxShadow = "";
+
+    // Update display text
+    const nameEl = document.getElementById("selectedRegionName");
+    nameEl.innerText = name;
+    nameEl.classList.remove("text-slate-400");
+    nameEl.classList.add("text-slate-900", "fw-medium");
+
+    // Mark selected item
+    document.querySelectorAll(".custom-select-item").forEach((item) => {
+      item.classList.remove("selected");
+    });
+    element.classList.add("selected");
+
+    // Close dropdown
+    toggleRegionDropdown();
+
+    // Clear search
+    document.getElementById("regionSearchInput").value = "";
+    filterRegions();
+  }
+
+  function filterRegions() {
+    const query = document
+      .getElementById("regionSearchInput")
+      .value.toLowerCase();
+    const items = document.querySelectorAll("#regionList .custom-select-item");
+
+    items.forEach((item) => {
+      const name = item.dataset.name.toLowerCase();
+      if (name.includes(query)) {
+        item.classList.remove("d-none");
+      } else {
+        item.classList.add("d-none");
+      }
+    });
+  }
+
+  // Close both dropdowns on outside click
+  window.addEventListener("click", function (e) {
+    // Politician dropdown
+    const polWrapper = document.querySelector(".custom-select-wrapper");
+    const polDropdown = document.getElementById("politicianDropdown");
+    const polArrow = document.getElementById("politicianDropdownArrow");
+    const polDisplay = document.getElementById("selectedPoliticianDisplay");
+
+    if (
+      polWrapper &&
+      !polWrapper.contains(e.target) &&
+      polDropdown &&
+      !polDropdown.classList.contains("d-none")
+    ) {
+      polDropdown.classList.add("d-none");
+      if (polArrow) {
+        polArrow.style.transform = "rotate(0deg)";
+        polArrow.style.color = "";
+        polArrow.classList.add("text-slate-400");
+      }
+      if (polDisplay) {
+        polDisplay.style.borderColor = "";
+        polDisplay.style.boxShadow = "";
+      }
+    }
+
+    // Region dropdown
+    const regWrapper = document.getElementById("regionSelectWrapper");
+    const regDropdown = document.getElementById("regionDropdown");
+    const regArrow = document.getElementById("regionDropdownArrow");
+    const regDisplay = document.getElementById("selectedRegionDisplay");
+
+    if (
+      regWrapper &&
+      !regWrapper.contains(e.target) &&
+      regDropdown &&
+      !regDropdown.classList.contains("d-none")
+    ) {
+      regDropdown.classList.add("d-none");
+      if (regArrow) {
+        regArrow.style.transform = "rotate(0deg)";
+        regArrow.style.color = "";
+        regArrow.classList.add("text-slate-400");
+      }
+      if (regDisplay) {
+        regDisplay.style.borderColor = "";
+        regDisplay.style.boxShadow = "";
+      }
+    }
+  });
+
+  // ================= TOAST SYSTEM =================
+  function showToast(message, type = "error") {
+    const container = document.getElementById("toast-container");
+    if (!container) return;
+
+    const toast = document.createElement("div");
+    toast.className = `toast-premium ${type}`;
+
+    const icon =
+      type === "success"
+        ? "bi-check-circle-fill"
+        : "bi-exclamation-triangle-fill";
+
+    toast.innerHTML = `
+      <div class="toast-premium-body">
+        <i class="bi ${icon} toast-icon"></i>
+        <div class="toast-content">
+          <div class="toast-title">${type === "success" ? "Success" : "Validation Error"}</div>
+          <div class="toast-message">${message}</div>
+        </div>
+        <button type="button" class="toast-close-btn" onclick="this.closest('.toast-premium').remove()">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+      <div class="toast-progress"></div>
+    `;
+
+    container.appendChild(toast);
+
+    // Auto-remove after 4 seconds
+    setTimeout(() => {
+      toast.classList.add("toast-fade-out");
+      setTimeout(() => toast.remove(), 400);
+    }, 4000);
+  }
+
+  // ================= MULTI FILE STORE =================
+  let selectedFiles = [];
+
+  document.getElementById("imageInput").addEventListener("change", function () {
+    const newFiles = Array.from(this.files);
+    selectedFiles.push(...newFiles);
+    renderImages();
+    this.value = "";
+  });
+
+  function renderImages() {
+    const container = document.getElementById("imagePreview");
+    container.innerHTML = "";
+
+    selectedFiles.forEach((file, index) => {
+      const reader = new FileReader();
+
+      reader.onload = function (e) {
+        const wrapper = document.createElement("div");
+        wrapper.style.position = "relative";
+
+        const img = document.createElement("img");
+        img.src = e.target.result;
+        img.className = "preview-img";
+
+        const removeBtn = document.createElement("span");
+        removeBtn.innerHTML = "×";
+        removeBtn.style.cssText =
+          "position:absolute;top:-6px;right:-6px;background:#ef4444;color:white;border-radius:50%;cursor:pointer;padding:2px 6px;font-size:13px;line-height:1;";
+
+        removeBtn.onclick = () => {
+          selectedFiles.splice(index, 1);
+          renderImages();
+        };
+
+        wrapper.appendChild(img);
+        wrapper.appendChild(removeBtn);
+        container.appendChild(wrapper);
+      };
+
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // Drag & Drop
+  const uploadArea = document.querySelector(".file-upload-area");
+  if (uploadArea) {
+    uploadArea.addEventListener("dragover", function (e) {
+      e.preventDefault();
+      this.classList.add("dragover");
+    });
+    uploadArea.addEventListener("dragleave", function () {
+      this.classList.remove("dragover");
+    });
+    uploadArea.addEventListener("drop", function (e) {
+      e.preventDefault();
+      this.classList.remove("dragover");
+      const files = Array.from(e.dataTransfer.files).filter((f) =>
+        f.type.startsWith("image/"),
+      );
+      selectedFiles.push(...files);
+      renderImages();
+    });
+  }
+
+  // ================= REAL-TIME VALIDATION CLEAR =================
+  document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("complaintForm");
+
+    form.addEventListener("input", function (e) {
+      if (
+        e.target &&
+        (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
+      ) {
+        e.target.classList.remove("is-invalid");
+      }
+    });
+
+    form.addEventListener("change", function (e) {
+      if (
+        e.target &&
+        (e.target.tagName === "INPUT" ||
+          e.target.tagName === "TEXTAREA" ||
+          e.target.tagName === "SELECT")
+      ) {
+        e.target.classList.remove("is-invalid");
+      }
+    });
+
+    form.querySelectorAll("input, select, textarea").forEach((el) => {
+      el.addEventListener("invalid", function (e) {
+        e.preventDefault();
+        el.classList.add("is-invalid");
+        if (el.id === "officerSelect") {
+          document
+            .getElementById("politicianSelectWrapper")
+            .classList.add("is-invalid");
+        }
+      });
+    });
+  });
+
+  // ================= FORM SUBMISSION =================
+  document
+    .getElementById("submitComplaintBtn")
+    .addEventListener("click", function () {
+      const form = document.getElementById("complaintForm");
+
+      let formIsValid = true;
+      let firstInvalidField = null;
+
+      // Reset previous is-invalid classes
+      form
+        .querySelectorAll(".is-invalid")
+        .forEach((el) => el.classList.remove("is-invalid"));
+
+      // 1. Validate Select Leader
+      const officerSelect = document.getElementById("officerSelect");
+      const politicianSelectWrapper = document.getElementById(
+        "politicianSelectWrapper",
+      );
+      if (!officerSelect.value) {
+        politicianSelectWrapper.classList.add("is-invalid");
+        formIsValid = false;
+        if (!firstInvalidField) firstInvalidField = politicianSelectWrapper;
+      }
+
+      // 2. Validate Subject
+      const titleInput = document.getElementById("titleInput");
+      if (!titleInput.value || titleInput.value.trim().length < 3) {
+        titleInput.classList.add("is-invalid");
+        formIsValid = false;
+        if (!firstInvalidField) firstInvalidField = titleInput;
+      }
+
+      // 3. Validate Region
+      const regionIdInput = document.getElementById("regionIdInput");
+      const regionSelectWrapper = document.getElementById(
+        "regionSelectWrapper",
+      );
+      if (!regionIdInput.value) {
+        regionSelectWrapper.classList.add("is-invalid");
+        document.getElementById("selectedRegionDisplay").style.borderColor =
+          "#ef4444";
+        document.getElementById("selectedRegionDisplay").style.boxShadow =
+          "0 0 0 4px rgba(239, 68, 68, 0.1)";
+        formIsValid = false;
+        if (!firstInvalidField) firstInvalidField = regionSelectWrapper;
+      }
+
+      // 4. Validate Description
+      const descriptionInput = document.getElementById("descriptionInput");
+      if (
+        !descriptionInput.value ||
+        descriptionInput.value.trim().length < 10
+      ) {
+        descriptionInput.classList.add("is-invalid");
+        formIsValid = false;
+        if (!firstInvalidField) firstInvalidField = descriptionInput;
+      }
+
+      if (!formIsValid) {
+        showToast(
+          "Validation failed. Please correct the highlighted fields.",
+          "error",
+        );
+        if (firstInvalidField) {
+          firstInvalidField.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+          if (
+            firstInvalidField.tagName === "INPUT" ||
+            firstInvalidField.tagName === "TEXTAREA" ||
+            firstInvalidField.tagName === "SELECT"
+          ) {
+            firstInvalidField.focus();
+          } else if (firstInvalidField.id === "politicianSelectWrapper") {
+            togglePoliticianDropdown();
+          }
+        }
+        return;
+      }
+
+      // Build FormData and attach selected files
+      const formData = new FormData(form);
+
+      // Remove the browser-attached files and add our tracked ones
+      formData.delete("document");
+      selectedFiles.forEach((file) => {
+        formData.append("document", file);
+      });
+
+      // UI Feedback
+      const btn = document.getElementById("submitComplaintBtn");
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML =
+        '<i class="bi bi-hourglass-split me-2"></i> PROCESSING...';
+
+      fetch("/new_complaint/", {
+        method: "POST",
+        body: formData,
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      })
+        .then((response) => {
+          if (response.redirected) {
+            window.location.href = response.url;
+            return;
+          }
+          if (response.ok) {
+            return response.json().catch(() => {
+              window.location.href = "/";
+            });
+          } else {
+            return response
+              .json()
+              .then((errData) => {
+                throw new Error(errData.message || "Submission failed.");
+              })
+              .catch((err) => {
+                throw new Error(err.message || "Submission failed.");
+              });
+          }
+        })
+        .then((result) => {
+          if (result) {
+            if (result.status === "success" || result.redirect_url) {
+              showToast("Complaint submitted successfully!", "success");
+              setTimeout(() => {
+                window.location.href = result.redirect_url || "/";
+              }, 1200);
+            } else {
+              showToast(
+                result.message || "Failed to submit complaint.",
+                "error",
+              );
+            }
+          }
+        })
+        .catch((error) => {
+          console.error("Submission Error:", error);
+          showToast(
+            error.message || "An error occurred. Please try again.",
+            "error",
+          );
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+        });
+    });
+</script>
+{% endblock %}

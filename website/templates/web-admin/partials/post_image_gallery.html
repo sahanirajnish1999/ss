@@ -1,0 +1,146 @@
+{% comment %}
+  Post mixed media gallery: modern premium mosaic for 2+ items; single item for 1.
+  Expects: media_list (queryset/list of PostMedia).
+{% endcomment %}
+{% with media_count=media_list|length %}
+    {% if media_count == 1 %}
+        {% with first_media=media_list|first %}
+        <div class="post-single-image-wrapper">
+            {% if first_media.media_type == 'Video' %}
+            <div class="ratio ratio-16x9">
+                <video controls controlslist="nodownload" class="rounded-4 shadow-sm w-100 h-100" style="object-fit: cover;">
+                    <source src="{{ first_media.file.url }}" type="video/mp4">
+                </video>
+            </div>
+            {% else %}
+            <img src="{{ first_media.file.url }}" alt="Post image" class="img-fluid rounded-4 shadow-sm w-100 js-gallery-single" style="max-height: 480px; object-fit: cover; cursor: pointer;" data-gallery-images='["{{ first_media.file.url|escapejs }}"]' data-gallery-index="0" onclick="openLightboxFromSingle(this)">
+            {% endif %}
+        </div>
+        {% endwith %}
+    {% elif media_count >= 2 %}
+        <div class="post-gallery-mosaic js-post-gallery-mosaic post-gallery-mosaic--count-{{ media_count|default:"5" }} {% if media_count > 5 %}post-gallery-mosaic--has-more{% endif %}" tabindex="0" role="button"
+            aria-label="Open photo gallery, {{ media_count }} images"
+            data-gallery-images='[{% for media in media_list %}"{{ media.file.url|escapejs }}"{% if not forloop.last %},{% endif %}{% endfor %}]'>
+            
+            {% if media_count == 2 %}
+                <div class="post-gallery-mosaic__col post-gallery-mosaic__col--left">
+                    {% for media in media_list|slice:":1" %}
+                    <div class="post-gallery-mosaic__cell position-relative" data-gallery-index="0">
+                        {% if media.media_type == 'Video' %}
+                        <video src="{{ media.file.url }}" muted autoplay loop playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                        <div class="video-overlay-badge" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.75); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; z-index: 2;"><i class="bi bi-play-circle-fill me-1"></i>Video</div>
+                        {% else %}
+                        <img src="{{ media.file.url }}" alt="Post image 1" draggable="false">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="post-gallery-mosaic__col post-gallery-mosaic__col--right">
+                    {% for media in media_list|slice:"1:2" %}
+                    <div class="post-gallery-mosaic__cell position-relative" data-gallery-index="1">
+                        {% if media.media_type == 'Video' %}
+                        <video src="{{ media.file.url }}" muted autoplay loop playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                        <div class="video-overlay-badge" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.75); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; z-index: 2;"><i class="bi bi-play-circle-fill me-1"></i>Video</div>
+                        {% else %}
+                        <img src="{{ media.file.url }}" alt="Post image 2" draggable="false">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% elif media_count == 3 %}
+                <div class="post-gallery-mosaic__col post-gallery-mosaic__col--left">
+                    {% for media in media_list|slice:":1" %}
+                    <div class="post-gallery-mosaic__cell position-relative" data-gallery-index="0">
+                        {% if media.media_type == 'Video' %}
+                        <video src="{{ media.file.url }}" muted autoplay loop playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                        <div class="video-overlay-badge" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.75); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; z-index: 2;"><i class="bi bi-play-circle-fill me-1"></i>Video</div>
+                        {% else %}
+                        <img src="{{ media.file.url }}" alt="Post image 1" draggable="false">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="post-gallery-mosaic__col post-gallery-mosaic__col--right">
+                    {% for media in media_list|slice:"1:3" %}
+                    <div class="post-gallery-mosaic__cell position-relative" data-gallery-index="{{ forloop.counter }}">
+                        {% if media.media_type == 'Video' %}
+                        <video src="{{ media.file.url }}" muted autoplay loop playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                        <div class="video-overlay-badge" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.75); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; z-index: 2;"><i class="bi bi-play-circle-fill me-1"></i>Video</div>
+                        {% else %}
+                        <img src="{{ media.file.url }}" alt="Post image {{ forloop.counter|add:1 }}" draggable="false">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% elif media_count == 4 %}
+                <div class="post-gallery-mosaic__col post-gallery-mosaic__col--left">
+                    {% for media in media_list|slice:":2" %}
+                    <div class="post-gallery-mosaic__cell position-relative" data-gallery-index="{{ forloop.counter0 }}">
+                        {% if media.media_type == 'Video' %}
+                        <video src="{{ media.file.url }}" muted autoplay loop playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                        <div class="video-overlay-badge" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.75); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; z-index: 2;"><i class="bi bi-play-circle-fill me-1"></i>Video</div>
+                        {% else %}
+                        <img src="{{ media.file.url }}" alt="Post image {{ forloop.counter }}" draggable="false">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="post-gallery-mosaic__col post-gallery-mosaic__col--right">
+                    {% for media in media_list|slice:"2:4" %}
+                    <div class="post-gallery-mosaic__cell position-relative" data-gallery-index="{{ forloop.counter0|add:2 }}">
+                        {% if media.media_type == 'Video' %}
+                        <video src="{{ media.file.url }}" muted autoplay loop playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                        <div class="video-overlay-badge" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.75); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; z-index: 2;"><i class="bi bi-play-circle-fill me-1"></i>Video</div>
+                        {% else %}
+                        <img src="{{ media.file.url }}" alt="Post image {{ forloop.counter|add:2 }}" draggable="false">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {# 5 or more images #}
+                <div class="post-gallery-mosaic__col post-gallery-mosaic__col--left">
+                    {% for media in media_list|slice:":2" %}
+                    <div class="post-gallery-mosaic__cell position-relative" data-gallery-index="{{ forloop.counter0 }}">
+                        {% if media.media_type == 'Video' %}
+                        <video src="{{ media.file.url }}" muted autoplay loop playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                        <div class="video-overlay-badge" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.75); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; z-index: 2;"><i class="bi bi-play-circle-fill me-1"></i>Video</div>
+                        {% else %}
+                        <img src="{{ media.file.url }}" alt="Post image {{ forloop.counter }}" draggable="false">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="post-gallery-mosaic__col post-gallery-mosaic__col--right">
+                    {% for media in media_list|slice:"2:5" %}
+                    <div class="post-gallery-mosaic__cell position-relative" data-gallery-index="{{ forloop.counter0|add:2 }}">
+                        {% if media.media_type == 'Video' %}
+                        <video src="{{ media.file.url }}" muted autoplay loop playsinline class="w-100 h-100" style="object-fit: cover;"></video>
+                        <div class="video-overlay-badge" style="position: absolute; bottom: 8px; right: 8px; background: rgba(15,23,42,0.75); color: white; border-radius: 4px; padding: 2px 6px; font-size: 11px; z-index: 2;"><i class="bi bi-play-circle-fill me-1"></i>Video</div>
+                        {% else %}
+                        <img src="{{ media.file.url }}" alt="Post image {{ forloop.counter|add:2 }}" draggable="false">
+                        {% endif %}
+                        {% if forloop.last and media_count > 5 %}
+                        <div class="post-gallery-mosaic__more" aria-hidden="true">+{{ media_count|add:"-5" }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<script>
+    function openLightboxFromSingle(el) {
+        const imagesJson = el.getAttribute('data-gallery-images');
+        if (window.lpOpenLightbox && imagesJson) {
+            try {
+                const images = JSON.parse(imagesJson);
+                window.lpOpenLightbox(images, 0);
+            } catch (e) {
+                console.error("Failed to parse single image lightbox data:", e);
+            }
+        }
+    }
+</script>

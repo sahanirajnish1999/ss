@@ -1,0 +1,1117 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+/>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+  .dt-buttons,
+  .dt-export-group,
+  .btn-excel,
+  .btn-pdf,
+  .buttons-excel,
+  .buttons-pdf {
+    display: none !important;
+  }
+  .btn-gold-gradient {
+    background: var(--poi-gold) !important;
+    border: none !important;
+  }
+  .btn-gold-gradient:hover {
+    background: var(--poi-gold-dark) !important;
+    box-shadow: 0 6px 15px rgba(197, 160, 89, 0.4) !important;
+  }
+
+  /* Custom Select and Input Premium Styles */
+  .custom-select-chip {
+    background-color: rgba(200, 149, 43, 0.08);
+    border: 1px solid rgba(200, 149, 43, 0.2);
+    border-radius: 6px;
+    color: #854d0e;
+    padding: 2px 6px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 2;
+    margin: 2px 0;
+    white-space: nowrap;
+  }
+  .custom-select-chip-remove {
+    cursor: pointer;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .custom-select-chip-remove:hover {
+    color: #a16207;
+  }
+  .custom-select-trigger .custom-dropdown-arrow {
+    color: #c8952b;
+    margin-left: 10px;
+  }
+
+  .custom-select-menu {
+    border-radius: 16px !important;
+    border: 1px solid #f1f5f9 !important;
+    box-shadow:
+      0 10px 30px -5px rgba(0, 0, 0, 0.1),
+      0 8px 15px -6px rgba(0, 0, 0, 0.1) !important;
+    padding: 12px !important;
+    background: #fff !important;
+    margin-top: 6px !important;
+    position: absolute;
+    width: 100%;
+    z-index: 1000;
+    display: none;
+  }
+  .custom-select-menu.show {
+    display: block;
+  }
+
+  .custom-select-search-container {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .custom-select-search-container i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+  }
+  .custom-select-search-input {
+    width: 100%;
+    border-radius: 20px !important;
+    border: 1px solid #c8952b !important;
+    padding: 10px 14px 10px 38px !important;
+    outline: none !important;
+    font-size: 14px !important;
+  }
+  .custom-select-search-input:focus {
+    box-shadow: 0 0 0 3px rgba(200, 149, 43, 0.1) !important;
+  }
+
+  .custom-select-options-container {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  .custom-select-options-container::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-select-options-container::-webkit-scrollbar-thumb {
+    background: rgba(200, 149, 43, 0.2);
+    border-radius: 10px;
+  }
+
+  .custom-select-item {
+    padding: 12px 14px !important;
+    border-radius: 8px !important;
+    margin-bottom: 2px !important;
+    font-size: 14.5px !important;
+    color: #1e293b !important;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .custom-select-item:hover {
+    background-color: #f8fafc !important;
+    color: #c8952b !important;
+  }
+  .custom-select-item.selected {
+    background-color: rgba(200, 149, 43, 0.05) !important;
+    color: #c8952b !important;
+    font-weight: 500 !important;
+  }
+  .pill-item {
+    font-size: 12px !important;
+  }
+  .custom-select-trigger.disabled {
+    background-color: var(--slate-100) !important;
+    color: var(--slate-400) !important;
+    cursor: not-allowed !important;
+    border-color: var(--slate-200) !important;
+    opacity: 0.7;
+  }
+
+  .dashboard_text {
+    font-size: 28px !important;
+    font-weight: 100;
+  }
+
+  /* Forms & Modals Premium Styles */
+  .input-premium-new {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem 0.75rem 2.5rem; /* Left padding for icon */
+    font-size: 0.88rem;
+    color: var(--slate-800, #334155);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%;
+  }
+  .input-premium-new:focus {
+    border-color: var(--poi-gold);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
+  }
+  .input-wrapper {
+    position: relative;
+  }
+  .input-wrapper .input-icon-left {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 1.1rem;
+    transition: color 0.3s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .input-premium-new:focus ~ .input-icon-left {
+    color: var(--poi-gold);
+  }
+  select.input-premium-new {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200.0/svg' width='16' height='16' fill='%2394a3b8' class='bi bi-chevron-down' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 16px 12px;
+    padding-right: 2.5rem;
+  }
+  .btn-submit-gold {
+    background: linear-gradient(135deg, #d4af37 0%, #aa8222 100%) !important;
+    color: white !important;
+    border: none !important;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3) !important;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+  }
+  .btn-submit-gold:hover {
+    background: linear-gradient(135deg, #c5a028 0%, #99731b 100%) !important;
+    transform: translateY(-2px);
+  }
+  .btn-back-gold {
+    background: rgba(200, 149, 43, 0.1);
+    color: #c8952b;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+  .btn-back-gold:hover {
+    background: #c8952b;
+    color: #fff;
+  }
+  input[type="file"].input-premium-new {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+  input[type="file"].input-premium-new::file-selector-button {
+    background: #c8952b;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 12px;
+    margin-right: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  input[type="file"].input-premium-new::file-selector-button:hover {
+    background: #a16207;
+  }
+</style>
+{% endblock %}
+
+{% block title %}Development Management{% endblock %}
+
+{% block content %}
+<section>
+  <div class="container-fluid py-3">
+    <!-- ================= STATS OVERVIEW ================= -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-list-task"></i>
+          </div>
+          <div>
+            <div
+              class="text-muted small text-uppercase"
+              style="letter-spacing: 0.1em; font-size: 9px"
+            >
+              Total Projects
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ total_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+          <div>
+            <div
+              class="text-muted small text-uppercase"
+              style="letter-spacing: 0.1em; font-size: 9px"
+            >
+              Pending Developments
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ pending_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+          <div>
+            <div
+              class="text-muted small text-uppercase"
+              style="letter-spacing: 0.1em; font-size: 9px"
+            >
+              Completed
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ completed_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-danger bg-opacity-10 text-danger">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <div>
+            <div
+              class="text-muted small text-uppercase"
+              style="letter-spacing: 0.1em; font-size: 9px"
+            >
+              High Priority
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ high_priority_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEADER & ACTIONS -->
+    <div
+      class="premium-card mb-3"
+      style="padding: 1rem 1.25rem !important; z-index: 10"
+    >
+      <div
+        class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+      >
+        <div>
+          <h5 class="mb-0 text-slate-900 fw-black" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">Development Management</h5>
+          <p class="text-muted extra-small mb-0" style="font-size: 11px">
+            Track developmental milestones, regional progress and directives.
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="nav-pills-premium">
+            <a
+              href="javascript:void(0)"
+              onclick="filterAgendaTable('all', this)"
+              class="pill-item active"
+              >All Developments</a
+            >
+            <a
+              href="javascript:void(0)"
+              onclick="filterAgendaTable('active', this)"
+              class="pill-item"
+              >Active</a
+            >
+            <a
+              href="javascript:void(0)"
+              onclick="filterAgendaTable('completed', this)"
+              class="pill-item"
+              >Completed</a
+            >
+            <a
+              href="javascript:void(0)"
+              onclick="filterAgendaTable('high_priority', this)"
+              class="pill-item"
+              >High Priority</a
+            >
+          </div>
+
+          <div class="vr mx-2 d-none d-lg-block"></div>
+
+          <div class="d-flex gap-2">
+            <button
+              class="btn btn-gold-gradient rounded-pill"
+              onclick="openEditModal()"
+            >
+              <i class="bi bi-plus-lg me-1"></i> Add Development
+            </button>
+            <div class="dropdown">
+              <button
+                class="dropdown-trigger-premium dropdown-toggle-nocaret"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                title="More Actions"
+              >
+                <i class="bi bi-three-dots"></i>
+              </button>
+              <ul
+                class="dropdown-menu dropdown-menu-end rounded-4 dropdown-menu-premium border-0 mt-2 shadow-lg"
+              >
+                <li>
+                  <a
+                    class="dropdown-item dropdown-item-premium text-danger"
+                    href="#"
+                    onclick="bulkDelete(event)"
+                    id="bulkDeleteBtn"
+                  >
+                    <i class="bi bi-trash"></i> Bulk Delete
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="appointment-table-card">
+      <div class="table-responsive">
+        <table
+          class="table table-premium table-hover align-middle mb-0 datatable"
+        >
+          <thead>
+            <tr
+              class="text-uppercase"
+              style="font-weight: 300; font-size: 15px"
+            >
+              <th class="no-export" style="width: 1%; white-space: nowrap; font-weight: 300">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  id="selectAll"
+                />
+              </th>
+              <th
+                class="fw-light"
+                style="width: 1%; white-space: nowrap; font-weight: 300"
+              >
+                S.No
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Title
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Region
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Officer In-Charge
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Starting date
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Delivery Date
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Progress
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Priority
+              </th>
+              <th
+                class="fw-light text-end no-export"
+                style="width: 1%; white-space: nowrap; font-weight: 300"
+              >
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for agenda in agendas %}
+            <tr
+              data-status="{% if agenda.status %}active{% else %}completed{% endif %}"
+              data-priority="{{ agenda.priority }}"
+            >
+              <td class="no-export" style="width: 1%; padding: 0.5rem 0.4rem !important">
+                <input
+                  type="checkbox"
+                  class="form-check-input row-check"
+                  value="{{ agenda.id }}"
+                />
+              </td>
+              <td
+                style="width: 1%; padding: 0.5rem 0.4rem !important"
+                class="text-muted"
+              >
+                {{ forloop.counter }}
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important; max-width: 240px">
+                <div style="line-height: 1.25">
+                  <div
+                    style="font-size: 14px; color: #1e293b"
+                    class="text-truncate"
+                  >
+                    {{ agenda.title }}
+                  </div>
+                  <small
+                    class="text-muted d-block text-truncate"
+                    style="font-size: 12px; margin-top: 2px"
+                    >{{ agenda.description }}</small
+                  >
+                </div>
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important">
+                <span
+                  class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-2 py-1"
+                  style="font-size: 12px"
+                  >{{ agenda.region.name }}</span
+                >
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important; max-width: 200px">
+                <div
+                  class="d-flex align-items-center gap-2"
+                  style="white-space: nowrap"
+                >
+                  <div class="appointment-user-avatar rounded-circle">
+                    <div
+                      class="bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle"
+                    >
+                      <i class="bi bi-person-fill fs-5"></i>
+                    </div>
+                  </div>
+                  <div
+                    class="text-truncate"
+                    style="line-height: 1.25; max-width: 140px"
+                  >
+                    <div class="text-slate-900" style="font-size: 14px">
+                      {{ agenda.officer_incharge.get_full_name|default:agenda.officer_incharge.username|default:"N/A" }}
+                    </div>
+                    <small class="text-muted d-block" style="font-size: 12px"
+                      >Staff</small
+                    >
+                  </div>
+                </div>
+              </td>
+              <td
+                style="
+                  padding: 0.5rem 0.4rem !important;
+                  line-height: 1.2;
+                  white-space: nowrap;
+                "
+              >
+                <div class="text-slate-900" style="font-size: 13px">
+                  {{ agenda.start_date|date:"M d, Y" }}
+                </div>
+              </td>
+              <td
+                style="
+                  padding: 0.5rem 0.4rem !important;
+                  line-height: 1.2;
+                  white-space: nowrap;
+                "
+              >
+                {% if agenda.delivery_date %}
+                <div class="text-slate-900" style="font-size: 13px">
+                  {{ agenda.delivery_date|date:"M d, Y" }}
+                </div>
+                {% else %}
+                <span class="text-muted small">-</span>
+                {% endif %}
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important; width: 12%">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="flex-grow-1">
+                    <div
+                      class="progress"
+                      style="
+                        height: 6px;
+                        border-radius: 99px;
+                        background: #f1f5f9;
+                        overflow: hidden;
+                      "
+                    >
+                      <div
+                        class="progress-bar {% if agenda.progress == 100 %}bg-success{% else %}bg-primary{% endif %}"
+                        style="width: {{ agenda.progress }}%"
+                      ></div>
+                    </div>
+                  </div>
+                  <small class="fw-bold" style="font-size: 12px; color: #475569"
+                    >{{ agenda.progress }}%</small
+                  >
+                </div>
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important">
+                {% if agenda.priority == 'high' %}
+                <span
+                  class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1"
+                  style="font-size: 12px"
+                  >High</span
+                >
+                {% elif agenda.priority == 'medium' %}
+                <span
+                  class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-2 py-1"
+                  style="font-size: 12px"
+                  >Medium</span
+                >
+                {% else %}
+                <span
+                  class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2 py-1"
+                  style="font-size: 12px"
+                  >Low</span
+                >
+                {% endif %}
+              </td>
+              <td
+                class="text-end no-export"
+                style="
+                  width: 1%;
+                  white-space: nowrap;
+                  padding: 0.5rem 0.75rem 0.5rem 0.25rem !important;
+                "
+              >
+                <div class="d-flex justify-content-end gap-1">
+                  <button
+                    class="action-btn text-primary border-primary border-opacity-25"
+                    title="View Proofs"
+                    onclick="showProofHistory('{{ agenda.id }}')"
+                  >
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button
+                    class="action-btn text-warning border-warning border-opacity-25"
+                    title="Edit"
+                    onclick="openEditModal(
+                                    '{{ agenda.id }}',
+                                    '{{ agenda.title|escapejs }}',
+                                    '{{ agenda.description|escapejs }}',
+                                    '{{ agenda.start_date|date:'Y-m-d' }}',
+                                    '{{ agenda.delivery_date|date:'Y-m-d' }}',
+                                    '{{ agenda.priority }}',
+                                    '{{ agenda.progress }}',
+                                    '{{ agenda.region.id }}',
+                                    '{{ agenda.officer_incharge.id }}',
+                                    '{{ agenda.status }}',
+                                    '{{ agenda.type }}'
+                                )"
+                  >
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                  <form
+                    id="delete-agenda-form-{{ agenda.id }}"
+                    method="post"
+                    action="{% url 'agenda_delete' agenda.id %}"
+                    class="d-inline"
+                  >
+                    {% csrf_token %}
+                  </form>
+                  <button
+                    class="action-btn text-danger border-danger border-opacity-25"
+                    title="Delete"
+                    onclick="confirmAgendaDelete('{{ agenda.id }}')"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="10" class="text-center py-5">
+                <div class="opacity-25 mb-2">
+                  <i class="bi bi-journals fs-1"></i>
+                </div>
+                <div class="text-muted fw-bold">
+                  No active development records found
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% include 'web-admin/modals/agenda_proof_history_dev.html' %}
+
+{% include 'web-admin/modals/create_development_modal.html' %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const isPoliticianAgendaView = ["politician", "politician_staff"].includes(
+    "{{ request.session.role }}",
+  );
+  function openEditModal(
+    id,
+    title,
+    desc,
+    start,
+    delivery,
+    priority,
+    progress,
+    region,
+    officer,
+    status,
+    type,
+  ) {
+    const agendaId = document.getElementById("agendaId");
+    const agendaTitle = document.getElementById("agendaTitle");
+    const agendaDesc = document.getElementById("agendaDesc");
+    const agendaReplyDescription = document.getElementById(
+      "agendaReplyDescription",
+    );
+    const agendaReplyDocument = document.getElementById("agendaReplyDocument");
+    const agendaStart = document.getElementById("agendaStart");
+    const agendaDelivery = document.getElementById("agendaDelivery");
+    const agendaPriority = document.getElementById("agendaPriority");
+    const agendaProgress = document.getElementById("agendaProgress");
+    const agendaRegion = document.getElementById("agendaRegion");
+    const agendaOfficer = document.getElementById("agendaOfficer");
+
+    if (agendaId) agendaId.value = id || "";
+    if (agendaTitle) agendaTitle.value = title || "";
+    if (agendaDesc) agendaDesc.value = "";
+    if (agendaReplyDescription) agendaReplyDescription.value = "";
+    if (agendaReplyDocument) agendaReplyDocument.value = "";
+    if (agendaStart) {
+      agendaStart.value = start || "";
+      if (agendaStart._flatpickr) agendaStart._flatpickr.setDate(start || "");
+    }
+    if (agendaDelivery) {
+      agendaDelivery.value = delivery || "";
+      if (agendaDelivery._flatpickr)
+        agendaDelivery._flatpickr.setDate(delivery || "");
+    }
+    if (agendaPriority) {
+      agendaPriority.value = priority || "medium";
+      $(agendaPriority).trigger("change");
+    }
+    if (agendaProgress) agendaProgress.value = progress || "0";
+    if (agendaRegion) {
+      agendaRegion.value = region || (agendaRegion.options[0] ? agendaRegion.options[0].value : "");
+      $(agendaRegion).trigger("change");
+    }
+    if (agendaOfficer) {
+      agendaOfficer.value = officer || (agendaOfficer.options[0] ? agendaOfficer.options[0].value : "");
+      $(agendaOfficer).trigger("change");
+    }
+
+    if (document.getElementById("agendaType")) {
+      document.getElementById("agendaType").value = type || "development";
+    }
+
+    // Handle Selects
+    if (document.getElementById("agendaStatus")) {
+      const agendaStatus = document.getElementById("agendaStatus");
+      if (id) {
+        agendaStatus.value = status === "True" || status === true || status === "1" ? "1" : "0";
+      } else {
+        agendaStatus.value = "1";
+      }
+      $(agendaStatus).trigger("change");
+    }
+
+    // Clear dynamic file input values and dynamic attachment previews
+    if (document.getElementById("agenda_document")) {
+      document.getElementById("agenda_document").value = "";
+    }
+    if (document.getElementById("agendaReplyDocument")) {
+      document.getElementById("agendaReplyDocument").value = "";
+    }
+    if (typeof renderAgendaAttachmentPreviews === "function") {
+      agendaSelectedAttachments = [];
+      renderAgendaAttachmentPreviews();
+    }
+    if (typeof renderAgendaReplyAttachmentPreviews === "function") {
+      agendaReplySelectedAttachments = [];
+      renderAgendaReplyAttachmentPreviews();
+    }
+
+    if (id && isPoliticianAgendaView) {
+      document.querySelector("#agendaModal .modal-title").innerText =
+        "Development Progress Update";
+      if (document.querySelector("#agendaSubmitBtn span"))
+        document.querySelector("#agendaSubmitBtn span").innerText = "Update";
+      document.getElementById("proofOfWorkSection").classList.add("d-none");
+      document.getElementById("modalHistorySection").classList.remove("d-none");
+      document.getElementById("agendaReplyWrap").classList.remove("d-none");
+      document
+        .getElementById("agendaReplyDocumentWrap")
+        .classList.remove("d-none");
+      document
+        .querySelectorAll(".agenda-history-block")
+        .forEach((el) => el.classList.add("d-none"));
+      let hist = document.getElementById("modal-history-" + id);
+      if (hist) hist.classList.remove("d-none");
+
+      if (agendaTitle) agendaTitle.readOnly = true;
+      if (agendaStart) agendaStart.readOnly = true;
+      if (agendaDelivery) agendaDelivery.readOnly = false;
+      if (agendaPriority) agendaPriority.disabled = true;
+      if (agendaRegion) agendaRegion.disabled = true;
+      if (agendaOfficer) agendaOfficer.disabled = false;
+    } else if (id) {
+      document.querySelector("#agendaModal .modal-title").innerText =
+        "Update Development Project";
+      if (document.querySelector("#agendaSubmitBtn span"))
+        document.querySelector("#agendaSubmitBtn span").innerText = "Update";
+      document.getElementById("proofOfWorkSection").classList.remove("d-none");
+      document.getElementById("agendaReplyWrap").classList.add("d-none");
+      document
+        .getElementById("agendaReplyDocumentWrap")
+        .classList.add("d-none");
+
+      document.getElementById("modalHistorySection").classList.remove("d-none");
+      document
+        .querySelectorAll(".agenda-history-block")
+        .forEach((el) => el.classList.add("d-none"));
+      let hist = document.getElementById("modal-history-" + id);
+      if (hist) hist.classList.remove("d-none");
+
+      if (agendaTitle) agendaTitle.readOnly = false;
+      if (agendaStart) agendaStart.readOnly = false;
+      if (agendaDelivery) agendaDelivery.readOnly = false;
+      if (agendaPriority) agendaPriority.disabled = false;
+      if (agendaRegion) agendaRegion.disabled = false;
+      if (agendaOfficer) agendaOfficer.disabled = false;
+    } else {
+      document.querySelector("#agendaModal .modal-title").innerText =
+        "Create Development";
+      if (document.querySelector("#agendaSubmitBtn span"))
+        document.querySelector("#agendaSubmitBtn span").innerText = "Create";
+      document.getElementById("proofOfWorkSection").classList.add("d-none");
+      document.getElementById("modalHistorySection").classList.add("d-none");
+      document.getElementById("agendaReplyWrap").classList.add("d-none");
+      document
+        .getElementById("agendaReplyDocumentWrap")
+        .classList.add("d-none");
+      document
+        .querySelectorAll(".agenda-history-block")
+        .forEach((el) => el.classList.add("d-none"));
+      if (agendaDesc) agendaDesc.value = "";
+
+      if (agendaTitle) agendaTitle.readOnly = false;
+      if (agendaStart) agendaStart.readOnly = false;
+      if (agendaDelivery) agendaDelivery.readOnly = false;
+      if (agendaPriority) agendaPriority.disabled = false;
+      if (agendaRegion) agendaRegion.disabled = false;
+      if (agendaOfficer) agendaOfficer.disabled = false;
+    }
+
+    new bootstrap.Modal(document.getElementById("agendaModal")).show();
+  }
+
+  function showProofHistory(id) {
+    document.querySelectorAll(".proof-container-dev").forEach((el) => {
+      el.classList.add("d-none");
+    });
+
+    let target = document.getElementById("proof-modal-dev-" + id);
+    if (target) {
+      target.classList.remove("d-none");
+    }
+
+    new bootstrap.Modal(document.getElementById("proofHistoryModalDev")).show();
+  }
+
+  function initAgendaCustomDropdowns() {
+    $("select.input-premium-new").each(function () {
+      convertSelectToCustomDropdown(this);
+    });
+  }
+
+  function initDevelopmentToolbarActions() {
+    if ($("#developmentToolbarActions").length) return;
+
+    const actionsHtml = `
+                <div class="dt-filter-wrap d-flex align-items-center gap-2" id="developmentToolbarActions">
+                    <div class="dropdown">
+                        <button class="btn btn-gold-gradient rounded-pill text-white px-3 py-2 dropdown-toggle-nocaret" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Export" style="min-width: 130px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <i class="bi bi-download"></i> Export
+                  </button>
+                        <ul class="dropdown-menu dropdown-menu-end rounded-4 dropdown-menu-premium border-0 mt-2 shadow-lg">
+                            <li>
+                                <a class="dropdown-item dropdown-item-premium" href="#" onclick="exportExcel(event)">
+                                    <i class="bi bi-file-earmark-spreadsheet text-success"></i> Export Excel
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item dropdown-item-premium" href="#" onclick="exportPDF(event)">
+                                    <i class="bi bi-file-earmark-pdf text-danger"></i> Export PDF
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>`;
+
+    const $card = $(".appointment-table-card");
+    const $buttons = $card.find(".dt-buttons");
+    if (!$buttons.length) return;
+
+    const $actions = $('<div class="dt-toolbar-actions"></div>');
+    $actions.append(actionsHtml);
+    if (!$buttons.children(".dt-export-group").length) {
+      $buttons
+        .children(".dt-button")
+        .wrapAll('<div class="dt-export-group"></div>');
+    }
+    $actions.append($buttons.contents());
+    $buttons.append($actions);
+  }
+
+  function polishDevelopmentTableToolbar() {
+    const $card = $(".appointment-table-card");
+    if (!$card.length) return;
+
+    $card
+      .find(".dataTables_wrapper > .dt-toolbar, .dataTables_wrapper > div")
+      .first()
+      .addClass("appointments-dt-toolbar");
+
+    const $filter = $card.find(".dataTables_filter");
+    const $input = $filter.find("input");
+    if (
+      $filter.length &&
+      $input.length &&
+      !$filter.find(".dt-search-inner").length
+    ) {
+      $filter
+        .find("label")
+        .contents()
+        .filter(function () {
+          return this.nodeType === 3;
+        })
+        .remove();
+      $input.detach();
+      $filter
+        .find("label")
+        .append(
+          $('<div class="dt-search-inner">')
+            .append('<i class="bi bi-search" aria-hidden="true"></i>')
+            .append($input),
+        );
+    }
+
+    initDevelopmentToolbarActions();
+  }
+
+  function confirmAgendaDelete(id) {
+    Swal.fire({
+      title: `<span style="color: #f97316;">Are you sure?</span>`,
+      text: "You won't be able to revert this! The development project will be archived.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, archive it!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const form = document.getElementById("delete-agenda-form-" + id);
+        const fd = new FormData(form);
+        fetch(form.action, {
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          body: fd,
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.status === "success") {
+              Swal.fire({
+                title: `<span style="color: #16a34a;">Deleted Successfully!</span>`,
+                text: data.message || "Development project has been archived.",
+                icon: "success",
+                timer: 2000,
+                showConfirmButton: false,
+              }).then(() => location.reload());
+            } else {
+              Swal.fire({
+                icon: "error",
+                title: `<span style="color: #ef4444;">Failed</span>`,
+                text: data.message || "Failed to archive development project.",
+              });
+            }
+          })
+          .catch(() => {
+            Swal.fire({
+              icon: "error",
+              title: `<span style="color: #ef4444;">Error</span>`,
+              text: "An error occurred while archiving the development project.",
+            });
+          });
+      }
+    });
+  }
+
+  function bulkDelete(e) {
+    if (e) e.preventDefault();
+    const checked = [...document.querySelectorAll(".row-check:checked")].map(
+      (c) => c.value,
+    );
+    if (!checked.length) {
+      return Swal.fire({
+        icon: "info",
+        title: "No records selected",
+        text: "Please select development projects to delete.",
+      });
+    }
+
+    Swal.fire({
+      title: `<span style="color: #f97316;">Are you sure?</span>`,
+      text: `You are about to delete ${checked.length} development project(s)!`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete them!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const promises = checked.map((id) => {
+          const fd = new FormData();
+          fd.append("csrfmiddlewaretoken", "{{csrf_token}}");
+          return fetch(`/agenda-delete/${id}/`, { method: "POST", body: fd });
+        });
+
+        Promise.all(promises).then(() => {
+          Swal.fire({
+            title: `<span style="color: #16a34a;">Deleted Successfully!</span>`,
+            text: "Development projects have been deleted.",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          }).then(() => location.reload());
+        });
+      }
+    });
+  }
+
+  function exportExcel(e) {
+    if (e) e.preventDefault();
+    $(".btn-excel").click();
+  }
+
+  function exportPDF(e) {
+    if (e) e.preventDefault();
+    $(".btn-pdf").click();
+  }
+
+  $(document).ready(function () {
+    // SelectAll checkbox
+    document
+      .getElementById("selectAll")
+      ?.addEventListener("change", function () {
+        document
+          .querySelectorAll(".row-check")
+          .forEach((cb) => (cb.checked = this.checked));
+      });
+
+    setTimeout(polishDevelopmentTableToolbar, 50);
+    setTimeout(polishDevelopmentTableToolbar, 350);
+
+    initAgendaCustomDropdowns();
+  });
+
+  $(document).on("click", function () {
+    $(".custom-select-menu").removeClass("show");
+    $(".custom-select-trigger").removeClass("active");
+    $(".z-index-active").removeClass("z-index-active");
+  });
+
+  let currentFilterType = "all";
+
+  $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+    if (currentFilterType === "all") return true;
+    const row = settings.aoData[dataIndex].nTr;
+    const status = $(row).data("status");
+    const priority = $(row).data("priority");
+
+    if (currentFilterType === "active") return status === "active";
+    if (currentFilterType === "completed") return status === "completed";
+    if (currentFilterType === "high_priority")
+      return priority === "high" && status === "active";
+    return true;
+  });
+
+  function filterAgendaTable(filterType, el) {
+    document
+      .querySelectorAll(".pill-item")
+      .forEach((p) => p.classList.remove("active"));
+    if (el) el.classList.add("active");
+    currentFilterType = filterType;
+    const $table = $(".appointment-table-card table.datatable");
+    if ($table.length && $.fn.DataTable.isDataTable($table[0])) {
+      $table.DataTable().draw();
+    }
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const dateOpts = {
+      dateFormat: "Y-m-d",
+      altInput: true,
+      altFormat: "d / m / Y",
+      allowInput: true,
+      disableMobile: true,
+      onReady: function (selectedDates, dateStr, instance) {
+        initFPMonthSelect(instance);
+      },
+      onMonthChange: function (selectedDates, dateStr, instance) {
+        initFPMonthSelect(instance);
+      },
+      onYearChange: function (selectedDates, dateStr, instance) {
+        initFPMonthSelect(instance);
+      },
+    };
+    document.querySelectorAll('input[type="date"]').forEach(function (el) {
+      flatpickr(el, dateOpts);
+    });
+  });
+</script>
+{% endblock %}

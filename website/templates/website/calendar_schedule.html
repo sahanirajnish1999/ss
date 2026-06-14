@@ -1,0 +1,1098 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+{% block title %}Calendar Schedule{% endblock %}
+{% block extra_head %}
+<link
+  href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css"
+  rel="stylesheet"
+/>
+<style>
+  :root {
+    --cal-bg: var(--theme-bg, #f8fafc);
+    --cal-panel: var(--poi-surface, #ffffff);
+    --cal-border: var(--poi-border, #e2e8f0);
+    --cal-text: var(--slate-800, #1e293b);
+    --cal-muted: var(--slate-500, #64748b);
+    --cal-gold: var(--poi-gold, #c5a059);
+  }
+
+  .calendar-shell {
+    max-width: 100%;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    padding-top: 1rem;
+    height: calc(100vh - 120px);
+  }
+.fc .fc-day-disabled{
+  background: transparent !important;
+}
+  .calendar-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  .sidebar-section {
+    background: var(--poi-surface, #ffffff);
+    border: 1px solid var(--slate-200, #e2e8f0);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    margin-bottom: 16px;
+    transition: box-shadow var(--transition-normal, 0.25s ease);
+  }
+
+  .sidebar-section:hover {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .calendar-hero {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+
+  /* ── Mini calendar overrides not fully covered by custom.css ── */
+  #mini-calendar .fc-daygrid-day {
+    border: none !important;
+  }
+  #mini-calendar .fc-theme-standard td,
+  #mini-calendar .fc-theme-standard th {
+    border: none !important;
+  }
+  #mini-calendar .fc-daygrid-day-top {
+    justify-content: center;
+  }
+
+  .panel-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--slate-400, #94a3b8);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    margin-bottom: 1.2rem;
+    display: flex;
+    align-items: center;
+  }
+
+  /* ── Main calendar list/grid custom layouts ── */
+  .fc-daygrid-event-dot {
+    display: none !important;
+  }
+
+  /* Hide default time and graphic columns in List view so our custom full-row content takes over */
+  .fc-list-event-time,
+  .fc-list-event-graphic {
+    display: none !important;
+  }
+  .fc-list-event-title {
+    padding: 12px 16px !important;
+  }
+
+  /* Fix hover background covering the colored rows in List View */
+  .fc-list-event:hover td {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+  }
+
+  @media (max-width: 991.98px) {
+    .calendar-shell {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container-fluid px-4 pt-0 pb-5">
+  <div class="calendar-shell">
+    <aside class="calendar-sidebar">
+      <div class="sidebar-section calendar-hero">
+        <button
+          class="btn-gold-gradient mb-3 w-100"
+          data-bs-toggle="modal"
+          data-bs-target="#createScheduleModal"
+          style="
+            border-radius: 15px;
+            border: none;
+            color: #fff;
+            font-size: 13px;
+            padding: 10px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.2);
+          "
+          onmouseover="this.style.boxShadow='0 6px 20px rgba(197, 160, 89, 0.4)';this.style.transform='translateY(-1px)'"
+          onmouseout="this.style.boxShadow='0 4px 12px rgba(197, 160, 89, 0.2)';this.style.transform='translateY(0)'"
+        >
+          <i class="bi bi-plus-lg" style="font-size: 15px;"></i>
+          <span>Create Event</span>
+        </button>
+
+        <!-- Export Today's Approved PDF -->
+        <button
+          id="exportTodayPdfBtn"
+          class="btn-gold-gradient mb-3 w-100"
+          onclick="exportTodayApprovedPDF()"
+          style="
+            border-radius: 15px;
+            border: none;
+            color: #fff;
+            font-size: 13px;
+            padding: 10px 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.2);
+          "
+          onmouseover="this.style.boxShadow='0 6px 20px rgba(197, 160, 89, 0.4)';this.style.transform='translateY(-1px)'"
+          onmouseout="this.style.boxShadow='0 4px 12px rgba(197, 160, 89, 0.2)';this.style.transform='translateY(0)'"
+        >
+          <i class="bi bi-file-earmark-pdf-fill" style="font-size: 15px; color: #ff6b6b;"></i>
+          <span>Export Today's Schedule</span>
+          {% if today_approved_count > 0 %}
+          <span style="background: rgba(255,255,255,0.2); border-radius: 20px; padding: 1px 8px; font-size: 11px;">{{ today_approved_count }}</span>
+          {% endif %}
+        </button>
+      </div>
+
+      <div class="sidebar-section">
+        <div id="mini-calendar"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="panel-title px-2">My Calendars</div>
+        <div class="d-flex flex-column gap-3 mt-2 px-2">
+          <div class="d-flex align-items-center gap-3">
+            <input
+              type="checkbox"
+              checked
+              style="
+                accent-color: #ef4444;
+                width: 16px;
+                height: 16px;
+                cursor: pointer;
+              "
+            />
+            <span class="text-slate-700 fw-semibold" style="font-size: 13px"
+              >Critical (High)</span
+            >
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <input
+              type="checkbox"
+              checked
+              style="
+                accent-color: #f59e0b;
+                width: 16px;
+                height: 16px;
+                cursor: pointer;
+              "
+            />
+            <span class="text-slate-700 fw-semibold" style="font-size: 13px"
+              >Strategic (Medium)</span
+            >
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <input
+              type="checkbox"
+              checked
+              style="
+                accent-color: var(--poi-gold);
+                width: 16px;
+                height: 16px;
+                cursor: pointer;
+              "
+            />
+            <span class="text-slate-700 fw-semibold" style="font-size: 13px"
+              >Operational (Low)</span
+            >
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <input
+              type="checkbox"
+              checked
+              style="
+                accent-color: #10b981;
+                width: 16px;
+                height: 16px;
+                cursor: pointer;
+              "
+            />
+            <span class="text-slate-700 fw-semibold" style="font-size: 13px"
+              >Protocol Holiday</span
+            >
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="calendar-main-container">
+      <div id="main-calendar"></div>
+    </section>
+  </div>
+</div>
+
+<!-- CREATE MODAL -->
+<div class="modal fade" id="createScheduleModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content modal-content-premium">
+      <div class="modal-header modal-header-premium">
+        <div class="d-flex align-items-center gap-3">
+          <button
+            type="button"
+            class="btn btn-outline-light rounded-circle p-2 d-flex align-items-center justify-content-center"
+            style="width: 32px; height: 32px"
+            data-bs-dismiss="modal"
+          >
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <h5
+            class="modal-title text-white fw-black mb-0"
+            style="font-size: 18px"
+          >
+            Protocol Deployment Initialization
+          </h5>
+        </div>
+      </div>
+      <form method="post" action="/calendar/create/">
+        {% csrf_token %}
+        <div class="modal-body modal-body-premium">
+          <div class="row g-4">
+            <div class="col-md-8">
+              <label class="info-label-premium">Operational Title</label>
+              <input
+                class="form-control-premium w-100"
+                name="title"
+                required
+                placeholder="Session objectives..."
+              />
+            </div>
+            <div class="col-md-4">
+              <label class="info-label-premium">Classification</label>
+              <input
+                class="form-control-premium w-100"
+                name="category"
+                placeholder="e.g. Appointment"
+              />
+            </div>
+            <div class="col-md-4">
+              <label class="info-label-premium">Protocol Type</label>
+              <select class="form-select-premium w-100" name="schedule_type">
+                <option value="task">Strategic Task</option>
+                <option value="event">Regional Event</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="info-label-premium">Priority Level</label>
+              <select class="form-select-premium w-100" name="priority">
+                <option value="medium">Strategic (Medium)</option>
+                <option value="high">Critical (High)</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="info-label-premium">Operational Status</label>
+              <select class="form-select-premium w-100" name="status">
+                <option value="occupied">Active Engagement</option>
+                <option value="holiday">Protocol Holiday</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="info-label-premium">Deployment Date</label>
+              <input
+                type="date"
+                class="form-control-premium w-100"
+                name="date"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <label class="info-label-premium">Commencement Time</label>
+              <input
+                type="time"
+                class="form-control-premium w-100"
+                name="start_time"
+                required
+              />
+            </div>
+            <div class="col-md-4">
+              <label class="info-label-premium">Conclusion Time</label>
+              <input
+                type="time"
+                class="form-control-premium w-100"
+                name="end_time"
+                required
+              />
+            </div>
+            <div class="col-12">
+              <label class="info-label-premium"
+                >Operational Coordinates (Location)</label
+              >
+              <input
+                class="form-control-premium w-100"
+                name="location"
+                placeholder="Command center, district, or virtual coordinate"
+              />
+            </div>
+            <div class="col-12">
+              <label class="info-label-premium"
+                >Strategic Briefing / Description</label
+              >
+              <textarea
+                class="form-control-premium w-100"
+                rows="3"
+                name="description"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer modal-footer-premium border-0">
+          <button type="submit" class="btn-premium w-100">
+            <i class="bi bi-shield-check-fill me-2"></i> AUTHORIZE DEPLOYMENT
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal fade" id="eventDetailModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content modal-content-premium">
+      <div class="modal-header modal-header-premium">
+        <div class="d-flex align-items-center gap-3">
+          <button
+            type="button"
+            class="btn btn-outline-light rounded-circle p-2 d-flex align-items-center justify-content-center"
+            style="width: 32px; height: 32px"
+            data-bs-dismiss="modal"
+          >
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <h5
+            id="detailTitle"
+            class="modal-title text-white fw-black mb-0"
+            style="font-size: 18px"
+          >
+            -
+          </h5>
+        </div>
+      </div>
+      <div class="modal-body modal-body-premium">
+        <div class="row g-4">
+          <div class="col-6">
+            <label class="info-label-premium">Classification</label>
+            <div class="info-value-premium" id="detailCategory">-</div>
+          </div>
+          <div class="col-6">
+            <label class="info-label-premium">Priority Level</label>
+            <div class="info-value-premium" id="detailPriority">-</div>
+          </div>
+          <div class="col-6">
+            <label class="info-label-premium">Protocol Status</label>
+            <div class="info-value-premium" id="detailStatus">-</div>
+          </div>
+          <div class="col-6">
+            <label class="info-label-premium">Location</label>
+            <div class="info-value-premium" id="detailLocation">-</div>
+          </div>
+          <div class="col-12">Time</label>
+            <div class="info-value-premium" id="detailTime">-</div>
+          </div>
+          <div class="col-12">
+            <hr class="my-2 opacity-5" />
+            <label class="info-label-premium">Objective</label>
+            <div
+              class="text-slate-600 fw-medium"
+              id="detailDescription"
+              style="line-height: 1.6"
+            >
+              -
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ===== PDF EXPORT PREVIEW MODAL ===== -->
+<div class="modal fade" id="pdfPreviewModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-xl rounded-4 overflow-hidden">
+      <div class="modal-header border-0 py-3 px-4" style="background: linear-gradient(135deg, #1a472a 0%, #2d6a4f 100%);">
+        <div class="d-flex align-items-center gap-3">
+          <i class="bi bi-file-earmark-pdf-fill text-white" style="font-size: 20px;"></i>
+          <div>
+            <h5 class="modal-title text-white fw-bold mb-0">Appointment Schedule — PDF Preview</h5>
+            <small class="text-white-50">Today's approved appointments</small>
+          </div>
+        </div>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-0" id="pdfPreviewBody">
+        <!-- Preview rendered here -->
+      </div>
+      <div class="modal-footer border-0 px-4 pb-4 gap-2">
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" data-bs-dismiss="modal">
+          <i class="bi bi-x-lg me-2"></i>Close
+        </button>
+        <button type="button" class="btn rounded-pill px-4 fw-semibold text-white" id="downloadPdfBtn"
+          style="background: linear-gradient(135deg, #1a472a 0%, #2d6a4f 100%); box-shadow: 0 4px 12px rgba(26,71,42,0.3); border: none;">
+          <i class="bi bi-download me-2"></i>Download PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %} {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.3/jspdf.plugin.autotable.min.js"></script>
+<script>
+  // ─────────────────────────────────────────────
+  //  PDF EXPORT: Today's Approved Appointments
+  // ─────────────────────────────────────────────
+  let pdfDataCache = null;
+
+  async function exportTodayApprovedPDF() {
+    const btn = document.getElementById('exportTodayPdfBtn');
+    const origHTML = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Preparing...';
+    btn.disabled = true;
+
+    try {
+      const res = await fetch('/calendar/today-approved-pdf/');
+      if (!res.ok) throw new Error('Failed to fetch');
+      const data = await res.json();
+      pdfDataCache = data;
+
+      if (!data.appointments || data.appointments.length === 0) {
+        showNoDataToast();
+        return;
+      }
+
+      // Directly generate and download PDF without showing modal
+      generateAndDownloadPDF(data);
+
+    } catch (e) {
+      console.error(e);
+      alert('Error loading appointments data.');
+    } finally {
+      btn.innerHTML = origHTML;
+      btn.disabled = false;
+    }
+  }
+
+  function showNoDataToast() {
+    const toast = document.createElement('div');
+    toast.className = 'position-fixed bottom-0 end-0 p-3';
+    toast.style.zIndex = '9999';
+    toast.innerHTML = `
+      <div class="toast show align-items-center text-bg-warning border-0 rounded-4 shadow" role="alert">
+        <div class="d-flex">
+          <div class="toast-body fw-semibold">
+            <i class="bi bi-info-circle me-2"></i>No approved appointments for today.
+          </div>
+          <button type="button" class="btn-close me-2 m-auto" onclick="this.closest('.position-fixed').remove()"></button>
+        </div>
+      </div>`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
+  function renderPDFPreview(data) {
+    const getOrdinalSuffix = (day) => {
+      if (day > 3 && day < 21) return 'th';
+      switch (day % 10) {
+        case 1:  return "st";
+        case 2:  return "nd";
+        case 3:  return "rd";
+        default: return "th";
+      }
+    };
+    
+    let formattedDateStr = `${data.date} (${data.date_day})`;
+    try {
+      const dayNum = parseInt(data.date.match(/^\d+/)[0]);
+      const dateSuffix = getOrdinalSuffix(dayNum);
+      const dateRest = data.date.replace(/^\d+\s*/, '');
+      formattedDateStr = `${dayNum}${dateSuffix} ${dateRest} (${data.date_day})`;
+    } catch (e) {
+      console.error(e);
+    }
+
+    let officeTitle = '';
+    let scheduleTitle = 'Appointment/Engagements Schedule';
+    if (data.ministry) {
+      officeTitle = `Office of Hon'ble Minister of ${data.ministry}`;
+      if (!officeTitle.toLowerCase().includes('govt. of india')) {
+        officeTitle += ', Govt. of India';
+      }
+    } else if (data.designation) {
+      officeTitle = data.designation;
+    } else if (data.politician_name) {
+      officeTitle = `Office of Hon'ble Minister ${data.politician_name}`;
+    }
+
+    let rows = '';
+    data.appointments.forEach((a, idx) => {
+      const rawLines = a.meeting.split('\n');
+      const lines = [];
+      rawLines.forEach(l => {
+        const trimmed = l.trim();
+        if (trimmed) {
+          lines.push(trimmed);
+        }
+      });
+      if (a.reference) {
+        let referenceLine = a.reference.trim();
+        if (referenceLine) {
+          if (!/^ref\.\s+by/i.test(referenceLine)) {
+            referenceLine = `Ref. by ${referenceLine}`;
+          }
+          lines.push(referenceLine);
+        }
+      }
+      if (a.connect_via) {
+        let connectLine = a.connect_via.trim();
+        if (connectLine) {
+          if (!/^by\s+/i.test(connectLine)) {
+            connectLine = `By ${connectLine}`;
+          }
+          lines.push(connectLine);
+        }
+      }
+      let meetingHtml = '';
+      lines.forEach((l, li) => {
+        const isRed = /^(by\s+|sub:|sub\s+|noted\s+by|ref\.\s+by)/i.test(l);
+        const textColor = isRed ? '#db0000' : '#000000';
+        const lineStyle = `color: ${textColor}; font-weight: bold; font-family: 'Times New Roman', Times, serif; font-size: 13px;`;
+        if (li > 0) {
+          meetingHtml += '<br>';
+        }
+        meetingHtml += `<span style="${lineStyle}">${l}</span>`;
+      });
+      rows += `
+        <tr style="background: #ffffff;">
+          <td style="text-align:center; font-weight:bold; font-family: 'Times New Roman', Times, serif; border: 1.5px solid #000; padding: 10px 6px; vertical-align: middle; font-size: 13px;">${a.sl_no}</td>
+          <td style="text-align:center; font-weight:bold; font-family: 'Times New Roman', Times, serif; border: 1.5px solid #000; padding: 10px 6px; vertical-align: middle; white-space: nowrap; font-size: 13px;">${a.time}</td>
+          <td style="border: 1.5px solid #000; padding: 10px 10px; vertical-align: middle; font-size: 13px; text-align: center; line-height: 1.5;">${meetingHtml}</td>
+          <td style="text-align:center; border: 1.5px solid #000; padding: 10px 6px; vertical-align: middle; font-size: 13px; font-weight: bold; font-family: 'Times New Roman', Times, serif;">${a.venue}</td>
+        </tr>`;
+    });
+
+    const html = `
+      <div style="padding: 24px; background: #f8f8f8; min-height: 500px;">
+        <div style="max-width: 800px; margin: 0 auto; font-family: 'Times New Roman', Times, serif; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.12); border-radius: 4px; overflow: hidden; border: 2px solid #000;">
+          <!-- Title Header (Yellow) -->
+          <div style="background: #ffff00; padding: 14px 20px; text-align: center; border-bottom: 2px solid #000;">
+            <div style="font-size: 16px; font-weight: bold; text-decoration: underline; color: #000; line-height: 1.5; font-family: 'Times New Roman', Times, serif;">${officeTitle}</div>
+            <div style="font-size: 16px; font-weight: bold; text-decoration: underline; color: #000; margin-top: 4px; font-family: 'Times New Roman', Times, serif;">${scheduleTitle}</div>
+          </div>
+          <!-- Date Row (Orange) -->
+          <div style="background: #e05a00; padding: 10px 20px; text-align: center; border-bottom: 2px solid #000;">
+            <div style="font-size: 16px; font-weight: bold; color: #fff; text-decoration: underline; font-family: 'Times New Roman', Times, serif;">${formattedDateStr}</div>
+          </div>
+          <!-- Table -->
+          <table style="width: 100%; border-collapse: collapse; border: none;">
+            <thead>
+              <tr style="background: #f4d7c2; border-bottom: 2px solid #000;">
+                <th style="border: 1.5px solid #000; padding: 12px 6px; text-align: center; font-size: 14px; width: 7%; font-family: Arial, Helvetica, sans-serif; color: #000; font-weight: bold;">Sl. No.</th>
+                <th style="border: 1.5px solid #000; padding: 12px 6px; text-align: center; font-size: 14px; width: 13%; font-family: Arial, Helvetica, sans-serif; color: #000; font-weight: bold;">Time</th>
+                <th style="border: 1.5px solid #000; padding: 12px 12px; text-align: center; font-size: 14px; width: 60%; font-family: Arial, Helvetica, sans-serif; color: #000; font-weight: bold;">Meetings/Engagements</th>
+                <th style="border: 1.5px solid #000; padding: 12px 6px; text-align: center; font-size: 14px; width: 20%; font-family: Arial, Helvetica, sans-serif; color: #000; font-weight: bold;">Venue/Location</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+
+    document.getElementById('pdfPreviewBody').innerHTML = html;
+  }
+
+  function generateAndDownloadPDF(data) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+    const pageW = doc.internal.pageSize.getWidth();
+    const margin = 14;
+    const contentW = pageW - margin * 2;
+
+    const getOrdinalSuffix = (day) => {
+      if (day > 3 && day < 21) return 'th';
+      switch (day % 10) {
+        case 1:  return "st";
+        case 2:  return "nd";
+        case 3:  return "rd";
+        default: return "th";
+      }
+    };
+    
+    let formattedDateStr = `${data.date} (${data.date_day})`;
+    try {
+      const dayNum = parseInt(data.date.match(/^\d+/)[0]);
+      const dateSuffix = getOrdinalSuffix(dayNum);
+      const dateRest = data.date.replace(/^\d+\s*/, '');
+      formattedDateStr = `${dayNum}${dateSuffix} ${dateRest} (${data.date_day})`;
+    } catch (e) {
+      console.error(e);
+    }
+
+    // ── HEADER: Yellow Background ──────────────────────
+    let officeTitle = '';
+    let scheduleTitle = 'Appointment/Engagements Schedule';
+    if (data.ministry) {
+      officeTitle = `Office of Hon'ble Minister of ${data.ministry}`;
+      if (!officeTitle.toLowerCase().includes('govt. of india')) {
+        officeTitle += ', Govt. of India';
+      }
+    } else if (data.designation) {
+      officeTitle = data.designation;
+    } else if (data.politician_name) {
+      officeTitle = `Office of Hon'ble Minister ${data.politician_name}`;
+    }
+
+    const headerLines = [];
+    if (officeTitle) {
+      headerLines.push(officeTitle);
+    }
+    headerLines.push(scheduleTitle);
+
+    let yPos = 12;
+    const lineH = 7;
+    const headerH = headerLines.length * lineH + 10;
+
+    // Yellow background
+    doc.setFillColor(255, 255, 0);
+    doc.rect(margin, yPos, contentW, headerH, 'F');
+    // Draw black border around yellow header
+    doc.setDrawColor(0, 0, 0);
+    doc.setLineWidth(0.25);
+    doc.rect(margin, yPos, contentW, headerH, 'S');
+
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(12);
+    doc.setFont('times', 'bold');
+    headerLines.forEach((line, i) => {
+      const y = yPos + 7 + i * lineH;
+      doc.text(line, pageW / 2, y, { align: 'center' });
+      // Underline
+      const tw = doc.getTextWidth(line);
+      doc.setDrawColor(0, 0, 0);
+      doc.setLineWidth(0.3);
+      doc.line(pageW / 2 - tw / 2, y + 0.8, pageW / 2 + tw / 2, y + 0.8);
+    });
+
+    yPos += headerH;
+
+    // ── DATE ROW: Orange/Dark Red Background ──────────────
+    const dateH = 9;
+
+    doc.setFillColor(224, 90, 0);
+    doc.rect(margin, yPos, contentW, dateH, 'F');
+    // Draw black border around date row
+    doc.setDrawColor(0, 0, 0);
+    doc.setLineWidth(0.25);
+    doc.rect(margin, yPos, contentW, dateH, 'S');
+
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(12);
+    doc.setFont('times', 'bold');
+    const dateTW = doc.getTextWidth(formattedDateStr);
+    doc.text(formattedDateStr, pageW / 2, yPos + 6.2, { align: 'center' });
+    // Underline
+    doc.setDrawColor(255, 255, 255);
+    doc.setLineWidth(0.3);
+    doc.line(pageW / 2 - dateTW / 2, yPos + 7, pageW / 2 + dateTW / 2, yPos + 7);
+
+    yPos += dateH;
+
+    // ── TABLE ──────────────────────────────────────────────
+    if (!data.appointments.length) {
+      doc.setTextColor(150, 150, 150);
+      doc.setFontSize(11);
+      doc.setFont('times', 'italic');
+      doc.text('No approved appointments for today.', pageW / 2, yPos + 20, { align: 'center' });
+    } else {
+      const tableBody = data.appointments.map(a => {
+        let meetingText = a.meeting;
+        if (a.reference) {
+          let referenceLine = a.reference.trim();
+          if (!/^ref\.\s+by/i.test(referenceLine)) {
+            referenceLine = `Ref. by ${referenceLine}`;
+          }
+          meetingText += `\n${referenceLine}`;
+        }
+        if (a.connect_via) {
+          let connectLine = a.connect_via.trim();
+          if (!/^by\s+/i.test(connectLine)) {
+            connectLine = `By ${connectLine}`;
+          }
+          meetingText += `\n${connectLine}`;
+        }
+        return [
+          a.sl_no.toString(),
+          a.time,
+          meetingText,
+          a.venue
+        ];
+      });
+
+      doc.autoTable({
+        startY: yPos,
+        margin: { left: margin, right: margin },
+        head: [[
+          { content: 'Sl. No.', styles: { halign: 'center', fontStyle: 'bold', fontSize: 10 } },
+          { content: 'Time', styles: { halign: 'center', fontStyle: 'bold', fontSize: 10 } },
+          { content: 'Meetings/Engagements', styles: { halign: 'center', fontStyle: 'bold', fontSize: 10 } },
+          { content: 'Venue/Location', styles: { halign: 'center', fontStyle: 'bold', fontSize: 10 } },
+        ]],
+        body: tableBody,
+        columnStyles: {
+          0: { halign: 'center', cellWidth: 14, fontStyle: 'bold', fontSize: 9 },
+          1: { halign: 'center', cellWidth: 24, fontStyle: 'bold', fontSize: 9 },
+          2: { halign: 'center', cellWidth: contentW - 14 - 24 - 34, fontSize: 9 },
+          3: { halign: 'center', cellWidth: 34, fontStyle: 'bold', fontSize: 9 },
+        },
+        headStyles: {
+          fillColor: [244, 215, 194],
+          textColor: [0, 0, 0],
+          lineColor: [0, 0, 0],
+          lineWidth: 0.25,
+          fontStyle: 'bold',
+          font: 'helvetica',
+          fontSize: 10,
+          halign: 'center',
+          valign: 'middle',
+        },
+        bodyStyles: {
+          textColor: [0, 0, 0],
+          lineColor: [0, 0, 0],
+          lineWidth: 0.25,
+          valign: 'middle',
+          font: 'times',
+          fontStyle: 'bold',
+          cellPadding: { top: 6, right: 4, bottom: 6, left: 4 },
+        },
+        alternateRowStyles: {
+          fillColor: [255, 255, 255],
+        },
+        styles: {
+          font: 'times',
+          fontStyle: 'bold',
+          overflow: 'linebreak',
+        },
+        didDrawCell: function(hookData) {
+          if (hookData.section === 'body' && hookData.column.index === 2) {
+            const appt = data.appointments[hookData.row.index];
+            if (!appt) return;
+            
+            const rawLines = appt.meeting.split('\n');
+            const lines = [];
+            rawLines.forEach(l => {
+              const trimmed = l.trim();
+              if (trimmed) {
+                lines.push(trimmed);
+              }
+            });
+
+            if (appt.reference) {
+              let referenceLine = appt.reference.trim();
+              if (referenceLine) {
+                if (!/^ref\.\s+by/i.test(referenceLine)) {
+                  referenceLine = `Ref. by ${referenceLine}`;
+                }
+                lines.push(referenceLine);
+              }
+            }
+            if (appt.connect_via) {
+              let connectLine = appt.connect_via.trim();
+              if (connectLine) {
+                if (!/^by\s+/i.test(connectLine)) {
+                  connectLine = `By ${connectLine}`;
+                }
+                lines.push(connectLine);
+              }
+            }
+
+            const { x, y, width, height } = hookData.cell;
+            doc.setFillColor(255, 255, 255);
+            doc.rect(x, y, width, height, 'F');
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.25);
+            doc.rect(x, y, width, height, 'S');
+
+            const fontSize = 8.5;
+            doc.setFontSize(fontSize);
+            const textHeight = fontSize * 0.352;
+            const lineSpacing = 1.2; // tight line spacing in mm
+            const totalLines = lines.length;
+            if (totalLines > 0) {
+              const totalTextH = totalLines * textHeight + (totalLines - 1) * lineSpacing;
+              let lx = x + width / 2;
+              let ly = y + (height - totalTextH) / 2 + textHeight;
+
+              lines.forEach(line => {
+                const isRed = /^(by\s+|sub:|sub\s+|noted\s+by|ref\.\s+by)/i.test(line);
+                doc.setTextColor(...(isRed ? [180, 0, 0] : [0, 0, 0]));
+                doc.setFont('times', 'bold');
+                doc.text(line, lx, ly, { align: 'center', maxWidth: width - 4 });
+                ly += textHeight + lineSpacing;
+              });
+            }
+          }
+        },
+      });
+    }
+
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= pageCount; p++) {
+      doc.setPage(p);
+      doc.setFontSize(8);
+      doc.setTextColor(150, 150, 150);
+      doc.setFont('times', 'normal');
+      doc.text(`Page ${p} of ${pageCount}`, pageW - margin, doc.internal.pageSize.getHeight() - 8, { align: 'right' });
+      doc.text(`Generated: ${new Date().toLocaleString()}`, margin, doc.internal.pageSize.getHeight() - 8);
+    }
+
+    const filename = `Appointment_Schedule_${data.date.replace(/[,\s]/g, '_')}.pdf`;
+    doc.save(filename);
+  }
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const detailModal = new bootstrap.Modal(
+      document.getElementById("eventDetailModal"),
+    );
+    const createModal = new bootstrap.Modal(
+      document.getElementById("createScheduleModal"),
+    );
+    const isMobile = window.matchMedia("(max-width: 767.98px)").matches;
+    let currentEvents = [];
+
+    function priorityEventClass(priority, status) {
+      if (status === "holiday") return "event-holiday";
+      if (priority === "high") return "event-high";
+      if (priority === "medium") return "event-medium";
+      return "event-low";
+    }
+
+    function fmtTime(dt) {
+      if (!dt) return "--";
+      return dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function fmtEventTime(event) {
+      return `${fmtTime(event.start)} – ${fmtTime(event.end)}`;
+    }
+
+    function renderUpcoming(events) {
+      // Unused in GCal clone, summary cards removed
+    }
+
+    // ── Main Calendar ──────────────────────────────────────────
+    const mainCalendar = new FullCalendar.Calendar(
+      document.getElementById("main-calendar"),
+      {
+        initialView: isMobile ? "listWeek" : "dayGridMonth",
+        height: "100%",
+        nowIndicator: true,
+        selectable: true,
+        dayMaxEvents: 2,
+        moreLinkText: function (n) {
+          return n + "+";
+        },
+        eventMinHeight: 24,
+        slotEventOverlap: false,
+        events: "/calendar/events/",
+        headerToolbar: {
+          left: "today prev,next title",
+          center: "",
+          right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
+        },
+        views: {
+          timeGridWeek: { buttonText: "Week" },
+          timeGridDay: { buttonText: "Day" },
+          dayGridMonth: { buttonText: "Month" },
+          listWeek: { buttonText: "Schedule" },
+        },
+        eventsSet(events) {
+          currentEvents = events;
+        },
+        eventClassNames: function (arg) {
+          return [
+            priorityEventClass(
+              arg.event.extendedProps.priority,
+              arg.event.extendedProps.status,
+            ),
+          ];
+        },
+        eventContent: function (arg) {
+          if (arg.view.type === "listWeek" || arg.view.type === "listDay") {
+            const props = arg.event.extendedProps;
+            const purpose = props.purpose ? props.purpose : arg.event.title;
+
+            let timeText = "All Day";
+            if (!arg.event.allDay && arg.event.start) {
+              let startStr = arg.event.start.toLocaleTimeString([], {
+                hour: "numeric",
+                minute: "2-digit",
+              });
+              if (arg.event.end) {
+                timeText =
+                  startStr +
+                  " - " +
+                  arg.event.end.toLocaleTimeString([], {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  });
+              } else {
+                timeText = startStr;
+              }
+            }
+
+            const visitors = props.visitor_count
+              ? `<span class="badge border me-2 py-1" style="background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.3) !important;"><i class="bi bi-people-fill me-1"></i>${props.visitor_count} Visitors</span>`
+              : "";
+
+            let reqLoc = "";
+            let finalLoc = "";
+
+            if (props.type === "appointment") {
+              if (props.location)
+                reqLoc = `<span class="badge border me-2 py-1" style="background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.3) !important;"><i class="bi bi-geo-alt me-1"></i>Req: ${props.location}</span>`;
+              if (props.final_location)
+                finalLoc = `<span class="badge border me-2 py-1" style="background: rgba(255,255,255,0.3); color: #fff; border-color: rgba(255,255,255,0.6) !important;"><i class="bi bi-geo-alt-fill me-1"></i>Final: ${props.final_location}</span>`;
+            } else {
+              if (props.location)
+                finalLoc = `<span class="badge border me-2 py-1" style="background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.3) !important;"><i class="bi bi-geo-alt-fill me-1"></i>${props.location}</span>`;
+            }
+
+            let html = `
+                    <div class="d-flex flex-column py-1 w-100" style="color: #fff;">
+                        <div class="d-flex align-items-start justify-content-between mb-2">
+                            <div class="fw-bold" style="font-size: 14px;">${purpose}</div>
+                            <span class="badge border" style="background-color: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.3) !important; font-size: 11px; font-weight: 600; padding: 6px 10px;">
+                                <i class="bi bi-clock me-1"></i> ${timeText}
+                            </span>
+                        </div>
+                        <div class="d-flex flex-wrap align-items-center gap-1" style="font-size: 11px;">
+                            ${visitors}
+                            ${reqLoc}
+                            ${finalLoc}
+                        </div>
+                    </div>
+                `;
+            return { html: html };
+          } else {
+            // For Grid views (Month, Week, Day)
+            const props = arg.event.extendedProps;
+            const purpose = props.purpose ? props.purpose : arg.event.title;
+            const visitors = props.visitor_count
+              ? `<span style="background: rgba(255,255,255,0.2); border-radius: 2px; padding: 1px 4px;"><i class="bi bi-people-fill"></i> ${props.visitor_count}</span>`
+              : "";
+
+            let locBadge = "";
+            let locText =
+              props.type === "appointment"
+                ? props.final_location || props.location
+                : props.location;
+            if (locText) {
+              locBadge = `<span class="text-truncate" style="max-width: 80px; background: rgba(255,255,255,0.2); border-radius: 2px; padding: 1px 4px;"><i class="bi bi-geo-alt-fill"></i> ${locText}</span>`;
+            }
+
+            let timeText = "";
+            if (!arg.event.allDay && arg.event.start) {
+              // Remove minutes if :00 to save space
+              timeText = arg.event.start
+                .toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+                .replace(":00", "");
+            }
+
+            let isMonth = arg.view.type === "dayGridMonth";
+            let wrapStyle = isMonth
+              ? "flex-wrap: wrap; align-content: flex-start;"
+              : "flex-wrap: nowrap; align-items: center;";
+
+            let html = `
+                    <div style="width: 100%; height: 100%; display: flex; ${wrapStyle} gap: 2px 6px; color: #fff; padding: 2px 4px; overflow: hidden;">
+                        <div class="text-truncate" style="font-size: 10px; font-weight: 600; line-height: 1.2; flex: 1 1 auto; min-width: 0;">
+                            ${timeText ? `<span style="font-weight: 700; opacity: 0.9; margin-right: 3px;">${timeText}</span>` : ""}
+                            ${purpose}
+                        </div>
+                        ${visitors || locBadge ? `<div class="d-flex ${isMonth ? "flex-wrap" : "flex-nowrap"} gap-1" style="font-size: 9px; line-height: 1.1; flex: 0 0 auto;">${visitors}${locBadge}</div>` : ""}
+                    </div>
+                `;
+            return { html: html };
+          }
+        },
+        dateClick(info) {
+          document.querySelector('[name="date"]').value = info.dateStr;
+          createModal.show();
+        },
+        eventClick(info) {
+          const ev = info.event;
+          document.getElementById("detailTitle").innerText = ev.title;
+          document.getElementById("detailCategory").innerText = (
+            ev.extendedProps.category || "GENERAL"
+          ).toUpperCase();
+          document.getElementById("detailPriority").innerText = (
+            ev.extendedProps.priority || "NORMAL"
+          ).toUpperCase();
+          document.getElementById("detailStatus").innerText = (
+            ev.extendedProps.status || "ACTIVE"
+          ).toUpperCase();
+          document.getElementById("detailLocation").innerText = (
+            ev.extendedProps.location || "COORDINATES UNKNOWN"
+          ).toUpperCase();
+          document.getElementById("detailTime").innerText = fmtEventTime(ev);
+          document.getElementById("detailDescription").innerText =
+            ev.extendedProps.description ||
+            "No specific strategic briefing provided.";
+          detailModal.show();
+        },
+      },
+    );
+
+    // ── Mini Calendar ──────────────────────────────────────────
+    const miniCalendar = new FullCalendar.Calendar(
+      document.getElementById("mini-calendar"),
+      {
+        initialView: "dayGridMonth",
+        height: "auto",
+        fixedWeekCount: false,
+        showNonCurrentDates: false,
+        headerToolbar: {
+          left: "prev",
+          center: "title",
+          right: "next",
+        },
+        dateClick(info) {
+          mainCalendar.gotoDate(info.date);
+          mainCalendar.changeView(
+            isMobile ? "listWeek" : "timeGridDay",
+            info.date,
+          );
+          miniCalendar.gotoDate(info.date);
+        },
+      },
+    );
+
+    mainCalendar.render();
+    miniCalendar.render();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,1916 @@
+{% extends "web-admin/dashboard_base.html" %}
+
+{% block extra_head %}
+<style>
+    /* ── States Icon Circle ─────────────────────────────────── */
+    .state-icon-circle {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #c5a059, #e8c97e);
+        color: #fff;
+        font-weight: 800;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        text-transform: uppercase;
+        box-shadow: 0 2px 8px rgba(197,160,89,0.3);
+    }
+    .district-count-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 0.8rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 3px 12px;
+        min-width: 36px;
+    }
+    #statesDistrictTable tbody tr {
+        cursor: pointer;
+        transition: background 0.12s;
+    }
+    #statesDistrictTable tbody tr:hover {
+        background: #fef9ee;
+    }
+    #statesDistrictTable tbody tr:hover .district-count-badge {
+        background: rgba(197,160,89,0.15);
+        color: #92400e;
+    }
+
+    /* ── Chips for bulk input ─────────────────────────────────────────── */
+    .chips-container {
+        background: #f8fafc;
+        border: 1px dashed #cbd5e1 !important;
+        border-radius: 0.75rem;
+        padding: 0.75rem !important;
+        min-height: 120px;
+        max-height: 220px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-content: flex-start;
+        transition: border-color 0.2s ease;
+    }
+    .chips-container:focus-within {
+        border-color: #c5a059 !important;
+        background: #fff;
+    }
+    .premium-chip {
+        background-color: rgba(197, 160, 89, 0.12);
+        color: #854d0e;
+        border: 1px solid rgba(197, 160, 89, 0.25);
+        font-weight: 600;
+        font-size: 0.85rem;
+        padding: 0.4rem 0.8rem;
+        border-radius: 9999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+    .premium-chip:hover { background-color: rgba(197, 160, 89, 0.22); transform: translateY(-1px); }
+    .premium-chip-remove {
+        background: none;
+        border: none;
+        color: #ca8a04;
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+    .premium-chip-remove:hover { background-color: rgba(202, 138, 4, 0.2); color: #854d0e; }
+
+    /* ── Constituency Sub-tabs ─────────────────────────────────────────── */
+    .const-type-tabs {
+        display: flex;
+        gap: 0;
+        background: #f1f5f9;
+        border-radius: 12px;
+        padding: 4px;
+        width: fit-content;
+    }
+    .const-type-tab-btn {
+        border: none;
+        background: transparent;
+        padding: 8px 22px;
+        border-radius: 9px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #64748b;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+    .const-type-tab-btn.active {
+        background: #fff;
+        color: #1e293b;
+        box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+    }
+    .const-type-tab-btn .tab-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+    }
+    .parliament-icon { background: rgba(99,102,241,0.12); color: #6366f1; }
+    .assembly-icon   { background: rgba(16,185,129,0.12); color: #10b981; }
+    .const-type-tab-btn.active .parliament-icon { background: rgba(99,102,241,0.18); }
+    .const-type-tab-btn.active .assembly-icon   { background: rgba(16,185,129,0.18); }
+
+    /* Constituency count pills */
+    .ls-count-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(99,102,241,0.1);
+        color: #6366f1;
+        font-size: 0.78rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 2px 11px;
+        min-width: 34px;
+    }
+    .mla-count-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(16,185,129,0.1);
+        color: #059669;
+        font-size: 0.78rem;
+        font-weight: 700;
+        border-radius: 999px;
+        padding: 2px 11px;
+        min-width: 34px;
+    }
+
+    /* State rows in constituency tables */
+    .const-state-row {
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .const-state-row:hover { background: #f8fafc; }
+    .const-state-row.selected-state { background: #fef9ee !important; }
+
+    /* Detail expansion panel */
+    .const-detail-panel {
+        border-top: 2px solid #f1f5f9;
+        animation: slideDown 0.2s ease;
+    }
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-6px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* View button */
+    .btn-view-ls {
+        background: rgba(99,102,241,0.08);
+        color: #6366f1;
+        border: 1px solid rgba(99,102,241,0.2);
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.18s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .btn-view-ls:hover { background: rgba(99,102,241,0.16); color: #4f46e5; }
+    .btn-view-mla {
+        background: rgba(16,185,129,0.08);
+        color: #059669;
+        border: 1px solid rgba(16,185,129,0.2);
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        transition: all 0.18s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .btn-view-mla:hover { background: rgba(16,185,129,0.16); color: #047857; }
+
+    /* Constituency detail item rows */
+    .const-item-row td { font-size: 0.875rem; }
+
+    /* Summary stats strip */
+    .const-stats-strip {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .const-stat-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+    }
+    .const-stat-chip.parliament { background: rgba(99,102,241,0.08); color: #6366f1; }
+    .const-stat-chip.assembly   { background: rgba(16,185,129,0.08); color: #059669; }
+
+    /* ── Ministry Rank Tabs ─────────────────────────────────────────────── */
+    .cabinet-icon  { background: rgba(245,158,11,0.12); color: #d97706; }
+    .mosic-icon    { background: rgba(99,102,241,0.12); color: #6366f1; }
+    .mos-icon      { background: rgba(16,185,129,0.12); color: #10b981; }
+    .const-type-tab-btn.active .cabinet-icon  { background: rgba(245,158,11,0.22); }
+    .const-type-tab-btn.active .mosic-icon    { background: rgba(99,102,241,0.22); }
+    .const-type-tab-btn.active .mos-icon      { background: rgba(16,185,129,0.22); }
+
+    .cabinet-count-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        background: rgba(245,158,11,0.12); color: #b45309;
+        font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 2px 11px; min-width: 34px;
+    }
+    .mosic-count-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        background: rgba(99,102,241,0.1); color: #6366f1;
+        font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 2px 11px; min-width: 34px;
+    }
+    .mos-count-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        background: rgba(16,185,129,0.1); color: #059669;
+        font-size: 0.78rem; font-weight: 700; border-radius: 999px; padding: 2px 11px; min-width: 34px;
+    }
+
+    .min-row { transition: background 0.12s; }
+    .min-row:hover { background: #f8fafc; }
+
+    .btn-view-cabinet {
+        background: rgba(245,158,11,0.08); color: #d97706;
+        border: 1px solid rgba(245,158,11,0.25); border-radius: 999px;
+        padding: 4px 14px; font-size: 0.8rem; font-weight: 600;
+        transition: all 0.18s; cursor: pointer;
+    }
+    .btn-view-cabinet:hover { background: rgba(245,158,11,0.18); color: #b45309; }
+    .btn-view-mosic {
+        background: rgba(99,102,241,0.08); color: #6366f1;
+        border: 1px solid rgba(99,102,241,0.2); border-radius: 999px;
+        padding: 4px 14px; font-size: 0.8rem; font-weight: 600;
+        transition: all 0.18s; cursor: pointer;
+    }
+    .btn-view-mosic:hover { background: rgba(99,102,241,0.18); color: #4f46e5; }
+    .btn-view-mos {
+        background: rgba(16,185,129,0.08); color: #059669;
+        border: 1px solid rgba(16,185,129,0.2); border-radius: 999px;
+        padding: 4px 14px; font-size: 0.8rem; font-weight: 600;
+        transition: all 0.18s; cursor: pointer;
+    }
+    .btn-view-mos:hover { background: rgba(16,185,129,0.18); color: #047857; }
+
+    .sn-cell { color: #94a3b8; font-size: 0.85rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section>
+    <div class="card rounded-4 shadow-sm border-0 bg-white p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center gap-3">
+            <div>
+                <h5 class="mb-1 fw-bold">
+                    Master Data
+                    <span class="text-primary" style="font-size: 0.85rem;">Admin</span>
+                </h5>
+                <p class="mb-0 text-muted small fw-semibold">Manage States, Constituencies, Districts and Ministries</p>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs mb-4 mt-4" id="masterTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active fw-semibold" id="states-tab" data-bs-toggle="tab"
+                data-bs-target="#states-pane" type="button" role="tab">
+                States
+            </button>
+        </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="districts-tab" data-bs-toggle="tab"
+                data-bs-target="#districts-pane" type="button" role="tab">
+                Districts
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="constituencies-tab" data-bs-toggle="tab"
+                data-bs-target="#constituencies-pane" type="button" role="tab">
+                Constituencies
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link fw-semibold" id="ministries-tab" data-bs-toggle="tab"
+                data-bs-target="#ministries-pane" type="button" role="tab">
+                Ministries
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+
+        <!-- STATES -->
+        <div class="tab-pane fade show active" id="states-pane" role="tabpanel">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+
+                    <!-- States Header -->
+                    <div class="px-4 pt-4 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <h6 class="fw-bold mb-1">States</h6>
+                                <p class="text-muted small mb-0">Manage all states and union territories</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm rounded-pill px-4" onclick="openStateModal()">
+                                <i class="fas fa-plus me-1"></i> Create New
+                            </button>
+                        </div>
+                        <!-- Search -->
+                        <div class="mt-3">
+                            <div class="position-relative" style="max-width:280px;">
+                                <input type="text" id="stateSearch" class="form-control form-control-sm ps-5 rounded-pill" placeholder="Search state..." oninput="filterStates()">
+                                <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="font-size:0.8rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="statesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;width:40px;">#</th>
+                                    <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">State Name</th>
+                                    <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Added On</th>
+                                    <th class="py-3 pe-4 text-uppercase text-end" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for state in states %}
+                                <tr class="state-list-row" data-state-name="{{ state.name|lower }}" data-row-id="{{ state.id }}">
+                                    <td class="py-3 sn-cell">{{ forloop.counter }}</td>
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="state-icon-circle">
+                                                {{ state.name|slice:":1" }}
+                                            </div>
+                                            <span class="fw-semibold text-dark">{{ state.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 text-muted small">{{ state.created_at|date:"d M Y" }}</td>
+                                    <td class="py-3 pe-4 text-end">
+                                        <button class="btn btn-sm btn-outline-primary" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                            onclick="openStateModal('{{ state.id }}','{{ state.name|escapejs }}')">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form method="post" action="{% url 'state_delete' state.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                onclick="return confirm('Delete this state?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-5">
+                                        <i class="fas fa-map fa-2x mb-2 d-block opacity-25"></i>
+                                        No states found. Create one to get started.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="noStateListResult" class="text-center text-muted py-5 d-none">
+                        <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+                        <p class="mb-0">No states match your search.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- CONSTITUENCIES -->
+        <div class="tab-pane fade" id="constituencies-pane" role="tabpanel">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+
+                    <!-- Constituencies Header -->
+                    <div class="px-4 pt-4 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <h6 class="fw-bold mb-1">Constituencies</h6>
+                                <p class="text-muted small mb-0">Manage Parliament and Assembly Constituencies by State</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm rounded-pill px-4" onclick="openConstituencyModal()">
+                                <i class="fas fa-plus me-1"></i> Create New
+                            </button>
+                        </div>
+
+                        <!-- Sub Type Tabs -->
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mt-3">
+                            <div class="const-type-tabs" id="constTypeTabs">
+                                <button class="const-type-tab-btn active" id="lsTabBtn" onclick="switchConstType('LS')">
+                                    <span class="tab-icon parliament-icon"><i class="fas fa-landmark"></i></span>
+                                    Parliament Constituencies
+                                    <span class="ls-count-pill" id="lsTotalBadge">–</span>
+                                </button>
+                                <button class="const-type-tab-btn" id="mlaTabBtn" onclick="switchConstType('MLA')">
+                                    <span class="tab-icon assembly-icon"><i class="fas fa-building-columns"></i></span>
+                                    Assembly Constituencies
+                                    <span class="mla-count-pill" id="mlaTotalBadge">–</span>
+                                </button>
+                            </div>
+                            <!-- Search -->
+                            <div class="position-relative">
+                                <input type="text" id="constStateSearch" class="form-control form-control-sm ps-5 rounded-pill" placeholder="Search state..." style="min-width:210px;" oninput="filterConstStates()">
+                                <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="font-size:0.8rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Parliament (LS) States Table -->
+                    <div id="lsConstPanel">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0" id="lsStatesTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4 py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">State</th>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Parliament Seats</th>
+                                        <th class="py-3 pe-4 text-uppercase text-end" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for state in states %}
+                                    <tr class="const-state-row ls-state-row" data-state-name="{{ state.name|lower }}" data-state-id="{{ state.id }}" data-ls-count="{{ state.ls_count }}" onclick="expandConstState('ls', {{ state.id }}, '{{ state.name|escapejs }}', this)">
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="state-icon-circle" style="background:linear-gradient(135deg,#818cf8,#6366f1);">
+                                                    {{ state.name|slice:":1" }}
+                                                </div>
+                                                <div>
+                                                    <span class="fw-semibold text-dark">{{ state.name }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <span class="ls-count-pill" id="ls-pill-{{ state.id }}">{{ state.ls_count }}</span>
+                                            <span class="text-muted small ms-1">{{ state.ls_count|pluralize:'seat,seats' }}</span>
+                                        </td>
+                                        <td class="py-3 pe-4 text-end">
+                                            <a class="btn-view-ls" href="{% url 'state_constituencies' state.id %}?type=LS" onclick="event.stopPropagation()">
+                                                <i class="fas fa-arrow-up-right-from-square"></i> Full Page
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <!-- Expandable detail row -->
+                                    <tr class="ls-detail-row d-none" id="ls-detail-{{ state.id }}">
+                                        <td colspan="3" class="p-0">
+                                            <div class="const-detail-panel px-4 py-3 bg-white">
+                                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                                    <span class="fw-semibold text-muted small text-uppercase" style="letter-spacing:0.05em;"><i class="fas fa-landmark me-1 text-indigo-500" style="color:#6366f1"></i> Parliament Constituencies — {{ state.name }}</span>
+                                                    <div class="d-flex gap-2">
+                                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="font-size:0.8rem;" onclick="collapseConstState('ls', {{ state.id }}, this.closest('tr').previousElementSibling)">
+                                                            <i class="fas fa-chevron-up me-1"></i> Collapse
+                                                        </button>
+                                                        <button class="btn btn-sm rounded-pill px-3" style="font-size:0.8rem;background:rgba(99,102,241,0.1);color:#6366f1;border:1px solid rgba(99,102,241,0.2);" onclick="openConstituencyModalWithType('LS','{{ state.id }}','{{ state.name|escapejs }}')">
+                                                            <i class="fas fa-plus me-1"></i> Add Seat
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm align-middle mb-0" style="font-size:0.875rem;">
+                                                        <thead>
+                                                            <tr style="background:#f8fafc;">
+                                                                <th class="py-2 ps-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">#</th>
+                                                                <th class="py-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Constituency Name</th>
+                                                                <th class="py-2 text-end pe-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="ls-body-{{ state.id }}">
+                                                            {% for constituency in constituencies %}
+                                                            {% if constituency.state_id == state.id and constituency.type == 'LS' %}
+                                                            <tr class="const-item-row">
+                                                                <td class="py-2 ps-2 text-muted" style="width:40px;">{{ forloop.counter }}</td>
+                                                                <td class="py-2">
+                                                                    <span class="fw-semibold">{{ constituency.name }}</span>
+                                                                </td>
+                                                                <td class="py-2 text-end pe-2">
+                                                                    <button class="btn btn-sm btn-outline-primary" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                                        onclick="openConstituencyModal('{{ constituency.id }}','{{ constituency.name|escapejs }}','{{ constituency.state_id }}','{{ constituency.type }}');event.stopPropagation();">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </button>
+                                                                    <form method="post" action="{% url 'constituency_delete' constituency.id %}" class="d-inline">
+                                                                        {% csrf_token %}
+                                                                        <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;" onclick="return confirm('Delete this constituency?');event.stopPropagation();">
+                                                                            <i class="fas fa-trash"></i>
+                                                                        </button>
+                                                                    </form>
+                                                                </td>
+                                                            </tr>
+                                                            {% endif %}
+                                                            {% endfor %}
+                                                            <tr class="ls-empty-row-{{ state.id }} {% for c in constituencies %}{% if c.state_id == state.id and c.type == 'LS' %}d-none{% endif %}{% endfor %}">
+                                                                <td colspan="3" class="text-center text-muted py-3" style="font-size:0.85rem;">
+                                                                    <i class="fas fa-inbox me-1 opacity-50"></i> No Parliament constituencies added yet.
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="noLsStateResult" class="text-center text-muted py-5 d-none">
+                            <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+                            <p class="mb-0">No states match your search.</p>
+                        </div>
+                    </div>
+
+                    <!-- Assembly (MLA) States Table -->
+                    <div id="mlaConstPanel" class="d-none">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0" id="mlaStatesTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4 py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">State</th>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Assembly Seats</th>
+                                        <th class="py-3 pe-4 text-uppercase text-end" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for state in states %}
+                                    <tr class="const-state-row mla-state-row" data-state-name="{{ state.name|lower }}" data-state-id="{{ state.id }}" data-mla-count="{{ state.mla_count }}" onclick="expandConstState('mla', {{ state.id }}, '{{ state.name|escapejs }}', this)">
+                                        <td class="ps-4 py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="state-icon-circle" style="background:linear-gradient(135deg,#34d399,#10b981);">
+                                                    {{ state.name|slice:":1" }}
+                                                </div>
+                                                <div>
+                                                    <span class="fw-semibold text-dark">{{ state.name }}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <span class="mla-count-pill" id="mla-pill-{{ state.id }}">{{ state.mla_count }}</span>
+                                            <span class="text-muted small ms-1">{{ state.mla_count|pluralize:'seat,seats' }}</span>
+                                        </td>
+                                        <td class="py-3 pe-4 text-end">
+                                            <a class="btn-view-mla" href="{% url 'state_constituencies' state.id %}?type=MLA" onclick="event.stopPropagation()">
+                                                <i class="fas fa-arrow-up-right-from-square"></i> Full Page
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    <!-- Expandable detail row -->
+                                    <tr class="mla-detail-row d-none" id="mla-detail-{{ state.id }}">
+                                        <td colspan="3" class="p-0">
+                                            <div class="const-detail-panel px-4 py-3 bg-white">
+                                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                                    <span class="fw-semibold text-muted small text-uppercase" style="letter-spacing:0.05em;"><i class="fas fa-building-columns me-1" style="color:#10b981"></i> Assembly Constituencies — {{ state.name }}</span>
+                                                    <div class="d-flex gap-2">
+                                                        <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="font-size:0.8rem;" onclick="collapseConstState('mla', {{ state.id }}, this.closest('tr').previousElementSibling)">
+                                                            <i class="fas fa-chevron-up me-1"></i> Collapse
+                                                        </button>
+                                                        <button class="btn btn-sm rounded-pill px-3" style="font-size:0.8rem;background:rgba(16,185,129,0.1);color:#059669;border:1px solid rgba(16,185,129,0.2);" onclick="openConstituencyModalWithType('MLA','{{ state.id }}','{{ state.name|escapejs }}')">
+                                                            <i class="fas fa-plus me-1"></i> Add Seat
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                                <div class="table-responsive">
+                                                    <table class="table table-sm align-middle mb-0" style="font-size:0.875rem;">
+                                                        <thead>
+                                                            <tr style="background:#f8fafc;">
+                                                                <th class="py-2 ps-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">#</th>
+                                                                <th class="py-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Constituency Name</th>
+                                                                <th class="py-2 text-end pe-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Action</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="mla-body-{{ state.id }}">
+                                                            {% for constituency in constituencies %}
+                                                            {% if constituency.state_id == state.id and constituency.type == 'MLA' %}
+                                                            <tr class="const-item-row">
+                                                                <td class="py-2 ps-2 text-muted" style="width:40px;">{{ forloop.counter }}</td>
+                                                                <td class="py-2">
+                                                                    <span class="fw-semibold">{{ constituency.name }}</span>
+                                                                </td>
+                                                                <td class="py-2 text-end pe-2">
+                                                                    <button class="btn btn-sm btn-outline-primary" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                                        onclick="openConstituencyModal('{{ constituency.id }}','{{ constituency.name|escapejs }}','{{ constituency.state_id }}','{{ constituency.type }}');event.stopPropagation();">
+                                                                        <i class="fas fa-edit"></i>
+                                                                    </button>
+                                                                    <form method="post" action="{% url 'constituency_delete' constituency.id %}" class="d-inline">
+                                                                        {% csrf_token %}
+                                                                        <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;" onclick="return confirm('Delete this constituency?');event.stopPropagation();">
+                                                                            <i class="fas fa-trash"></i>
+                                                                        </button>
+                                                                    </form>
+                                                                </td>
+                                                            </tr>
+                                                            {% endif %}
+                                                            {% endfor %}
+                                                            <tr class="mla-empty-row-{{ state.id }} {% for c in constituencies %}{% if c.state_id == state.id and c.type == 'MLA' %}d-none{% endif %}{% endfor %}">
+                                                                <td colspan="3" class="text-center text-muted py-3" style="font-size:0.85rem;">
+                                                                    <i class="fas fa-inbox me-1 opacity-50"></i> No Assembly constituencies added yet.
+                                                                </td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="noMlaStateResult" class="text-center text-muted py-5 d-none">
+                            <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+                            <p class="mb-0">No states match your search.</p>
+                        </div>
+                    </div>
+
+                    <!-- Hidden data store for legacy modal compatibility -->
+                    <div class="d-none">
+                        <input type="hidden" id="constituencyActiveStateId" value="">
+                        <table>
+                            <tbody id="constituencyAllRows">
+                                {% for constituency in constituencies %}
+                                <tr class="constituency-detail-row" data-state-id="{{ constituency.state_id }}" data-type="{{ constituency.type }}" data-name="{{ constituency.name|escapejs }}">
+                                    <td>{{ constituency.name }}</td>
+                                    <td>{{ constituency.get_type_display }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary"
+                                            onclick="openConstituencyModal('{{ constituency.id }}','{{ constituency.name|escapejs }}','{{ constituency.state_id }}','{{ constituency.type }}')">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <form method="post" action="{% url 'constituency_delete' constituency.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this constituency?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Districts Tab: Inline expand/collapse per state -->
+        <div class="tab-pane fade" id="districts-pane" role="tabpanel">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+
+                    <!-- Header -->
+                    <div class="px-4 pt-4 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <h6 class="fw-bold mb-1">Districts by State</h6>
+                                <p class="text-muted small mb-0">Click a state to view and manage its districts inline</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm rounded-pill px-4" onclick="openDistrictModal()">
+                                <i class="fas fa-plus me-1"></i> Create New
+                            </button>
+                        </div>
+                        <!-- Search -->
+                        <div class="mt-3">
+                            <div class="position-relative" style="max-width:280px;">
+                                <input type="text" id="stateGridSearch" class="form-control form-control-sm ps-5 rounded-pill" placeholder="Search state..." oninput="filterDistrictStates()">
+                                <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="font-size:0.8rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- States Table -->
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" id="statesDistrictTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4 py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">State Name</th>
+                                    <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Districts</th>
+                                    <th class="py-3 pe-4 text-uppercase text-end" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for state in states %}
+                                <!-- State row -->
+                                <tr class="const-state-row dist-state-row" data-state-name="{{ state.name|lower }}" data-state-id="{{ state.id }}" onclick="expandDistState({{ state.id }}, '{{ state.name|escapejs }}', this)">
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="state-icon-circle">
+                                                {{ state.name|slice:":1" }}
+                                            </div>
+                                            <span class="fw-semibold text-dark">{{ state.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        <span class="district-count-badge" id="dc-{{ state.id }}">{{ state.district_set.count }}</span>
+                                        <span class="text-muted small ms-1">{{ state.district_set.count|pluralize:'district,districts' }}</span>
+                                    </td>
+                                    <td class="py-3 pe-4 text-end">
+                                        <a href="{% url 'state_districts' state.id %}" class="btn-view-ls" onclick="event.stopPropagation()">
+                                            <i class="fas fa-arrow-up-right-from-square"></i> Full Page
+                                        </a>
+                                    </td>
+                                </tr>
+                                <!-- Expandable detail row -->
+                                <tr class="dist-detail-row d-none" id="dist-detail-{{ state.id }}">
+                                    <td colspan="3" class="p-0">
+                                        <div class="const-detail-panel px-4 py-3 bg-white">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <span class="fw-semibold text-muted small text-uppercase" style="letter-spacing:0.05em;">
+                                                    <i class="fas fa-map-marker-alt me-1" style="color:#c5a059"></i> Districts &mdash; {{ state.name }}
+                                                </span>
+                                                <div class="d-flex gap-2">
+                                                    <button class="btn btn-sm btn-outline-secondary rounded-pill px-3" style="font-size:0.8rem;" onclick="collapseDistState({{ state.id }}, this.closest('tr').previousElementSibling)">
+                                                        <i class="fas fa-chevron-up me-1"></i> Collapse
+                                                    </button>
+                                                    <button class="btn btn-sm rounded-pill px-3" style="font-size:0.8rem;background:rgba(197,160,89,0.12);color:#92400e;border:1px solid rgba(197,160,89,0.3);" onclick="openDistrictModalWithState('{{ state.id }}')">
+                                                        <i class="fas fa-plus me-1"></i> Add District
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div class="table-responsive">
+                                                <table class="table table-sm align-middle mb-0" style="font-size:0.875rem;">
+                                                    <thead>
+                                                        <tr style="background:#f8fafc;">
+                                                            <th class="py-2 ps-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;width:40px;">#</th>
+                                                            <th class="py-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">District Name</th>
+                                                            <th class="py-2 text-end pe-2" style="color:#64748b;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="dist-body-{{ state.id }}">
+                                                        {% for district in districts %}
+                                                        {% if district.state_id == state.id %}
+                                                        <tr class="const-item-row">
+                                                            <td class="py-2 ps-2 text-muted">{{ forloop.counter }}</td>
+                                                            <td class="py-2">
+                                                                <span class="fw-semibold">{{ district.name }}</span>
+                                                            </td>
+                                                            <td class="py-2 text-end pe-2">
+                                                                <button class="btn btn-sm btn-outline-primary" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                                    onclick="openDistrictModal('{{ district.id }}','{{ district.name|escapejs }}','{{ district.state_id }}');event.stopPropagation();">
+                                                                    <i class="fas fa-edit"></i>
+                                                                </button>
+                                                                <form method="post" action="{% url 'district_delete' district.id %}" class="d-inline">
+                                                                    {% csrf_token %}
+                                                                    <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;" onclick="return confirm('Delete this district?');event.stopPropagation();">
+                                                                        <i class="fas fa-trash"></i>
+                                                                    </button>
+                                                                </form>
+                                                            </td>
+                                                        </tr>
+                                                        {% endif %}
+                                                        {% endfor %}
+                                                        <tr id="dist-empty-{{ state.id }}" {% for d in districts %}{% if d.state_id == state.id %}style="display:none;"{% endif %}{% endfor %}>
+                                                            <td colspan="3" class="text-center text-muted py-3" style="font-size:0.85rem;">
+                                                                <i class="fas fa-inbox me-1 opacity-50"></i> No districts added yet.
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted py-5">
+                                        <i class="fas fa-map fa-2x mb-2 d-block opacity-25"></i>
+                                        No states found. Create a state first.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- No results message for search -->
+                    <div id="noStateSearchResult" class="text-center text-muted py-5 d-none">
+                        <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+                        <p class="mb-0">No states match your search.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- MINISTRIES -->
+        <div class="tab-pane fade" id="ministries-pane" role="tabpanel">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-0">
+
+                    <!-- Ministries Header -->
+                    <div class="px-4 pt-4 pb-3 border-bottom">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                            <div>
+                                <h6 class="fw-bold mb-1">Ministries</h6>
+                                <p class="text-muted small mb-0">Manage Cabinet, MoS (IC) and MoS Ministries</p>
+                            </div>
+                            <button class="btn btn-primary btn-sm rounded-pill px-4" onclick="openMinistryModal()">
+                                <i class="fas fa-plus me-1"></i> Create New
+                            </button>
+                        </div>
+
+                        <!-- Rank Sub-tabs + Search -->
+                        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mt-3">
+                            <div class="const-type-tabs" id="minRankTabs">
+                                <button class="const-type-tab-btn active" id="cabinetTabBtn" onclick="switchMinRank('cabinet')">
+                                    <span class="tab-icon cabinet-icon"><i class="fas fa-crown"></i></span>
+                                    Cabinet Minister
+                                    <span class="cabinet-count-pill" id="cabinetBadge">&ndash;</span>
+                                </button>
+                                <button class="const-type-tab-btn" id="mosicTabBtn" onclick="switchMinRank('mos_ic')">
+                                    <span class="tab-icon mosic-icon"><i class="fas fa-star"></i></span>
+                                    MoS (Ind. Charge)
+                                    <span class="mosic-count-pill" id="mosicBadge">&ndash;</span>
+                                </button>
+                                <button class="const-type-tab-btn" id="mosTabBtn" onclick="switchMinRank('mos')">
+                                    <span class="tab-icon mos-icon"><i class="fas fa-user-tie"></i></span>
+                                    Minister of State
+                                    <span class="mos-count-pill" id="mosBadge">&ndash;</span>
+                                </button>
+                            </div>
+                            <!-- Search -->
+                            <div class="position-relative">
+                                <input type="text" id="ministrySearch" class="form-control form-control-sm ps-5 rounded-pill" placeholder="Search ministry..." style="min-width:210px;" oninput="filterMinistries()">
+                                <i class="fas fa-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted" style="font-size:0.8rem;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cabinet Minister Panel -->
+                    <div id="cabinetMinPanel">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0" id="cabinetMinTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;width:40px;">#</th>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Ministry Name</th>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Added On</th>
+                                        <th class="py-3 pe-4 text-uppercase text-end" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ministry in ministries %}
+                                    {% if ministry.rank == 'cabinet' %}
+                                    <tr class="min-row cabinet-row" data-min-name="{{ ministry.name|lower }}" data-row-id="{{ ministry.id }}">
+                                        <td class="py-3 sn-cell">{{ forloop.counter }}</td>
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="state-icon-circle" style="background:linear-gradient(135deg,#fbbf24,#d97706);font-size:0.85rem;">
+                                                    {{ ministry.name|slice:":1" }}
+                                                </div>
+                                                <span class="fw-semibold text-dark">{{ ministry.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 text-muted small">{{ ministry.created_at|date:"d M Y" }}</td>
+                                        <td class="py-3 pe-4 text-end">
+                                            <button class="btn btn-sm btn-outline-primary" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                onclick="openMinistryModal('{{ ministry.id }}','{{ ministry.name|escapejs }}','{{ ministry.rank }}')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <form method="post" action="{% url 'ministry_delete' ministry.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                    onclick="return confirm('Delete this ministry?')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endfor %}
+                                    <tr class="cabinet-empty-row" id="cabinetEmptyRow" style="{% for m in ministries %}{% if m.rank == 'cabinet' %}display:none;{% endif %}{% endfor %}">
+                                        <td colspan="4" class="text-center text-muted py-4" style="font-size:0.85rem;">
+                                            <i class="fas fa-inbox me-1 opacity-50"></i> No Cabinet Ministries added yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="noCabinetResult" class="text-center text-muted py-5 d-none">
+                            <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+                            <p class="mb-0">No ministries match your search.</p>
+                        </div>
+                    </div>
+
+                    <!-- MoS (IC) Panel -->
+                    <div id="mosicMinPanel" class="d-none">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0" id="mosicMinTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;width:40px;">#</th>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Ministry Name</th>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Added On</th>
+                                        <th class="py-3 pe-4 text-uppercase text-end" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ministry in ministries %}
+                                    {% if ministry.rank == 'mos_ic' %}
+                                    <tr class="min-row mosic-row" data-min-name="{{ ministry.name|lower }}" data-row-id="{{ ministry.id }}">
+                                        <td class="py-3 sn-cell">{{ forloop.counter }}</td>
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="state-icon-circle" style="background:linear-gradient(135deg,#818cf8,#6366f1);font-size:0.85rem;">
+                                                    {{ ministry.name|slice:":1" }}
+                                                </div>
+                                                <span class="fw-semibold text-dark">{{ ministry.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 text-muted small">{{ ministry.created_at|date:"d M Y" }}</td>
+                                        <td class="py-3 pe-4 text-end">
+                                            <button class="btn btn-sm btn-outline-primary" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                onclick="openMinistryModal('{{ ministry.id }}','{{ ministry.name|escapejs }}','{{ ministry.rank }}')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <form method="post" action="{% url 'ministry_delete' ministry.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                    onclick="return confirm('Delete this ministry?')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endfor %}
+                                    <tr class="mosic-empty-row" id="mosicEmptyRow" style="{% for m in ministries %}{% if m.rank == 'mos_ic' %}display:none;{% endif %}{% endfor %}">
+                                        <td colspan="4" class="text-center text-muted py-4" style="font-size:0.85rem;">
+                                            <i class="fas fa-inbox me-1 opacity-50"></i> No MoS (Independent Charge) Ministries added yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="noMosicResult" class="text-center text-muted py-5 d-none">
+                            <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+                            <p class="mb-0">No ministries match your search.</p>
+                        </div>
+                    </div>
+
+                    <!-- MoS Panel -->
+                    <div id="mosMinPanel" class="d-none">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0" id="mosMinTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;width:40px;">#</th>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Ministry Name</th>
+                                        <th class="py-3 text-uppercase" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Added On</th>
+                                        <th class="py-3 pe-4 text-uppercase text-end" style="font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:700;">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for ministry in ministries %}
+                                    {% if ministry.rank == 'mos' %}
+                                    <tr class="min-row mos-row" data-min-name="{{ ministry.name|lower }}" data-row-id="{{ ministry.id }}">
+                                        <td class="py-3 sn-cell">{{ forloop.counter }}</td>
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                <div class="state-icon-circle" style="background:linear-gradient(135deg,#34d399,#10b981);font-size:0.85rem;">
+                                                    {{ ministry.name|slice:":1" }}
+                                                </div>
+                                                <span class="fw-semibold text-dark">{{ ministry.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3 text-muted small">{{ ministry.created_at|date:"d M Y" }}</td>
+                                        <td class="py-3 pe-4 text-end">
+                                            <button class="btn btn-sm btn-outline-primary" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                onclick="openMinistryModal('{{ ministry.id }}','{{ ministry.name|escapejs }}','{{ ministry.rank }}')">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <form method="post" action="{% url 'ministry_delete' ministry.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <button class="btn btn-sm btn-outline-danger" style="border-radius:8px;padding:3px 10px;font-size:0.78rem;"
+                                                    onclick="return confirm('Delete this ministry?')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endif %}
+                                    {% endfor %}
+                                    <tr class="mos-empty-row" id="mosEmptyRow" style="{% for m in ministries %}{% if m.rank == 'mos' %}display:none;{% endif %}{% endfor %}">
+                                        <td colspan="4" class="text-center text-muted py-4" style="font-size:0.85rem;">
+                                            <i class="fas fa-inbox me-1 opacity-50"></i> No Minister of State Ministries added yet.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div id="noMosResult" class="text-center text-muted py-5 d-none">
+                            <i class="fas fa-search fa-2x mb-2 d-block opacity-25"></i>
+                            <p class="mb-0">No ministries match your search.</p>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- STATE MODAL -->
+<div class="modal fade" id="stateModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header">
+                <h5 class="modal-title">Create State</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form method="post" action="{% url 'master_data_management' %}">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="model_type" value="state">
+
+                    <input type="hidden" name="record_id" id="stateId">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            State Name
+                        </label>
+
+                        <input type="text" class="form-control" name="name" id="stateName" required>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary px-5">
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CONSTITUENCY MODAL -->
+<div class="modal fade" id="constituencyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-sm">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title">Create Constituency</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form method="post" action="{% url 'master_data_management' %}" id="constituencyForm" onsubmit="return submitConstituencyForm(event);">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="model_type" value="constituency">
+
+                    <input type="hidden" name="record_id" id="constituencyId">
+
+                    <!-- State selection on top of Constituency Names -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            State
+                        </label>
+
+                        <select class="form-select" name="state_id" id="constituencyState" required>
+                            <option value="">Select State</option>
+
+                            {% for state in states %}
+                            <option value="{{ state.id }}">
+                                {{ state.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Constituency Type selection also on top of Constituency Names -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Constituency Type
+                        </label>
+                        <select class="form-select" name="type" id="constituencyType" required>
+                            <option value="">Select Type</option>
+                            <option value="MLA">Assembly Constituency</option>
+                            <option value="LS">Parliamentry Constituency</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="constituencyBulkToggle" onchange="toggleConstituencyBulkMode(this.checked)" checked>
+                        <label class="form-check-label fw-semibold" for="constituencyBulkToggle">
+                            Bulk add constituencies
+                        </label>
+                    </div>
+
+                    <div id="constituencySingleBlock" class="d-none">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Constituency Name
+                            </label>
+
+                            <input type="text" class="form-control form-control-lg" name="name" id="constituencyName">
+                        </div>
+                    </div>
+
+                    <div id="constituencyBulkBlock" class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Constituency Names
+                        </label>
+                        <input type="text" class="form-control form-control-lg" id="constituencyBulkInput" placeholder="Type names (separated by commas) and press Enter" autocomplete="off">
+                        <div id="constituencyBulkChips" class="chips-container mt-3 overflow-auto"></div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5" id="constituencySubmitBtn">
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- DISTRICT MODAL -->
+<div class="modal fade" id="districtModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-sm">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title">Create District</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                <form method="post" action="{% url 'master_data_management' %}" id="districtForm" onsubmit="return submitDistrictForm(event);">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="model_type" value="district">
+
+                    <input type="hidden" name="record_id" id="districtId">
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            State
+                        </label>
+
+                        <select class="form-select" name="state_id" id="districtState" required>
+                            <option value="">Select State</option>
+
+                            {% for state in states %}
+                            <option value="{{ state.id }}">
+                                {{ state.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="districtBulkToggle" onchange="toggleDistrictBulkMode(this.checked)" checked>
+                        <label class="form-check-label fw-semibold" for="districtBulkToggle">
+                            Bulk add districts
+                        </label>
+                    </div>
+
+                    <div id="districtSingleBlock" class="d-none">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                District Name
+                            </label>
+
+                            <input type="text" class="form-control form-control-lg" name="name" id="districtName">
+                        </div>
+                    </div>
+
+                    <div id="districtBulkBlock" class="mb-3">
+                        <label class="form-label fw-semibold">
+                            District Names
+                        </label>
+                        <input type="text" class="form-control form-control-lg" id="districtBulkInput" placeholder="Type names (separated by commas) and press Enter" autocomplete="off">
+                        <div id="districtBulkChips" class="chips-container mt-3 overflow-auto"></div>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5" id="districtSubmitBtn">
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- MINISTRY MODAL -->
+<div class="modal fade" id="ministryModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0">
+            <div class="modal-header">
+                <h5 class="modal-title">Create Ministry</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form method="post" action="{% url 'master_data_management' %}" id="ministryForm" onsubmit="return submitMinistryForm(event);">
+                    {% csrf_token %}
+
+                    <input type="hidden" name="model_type" value="ministry">
+
+                    <input type="hidden" name="record_id" id="ministryId">
+
+                    <div class="mb-3 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="ministryBulkToggle" onchange="toggleMinistryBulkMode(this.checked)" checked>
+                        <label class="form-check-label fw-semibold" for="ministryBulkToggle">
+                            Bulk add ministries
+                        </label>
+                    </div>
+
+                    <div id="ministrySingleBlock" class="d-none">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">
+                                Ministry Name
+                            </label>
+                            <input type="text" class="form-control form-control-lg" name="name" id="ministryName">
+                        </div>
+                    </div>
+
+                    <div id="ministryBulkBlock" class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Ministry Names
+                        </label>
+                        <input type="text" class="form-control form-control-lg" id="ministryBulkInput" placeholder="Type names (separated by commas) and press Enter" autocomplete="off">
+                        <div id="ministryBulkChips" class="chips-container mt-3 overflow-auto"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            Rank
+                        </label>
+
+                        <select class="form-select form-select-lg" name="rank" id="ministryRank" required>
+                            <option value="">Select Rank</option>
+                            <option value="cabinet">Cabinet Minister</option>
+                            <option value="mos_ic">Minister of State (Independent Charge)</option>
+                            <option value="mos">Minister of State</option>
+                        </select>
+                    </div>
+
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5" id="ministrySubmitBtn">
+                            Submit
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openStateModal(id = "", name = "") {
+        document.getElementById("stateId").value = id;
+        document.getElementById("stateName").value = name;
+        document.querySelector("#stateModal .modal-title").innerText = id ? "Update State" : "Create State";
+        new bootstrap.Modal(document.getElementById("stateModal")).show();
+    }
+
+    function openConstituencyModal(id = "", name = "", stateId = "", type = "") {
+        document.getElementById("constituencyId").value = id;
+        document.getElementById("constituencyName").value = name;
+        document.getElementById("constituencyState").value = stateId;
+        document.getElementById("constituencyType").value = type;
+        document.getElementById("constituencyBulkInput").value = "";
+        document.getElementById("constituencyBulkToggle").checked = !id;
+        clearConstituencyChips();
+        toggleConstituencyBulkMode(!id);
+        document.querySelector("#constituencyModal .modal-title").innerText = id ? "Update Constituency" : "Create Constituency";
+        new bootstrap.Modal(document.getElementById("constituencyModal")).show();
+    }
+
+    function toggleConstituencyBulkMode(enabled) {
+        const singleBlock = document.getElementById("constituencySingleBlock");
+        const bulkBlock = document.getElementById("constituencyBulkBlock");
+        const nameField = document.getElementById("constituencyName");
+        if (enabled) {
+            singleBlock.classList.add("d-none");
+            bulkBlock.classList.remove("d-none");
+            nameField.disabled = true;
+        } else {
+            singleBlock.classList.remove("d-none");
+            bulkBlock.classList.add("d-none");
+            nameField.disabled = false;
+        }
+    }
+
+    function createConstituencyChip(name) {
+        const chip = document.createElement("span");
+        chip.className = "premium-chip";
+        chip.textContent = name;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "premium-chip-remove";
+        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+        removeBtn.addEventListener("click", () => chip.remove());
+        chip.appendChild(removeBtn);
+        return chip;
+    }
+
+    function addConstituencyChip(name) {
+        let trimmed = name.trim();
+        if (!trimmed) return;
+        trimmed = trimmed.replace(/\b\w/g, c => c.toUpperCase());
+        const container = document.getElementById("constituencyBulkChips");
+        if (!Array.from(container.children).some(c => c.firstChild.textContent === trimmed)) {
+            container.appendChild(createConstituencyChip(trimmed));
+        }
+    }
+
+    function clearConstituencyChips() { document.getElementById("constituencyBulkChips").innerHTML = ""; }
+
+    function openDistrictModal(id = "", name = "", stateId = "") {
+        document.getElementById("districtId").value = id;
+        document.getElementById("districtName").value = name;
+        document.getElementById("districtState").value = stateId;
+        document.getElementById("districtBulkInput").value = "";
+        document.getElementById("districtBulkToggle").checked = !id;
+        clearDistrictChips();
+        toggleDistrictBulkMode(!id);
+        document.querySelector("#districtModal .modal-title").innerText = id ? "Update District" : "Create District";
+        new bootstrap.Modal(document.getElementById("districtModal")).show();
+    }
+
+    // Opens Create District modal pre-filled with the currently active state
+    function openDistrictModalWithActiveState() {
+        const activeItem = document.querySelector(".state-list-item.active");
+        const stateId = activeItem ? activeItem.getAttribute("data-state-id") : "";
+        openDistrictModal("", "", stateId);
+    }
+
+    function toggleDistrictBulkMode(enabled) {
+        const singleBlock = document.getElementById("districtSingleBlock");
+        const bulkBlock = document.getElementById("districtBulkBlock");
+        const nameField = document.getElementById("districtName");
+        if (enabled) {
+            singleBlock.classList.add("d-none");
+            bulkBlock.classList.remove("d-none");
+            nameField.disabled = true;
+        } else {
+            singleBlock.classList.remove("d-none");
+            bulkBlock.classList.add("d-none");
+            nameField.disabled = false;
+        }
+    }
+
+    function createDistrictChip(name) {
+        const chip = document.createElement("span");
+        chip.className = "premium-chip";
+        chip.textContent = name;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "premium-chip-remove";
+        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+        removeBtn.addEventListener("click", () => chip.remove());
+        chip.appendChild(removeBtn);
+        return chip;
+    }
+
+    function addDistrictChip(name) {
+        let trimmed = name.trim();
+        if (!trimmed) return;
+        trimmed = trimmed.replace(/\b\w/g, c => c.toUpperCase());
+        const container = document.getElementById("districtBulkChips");
+        if (!Array.from(container.children).some(c => c.firstChild.textContent === trimmed)) {
+            container.appendChild(createDistrictChip(trimmed));
+        }
+    }
+
+    function clearDistrictChips() { document.getElementById("districtBulkChips").innerHTML = ""; }
+
+    async function submitDistrictForm(event) {
+        event.preventDefault();
+        const form = document.getElementById("districtForm");
+        const isBulk = document.getElementById("districtBulkToggle").checked;
+        const stateId = document.getElementById("districtState").value;
+        const csrfToken = form.querySelector('input[name="csrfmiddlewaretoken"]').value;
+
+        if (!isBulk) {
+            form.submit();
+            return;
+        }
+
+        const chips = Array.from(document.getElementById("districtBulkChips").children);
+        const names = chips.map(c => c.firstChild.textContent.trim());
+        if (!names.length) return alert("Add at least one district.");
+        
+        for (const name of names) {
+            const data = new FormData();
+            data.append("model_type", "district");
+            data.append("state_id", stateId);
+            data.append("name", name);
+            data.append("csrfmiddlewaretoken", csrfToken);
+            await fetch(form.action, { method: "POST", body: data });
+        }
+        window.location.reload();
+    }
+
+    async function submitConstituencyForm(event) {
+        event.preventDefault();
+        const form = document.getElementById("constituencyForm");
+        const isBulk = document.getElementById("constituencyBulkToggle").checked;
+        if (!isBulk) { form.submit(); return; }
+        
+        const chips = Array.from(document.getElementById("constituencyBulkChips").children);
+        const names = chips.map(c => c.firstChild.textContent.trim());
+        const stateId = document.getElementById("constituencyState").value;
+        const type = document.getElementById("constituencyType").value;
+        const csrfToken = form.querySelector('input[name="csrfmiddlewaretoken"]').value;
+
+        for (const name of names) {
+            const data = new FormData();
+            data.append("model_type", "constituency");
+            data.append("state_id", stateId);
+            data.append("type", type);
+            data.append("name", name);
+            data.append("csrfmiddlewaretoken", csrfToken);
+            await fetch(form.action, { method: "POST", body: data });
+        }
+        window.location.reload();
+    }
+
+    function setupBulkInput(inputId, addFn) {
+        const input = document.getElementById(inputId);
+        input.addEventListener("input", function() {
+            if (this.value.includes(",")) {
+                this.value.split(",").forEach((p, i, arr) => {
+                    if (i < arr.length - 1) addFn(p);
+                });
+                this.value = "";
+            }
+        });
+        input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addFn(input.value); input.value = ""; }});
+    }
+
+    // ── Master-Detail: filter districts for a given state ─────────────────────
+    function showDistrictsForState(stateId, stateName) {
+        // Update heading
+        const nameEl = document.getElementById("activeStateName");
+        if (nameEl) nameEl.textContent = stateName;
+
+        // Show/hide rows
+        const allRows = document.querySelectorAll(".district-row");
+        let count = 0;
+        allRows.forEach(row => {
+            if (String(row.getAttribute("data-state-id")) === String(stateId)) {
+                row.style.display = "";
+                count++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        // Toggle empty message vs table
+        const noMsg = document.getElementById("noDistrictsMessage");
+        const table = document.getElementById("customDistrictsTable");
+        if (count === 0) {
+            if (noMsg)  noMsg.classList.remove("d-none");
+            if (table)  table.style.display = "none";
+        } else {
+            if (noMsg)  noMsg.classList.add("d-none");
+            if (table)  table.style.display = "";
+        }
+    }
+
+// ── Constituency Sub-tab switching ─────────────────────────────────────
+    let activeConstType = 'LS'; // 'LS' or 'MLA'
+
+    function switchConstType(type) {
+        activeConstType = type;
+        const lsPanel  = document.getElementById('lsConstPanel');
+        const mlaPanel = document.getElementById('mlaConstPanel');
+        const lsBtn    = document.getElementById('lsTabBtn');
+        const mlaBtn   = document.getElementById('mlaTabBtn');
+
+        if (type === 'LS') {
+            lsPanel.classList.remove('d-none');
+            mlaPanel.classList.add('d-none');
+            lsBtn.classList.add('active');
+            mlaBtn.classList.remove('active');
+        } else {
+            mlaPanel.classList.remove('d-none');
+            lsPanel.classList.add('d-none');
+            mlaBtn.classList.add('active');
+            lsBtn.classList.remove('active');
+        }
+        // Re-apply search filter
+        filterConstStates();
+    }
+
+    function filterConstStates() {
+        const term = (document.getElementById('constStateSearch')?.value || '').toLowerCase().trim();
+
+        // Filter LS rows
+        let lsVisible = 0;
+        document.querySelectorAll('.ls-state-row').forEach(row => {
+            const name = (row.getAttribute('data-state-name') || '');
+            const show = !term || name.includes(term);
+            row.style.display = show ? '' : 'none';
+            // Also hide/show paired detail row
+            const stateId = row.getAttribute('data-state-id');
+            const detailRow = document.getElementById('ls-detail-' + stateId);
+            if (detailRow && !show) detailRow.classList.add('d-none');
+            if (show) lsVisible++;
+        });
+        const noLs = document.getElementById('noLsStateResult');
+        if (noLs) noLs.classList.toggle('d-none', lsVisible > 0);
+
+        // Filter MLA rows
+        let mlaVisible = 0;
+        document.querySelectorAll('.mla-state-row').forEach(row => {
+            const name = (row.getAttribute('data-state-name') || '');
+            const show = !term || name.includes(term);
+            row.style.display = show ? '' : 'none';
+            const stateId = row.getAttribute('data-state-id');
+            const detailRow = document.getElementById('mla-detail-' + stateId);
+            if (detailRow && !show) detailRow.classList.add('d-none');
+            if (show) mlaVisible++;
+        });
+        const noMla = document.getElementById('noMlaStateResult');
+        if (noMla) noMla.classList.toggle('d-none', mlaVisible > 0);
+    }
+
+    function expandConstState(type, stateId, stateName, clickedRow) {
+        const detailRow = document.getElementById(type + '-detail-' + stateId);
+        if (!detailRow) return;
+        const isOpen = !detailRow.classList.contains('d-none');
+        if (isOpen) {
+            collapseConstState(type, stateId, clickedRow);
+            return;
+        }
+        // Collapse any other open rows of same type
+        document.querySelectorAll('.' + type + '-detail-row').forEach(r => r.classList.add('d-none'));
+        document.querySelectorAll('.' + type + '-state-row').forEach(r => r.classList.remove('selected-state'));
+        // Open this one
+        detailRow.classList.remove('d-none');
+        clickedRow.classList.add('selected-state');
+    }
+
+    function collapseConstState(type, stateId, stateRow) {
+        const detailRow = document.getElementById(type + '-detail-' + stateId);
+        if (detailRow) detailRow.classList.add('d-none');
+        if (stateRow) stateRow.classList.remove('selected-state');
+    }
+
+    function openConstituencyModalWithType(type, stateId, stateName) {
+        openConstituencyModal('', '', stateId, type);
+    }
+
+    function initConstBadgeCounts() {
+        let lsTotal = 0, mlaTotal = 0;
+        document.querySelectorAll('.ls-state-row').forEach(row => {
+            lsTotal += parseInt(row.getAttribute('data-ls-count') || 0);
+        });
+        document.querySelectorAll('.mla-state-row').forEach(row => {
+            mlaTotal += parseInt(row.getAttribute('data-mla-count') || 0);
+        });
+        const lsBadge = document.getElementById('lsTotalBadge');
+        const mlaBadge = document.getElementById('mlaTotalBadge');
+        if (lsBadge) lsBadge.textContent = lsTotal;
+        if (mlaBadge) mlaBadge.textContent = mlaTotal;
+    }
+
+    // Legacy stubs kept for compatibility
+    function filterConstituencyStates() { filterConstStates(); }
+    function showConstituencyStateDetails() {}
+    function clearConstituencyStateSelection() {}
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // Bulk input helpers for constituency, district, and ministry modals
+        setupBulkInput("constituencyBulkInput", addConstituencyChip);
+        setupBulkInput("districtBulkInput", addDistrictChip);
+        setupBulkInput("ministryBulkInput", addMinistryChip);
+
+        // Init badge counts
+        initConstBadgeCounts();
+        initMinBadgeCounts();
+
+
+        // States and Districts search are handled via inline oninput="filterStates()" / oninput="filterDistrictStates()"
+
+        // ── Activate tab from `tab` query param (case-insensitive)
+        try {
+            const urlParams = new URLSearchParams(window.location.search);
+            const tabParam = (urlParams.get('tab') || '').toString().trim().toLowerCase();
+            if (tabParam) {
+                const mapping = {
+                    'states': 'states-tab', 'state': 'states-tab',
+                    'districts': 'districts-tab', 'district': 'districts-tab',
+                    'constituencies': 'constituencies-tab', 'constituency': 'constituencies-tab',
+                    'ministries': 'ministries-tab', 'ministry': 'ministries-tab'
+                };
+                const targetId = mapping[tabParam];
+                if (targetId) {
+                    const btn = document.getElementById(targetId);
+                    if (btn) new bootstrap.Tab(btn).show();
+                } else {
+                    // fallback: match button label text
+                    document.querySelectorAll('#masterTabs .nav-link').forEach(btn => {
+                        if (btn.textContent.trim().toLowerCase() === tabParam) new bootstrap.Tab(btn).show();
+                    });
+                }
+            }
+        } catch (e) {
+            // ignore if URLSearchParams not available or bootstrap not present
+            console.warn('Tab activation skipped:', e);
+        }
+    });
+
+    // ── States tab search ──────────────────────────────────────────────────
+    function filterStates() {
+        const term = (document.getElementById('stateSearch')?.value || '').toLowerCase().trim();
+        let visible = 0;
+        document.querySelectorAll('.state-list-row').forEach(row => {
+            const name = (row.getAttribute('data-state-name') || '');
+            const show = !term || name.includes(term);
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        const noEl = document.getElementById('noStateListResult');
+        if (noEl) noEl.classList.toggle('d-none', visible > 0);
+    }
+
+    // ── Districts tab search & expand/collapse ──────────────────────────────
+    function filterDistrictStates() {
+        const term = (document.getElementById('stateGridSearch')?.value || '').toLowerCase().trim();
+        let visible = 0;
+        document.querySelectorAll('.dist-state-row').forEach(row => {
+            const name = (row.getAttribute('data-state-name') || '');
+            const show = !term || name.includes(term);
+            row.style.display = show ? '' : 'none';
+            // Collapse detail row if state hidden
+            const stateId = row.getAttribute('data-state-id');
+            const detailRow = document.getElementById('dist-detail-' + stateId);
+            if (detailRow && !show) {
+                detailRow.classList.add('d-none');
+                row.classList.remove('selected-state');
+            }
+            if (show) visible++;
+        });
+        const noEl = document.getElementById('noStateSearchResult');
+        if (noEl) noEl.classList.toggle('d-none', visible > 0);
+    }
+
+    function expandDistState(stateId, stateName, clickedRow) {
+        const detailRow = document.getElementById('dist-detail-' + stateId);
+        if (!detailRow) return;
+        const isOpen = !detailRow.classList.contains('d-none');
+        if (isOpen) {
+            collapseDistState(stateId, clickedRow);
+            return;
+        }
+        // Collapse all other open district rows
+        document.querySelectorAll('.dist-detail-row').forEach(r => r.classList.add('d-none'));
+        document.querySelectorAll('.dist-state-row').forEach(r => r.classList.remove('selected-state'));
+        // Open this one
+        detailRow.classList.remove('d-none');
+        clickedRow.classList.add('selected-state');
+    }
+
+    function collapseDistState(stateId, stateRow) {
+        const detailRow = document.getElementById('dist-detail-' + stateId);
+        if (detailRow) detailRow.classList.add('d-none');
+        if (stateRow) stateRow.classList.remove('selected-state');
+    }
+
+    function openDistrictModalWithState(stateId) {
+        openDistrictModal('', '', stateId);
+    }
+
+    function openMinistryModal(id = "", name = "", rank = "") {
+        document.getElementById("ministryId").value = id;
+        document.getElementById("ministryName").value = name;
+        document.getElementById("ministryRank").value = rank;
+        document.getElementById("ministryBulkInput").value = "";
+        document.getElementById("ministryBulkToggle").checked = !id;
+        clearMinistryChips();
+        toggleMinistryBulkMode(!id);
+        document.querySelector("#ministryModal .modal-title").innerText = id ? "Update Ministry" : "Create Ministry";
+        new bootstrap.Modal(document.getElementById("ministryModal")).show();
+    }
+
+    function toggleMinistryBulkMode(enabled) {
+        const singleBlock = document.getElementById("ministrySingleBlock");
+        const bulkBlock = document.getElementById("ministryBulkBlock");
+        const nameField = document.getElementById("ministryName");
+        if (enabled) {
+            singleBlock.classList.add("d-none");
+            bulkBlock.classList.remove("d-none");
+            nameField.disabled = true;
+        } else {
+            singleBlock.classList.remove("d-none");
+            bulkBlock.classList.add("d-none");
+            nameField.disabled = false;
+        }
+    }
+
+    function createMinistryChip(name) {
+        const chip = document.createElement("span");
+        chip.className = "premium-chip";
+        chip.textContent = name;
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "premium-chip-remove";
+        removeBtn.innerHTML = '<i class="fas fa-times"></i>';
+        removeBtn.addEventListener("click", () => chip.remove());
+        chip.appendChild(removeBtn);
+        return chip;
+    }
+
+    function addMinistryChip(name) {
+        let trimmed = name.trim();
+        if (!trimmed) return;
+        trimmed = trimmed.replace(/\b\w/g, c => c.toUpperCase());
+        const container = document.getElementById("ministryBulkChips");
+        if (!Array.from(container.children).some(c => c.firstChild.textContent === trimmed)) {
+            container.appendChild(createMinistryChip(trimmed));
+        }
+    }
+
+    function clearMinistryChips() { document.getElementById("ministryBulkChips").innerHTML = ""; }
+
+    async function submitMinistryForm(event) {
+        event.preventDefault();
+        const form = document.getElementById("ministryForm");
+        const isBulk = document.getElementById("ministryBulkToggle").checked;
+        const rank = document.getElementById("ministryRank").value;
+        const csrfToken = form.querySelector('input[name="csrfmiddlewaretoken"]').value;
+
+        if (!isBulk) {
+            form.submit();
+            return;
+        }
+
+        const chips = Array.from(document.getElementById("ministryBulkChips").children);
+        const names = chips.map(c => c.firstChild.textContent.trim());
+        if (!names.length) return alert("Add at least one ministry name.");
+
+        for (const name of names) {
+            const data = new FormData();
+            data.append("model_type", "ministry");
+            data.append("rank", rank);
+            data.append("name", name);
+            data.append("csrfmiddlewaretoken", csrfToken);
+            await fetch(form.action, { method: "POST", body: data });
+        }
+        window.location.reload();
+    }
+
+    // ── Ministry Rank Sub-tabs ─────────────────────────────────────────────
+    let activeMinRank = 'cabinet';
+
+    function switchMinRank(rank) {
+        activeMinRank = rank;
+        const panels = { cabinet: 'cabinetMinPanel', mos_ic: 'mosicMinPanel', mos: 'mosMinPanel' };
+        const btns   = { cabinet: 'cabinetTabBtn',   mos_ic: 'mosicTabBtn',   mos: 'mosTabBtn'   };
+        Object.keys(panels).forEach(r => {
+            const panel = document.getElementById(panels[r]);
+            const btn   = document.getElementById(btns[r]);
+            if (r === rank) {
+                panel.classList.remove('d-none');
+                btn.classList.add('active');
+            } else {
+                panel.classList.add('d-none');
+                btn.classList.remove('active');
+            }
+        });
+        filterMinistries();
+    }
+
+    function filterMinistries() {
+        const term = (document.getElementById('ministrySearch')?.value || '').toLowerCase().trim();
+        const rankMap = { cabinet: '.cabinet-row', mos_ic: '.mosic-row', mos: '.mos-row' };
+        const noMap   = { cabinet: 'noCabinetResult', mos_ic: 'noMosicResult', mos: 'noMosResult' };
+
+        Object.keys(rankMap).forEach(rank => {
+            let visible = 0;
+            document.querySelectorAll(rankMap[rank]).forEach(row => {
+                const name = (row.getAttribute('data-min-name') || '');
+                const show = !term || name.includes(term);
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            const noEl = document.getElementById(noMap[rank]);
+            if (noEl) noEl.classList.toggle('d-none', visible > 0);
+        });
+    }
+
+    function initMinBadgeCounts() {
+        const counts = { cabinet: 0, mos_ic: 0, mos: 0 };
+        document.querySelectorAll('.cabinet-row').forEach(() => counts.cabinet++);
+        document.querySelectorAll('.mosic-row').forEach(()   => counts.mos_ic++);
+        document.querySelectorAll('.mos-row').forEach(()     => counts.mos++);
+        const cabinetBadge = document.getElementById('cabinetBadge');
+        const mosicBadge   = document.getElementById('mosicBadge');
+        const mosBadge     = document.getElementById('mosBadge');
+        if (cabinetBadge) cabinetBadge.textContent = counts.cabinet;
+        if (mosicBadge)   mosicBadge.textContent   = counts.mos_ic;
+        if (mosBadge)     mosBadge.textContent     = counts.mos;
+    }
+
+    function openMinistryModalWithRank(rank) {
+        openMinistryModal('', '', rank);
+    }
+
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    // BULK DELETE ENGINE
+    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+    // Re-number visible sn-cells in a table (called after filter/delete)
+    function renumberTable(tableId, rowClass) {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+        let n = 1;
+        table.querySelectorAll('tr.' + rowClass).forEach(row => {
+            if (row.style.display === 'none') return;
+            const snCell = row.querySelector('.sn-cell');
+            if (snCell) snCell.textContent = n++;
+        });
+    }
+
+
+    // ── Patch filterStates to renumber after filter ───────────────────
+    const _origFilterStates = filterStates;
+    filterStates = function() {
+        const term = (document.getElementById('stateSearch')?.value || '').toLowerCase().trim();
+        let visible = 0;
+        document.querySelectorAll('.state-list-row').forEach(row => {
+            const name = (row.getAttribute('data-state-name') || '');
+            const show = !term || name.includes(term);
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+        });
+        const noEl = document.getElementById('noStateListResult');
+        if (noEl) noEl.classList.toggle('d-none', visible > 0);
+        renumberTable('statesTable', 'state-list-row');
+    };
+
+    // ── Patch filterMinistries to renumber after filter ───────────────
+    const _origFilterMinistries = filterMinistries;
+    filterMinistries = function() {
+        const term = (document.getElementById('ministrySearch')?.value || '').toLowerCase().trim();
+        const rankMap = { cabinet: '.cabinet-row', mos_ic: '.mosic-row', mos: '.mos-row' };
+        const noMap   = { cabinet: 'noCabinetResult', mos_ic: 'noMosicResult', mos: 'noMosResult' };
+        const tableMap = { cabinet: 'cabinetMinTable', mos_ic: 'mosicMinTable', mos: 'mosMinTable' };
+        const rowMap   = { cabinet: 'cabinet-row', mos_ic: 'mosic-row', mos: 'mos-row' };
+        Object.keys(rankMap).forEach(rank => {
+            let visible = 0;
+            document.querySelectorAll(rankMap[rank]).forEach(row => {
+                const name = (row.getAttribute('data-min-name') || '');
+                const show = !term || name.includes(term);
+                row.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            const noEl = document.getElementById(noMap[rank]);
+            if (noEl) noEl.classList.toggle('d-none', visible > 0);
+            renumberTable(tableMap[rank], rowMap[rank]);
+        });
+    };
+</script>
+{% endblock %}

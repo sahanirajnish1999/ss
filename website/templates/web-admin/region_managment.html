@@ -1,0 +1,167 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Regions{% endblock %}
+
+{% block content %}
+<section>
+    <!-- ================= TOOLBAR ================= -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+
+        <div>
+            <h5 class="mb-0">Regions <span style="color: var(--theme-primary); font-size: small;">All</span></h5>
+            <small class="text-muted fw-semibold">Region Management</small>
+        </div>
+
+        <div class="d-flex align-items-center gap-4">
+
+            <button class="btn btn-link text-secondary p-0 action-link" id="bulkDeleteBtn" disabled>
+                <i class="fas fa-trash"></i> Delete
+            </button>
+
+            <button class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-cloud-arrow-down"></i> Export
+            </button>
+
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createRegionModal">
+                <i class="fas fa-plus"></i> Create New
+            </button>
+        </div>
+    </div>
+
+    <!-- ================= TABLE ================= -->
+    <div class="table-responsive datatable-wrapper">
+        <table class="table bday-table table-hover align-middle datatable">
+            <thead>
+                <tr>
+                    <th class="no-export" style="width:40px;"><input type="checkbox" id="selectAll"></th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Date Created</th>
+                    <th class="no-export" style="width:120px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for region in regions %}
+                <tr>
+                    <td class="no-export"><input type="checkbox" class="row-check" value="{{ region.id }}"></td>
+                    <td>{{ region.name }}</td>
+                    <td>{{ region.description|truncatechars:60 }}</td>
+                    <td>
+                        {% if region.status %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ region.created_at|date:"d M Y" }}</td>
+                    <td class="no-export">
+                        <a href="javascript:void(0)" class="btn btn-sm btn-outline-primary"
+                           onclick="openEditModal('{{ region.id }}','{{ region.name|escapejs }}',
+                           '{{ region.description|escapejs }}','{{ region.status }}')">
+                            <i class="fas fa-edit"></i>
+                        </a>
+
+                        <form method="post" action="{% url 'region_delete' region.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('Delete region?')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No regions found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- ================= CREATE / EDIT MODAL ================= -->
+<div class="modal fade" id="createRegionModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-md-down">
+        <div class="modal-content border-0">
+
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm text-white"
+                        style="background-color: var(--theme-primary);" data-bs-dismiss="modal">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h5 class="modal-title fw-bold mb-0">Create Region</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="mt-4 p-4 border border-2 border-dashed rounded">
+                    <form method="post" action="{% url 'region_management' %}">
+                        {% csrf_token %}
+
+                        <input type="hidden" name="region_id" id="regionId">
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Region Name</label>
+                                <input type="text" class="form-control" name="name" id="regionName">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Status</label>
+                                <select class="form-select" name="status" id="regionStatus">
+                                    <option value="1">Active</option>
+                                    <option value="0">Inactive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="fw-semibold">Description</label>
+                            <textarea class="form-control" rows="4" name="description" id="regionDescription"></textarea>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary px-5">Submit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("selectAll")?.addEventListener("change", function () {
+    document.querySelectorAll(".row-check").forEach(cb => cb.checked = this.checked);
+    toggleBulkDelete();
+});
+
+document.addEventListener("change", function(e) {
+    if (e.target.classList.contains("row-check")) toggleBulkDelete();
+});
+
+function toggleBulkDelete() {
+    const anyChecked = document.querySelectorAll(".row-check:checked").length > 0;
+    document.getElementById("bulkDeleteBtn").disabled = !anyChecked;
+}
+
+function openEditModal(id, name, description, status) {
+    document.getElementById("regionId").value = id;
+    document.getElementById("regionName").value = name;
+    document.getElementById("regionDescription").value = description;
+    document.getElementById("regionStatus").value = status === "True" ? "1" : "0";
+
+    document.querySelector("#createRegionModal .modal-title").innerText = "Update Region";
+    new bootstrap.Modal(document.getElementById("createRegionModal")).show();
+}
+</script>
+{% endblock %}
+  

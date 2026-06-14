@@ -1,0 +1,3231 @@
+{% extends "website/website_base.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/custom.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --premium-gold: #c5a059;
+        --premium-gold-dark: #854d0e;
+        --gold-gradient: linear-gradient(135deg, #c5a059 0%, #854d0e 100%);
+        --glass-bg: rgba(255, 255, 255, 0.8);
+        --glass-border: rgba(197, 160, 89, 0.2);
+    }
+
+    /* ===== FULL WIDTH AFTER SIDEBAR ===== */
+    .main-content {
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+
+    body {
+        font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+        background: var(--poi-bg, #f8fafc);
+        font-weight: 400;
+    }
+
+    /* ===== HERO ===== */
+    .lp-hero {
+        background: #fff;
+        border-bottom: 1px solid var(--poi-border, #e2e8f0);
+        padding-bottom: 0;
+        padding-top: 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Decorative gradient cover banner at the top of the hero */
+    .lp-cover-banner {
+        width: 100%;
+        height: 160px;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 35%, #292524 65%, #1c1917 100%);
+        position: relative;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .lp-cover-banner::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background:
+            radial-gradient(ellipse 70% 120% at 30% 50%, rgba(197, 160, 89, 0.22) 0%, transparent 60%),
+            radial-gradient(ellipse 50% 80% at 80% 20%, rgba(197, 160, 89, 0.10) 0%, transparent 55%);
+    }
+
+    .lp-cover-banner::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60px;
+        background: linear-gradient(to bottom, transparent 0%, #fff 100%);
+    }
+
+    /* Cover banner decorative mesh pattern */
+    .lp-cover-banner-mesh {
+        position: absolute;
+        inset: 0;
+        opacity: 0.06;
+        background-image:
+            repeating-linear-gradient(0deg, rgba(255,255,255,0.4) 0px, rgba(255,255,255,0.4) 1px, transparent 1px, transparent 40px),
+            repeating-linear-gradient(90deg, rgba(255,255,255,0.4) 0px, rgba(255,255,255,0.4) 1px, transparent 1px, transparent 40px);
+    }
+
+    /* Floating orbs in cover banner */
+    .lp-cover-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(30px);
+        pointer-events: none;
+    }
+
+    .lp-cover-orb-1 {
+        width: 200px;
+        height: 200px;
+        background: rgba(197, 160, 89, 0.25);
+        top: -80px;
+        left: 10%;
+    }
+
+    .lp-cover-orb-2 {
+        width: 150px;
+        height: 150px;
+        background: rgba(197, 160, 89, 0.15);
+        top: -40px;
+        right: 20%;
+    }
+
+    .lp-cover-orb-3 {
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 220, 120, 0.10);
+        bottom: 10px;
+        right: 40%;
+    }
+
+    /* Profile Image */
+    .lp-hero-inner {
+        padding: 0 2.5rem 0;
+    }
+
+    .lp-avatar-wrap {
+        position: relative;
+        display: inline-block;
+        margin-bottom: 0;
+        margin-top: -80px;
+    }
+
+    .lp-avatar {
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #fff;
+        box-shadow: 0 8px 32px rgba(197, 160, 89, 0.30), 0 2px 8px rgba(0, 0, 0, 0.12);
+        display: block;
+        outline: 3px solid var(--premium-gold);
+        outline-offset: 2px;
+    }
+
+    .lp-avatar-placeholder {
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+        border: 4px solid #fff;
+        outline: 3px solid var(--premium-gold);
+        outline-offset: 2px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 5rem;
+        color: var(--premium-gold);
+        box-shadow: 0 8px 32px rgba(197, 160, 89, 0.20), 0 2px 8px rgba(0, 0, 0, 0.10);
+    }
+
+    .lp-badge-verified {
+        position: absolute;
+        bottom: 10px;
+        right: 8px;
+        width: 34px;
+        height: 34px;
+        background: var(--premium-gold);
+        border-radius: 50%;
+        border: 3px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 14px;
+    }
+
+    /* Leader Info */
+    .lp-name {
+        font-size: 2rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin: 0 0 0.2rem;
+        letter-spacing: -0.01em;
+    }
+
+    /* 2-line structured subtitle */
+    .lp-subtitle-line {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        line-height: 1.45;
+    }
+
+    .lp-subtitle-line+.lp-subtitle-line {
+        margin-top: 0.15rem;
+    }
+
+    .lp-subtitle-ministry {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--premium-gold);
+    }
+
+    .lp-subtitle-ministry-name {
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .lp-subtitle-pos {
+        font-size: 0.83rem;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .lp-subtitle-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #94a3b8;
+        display: inline-flex;
+        align-self: center;
+        flex-shrink: 0;
+        margin: 0 0.25rem;
+    }
+
+    .lp-subtitle-geo {
+        font-size: 0.83rem;
+        color: #64748b;
+        font-weight: 400;
+    }
+
+    .lp-meta {
+        color: #64748b;
+        font-size: 0.83rem;
+        font-weight: 400;
+        margin-bottom: 0;
+        margin-top: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+    }
+
+    .lp-meta-sep {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--premium-gold);
+        display: inline-block;
+    }
+
+    .lp-party-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(197, 160, 89, 0.08);
+        color: var(--premium-gold-dark);
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 0.2rem 0.7rem;
+        border-radius: 20px;
+        border: 1px solid rgba(197, 160, 89, 0.20);
+    }
+
+    .lp-stats {
+        display: flex;
+        gap: 0;
+        margin-bottom: 0;
+        margin-top: 0.9rem;
+        background: rgba(197, 160, 89, 0.04);
+        border: 1px solid rgba(197, 160, 89, 0.12);
+        border-radius: 14px;
+        padding: 0.75rem 0.5rem;
+        display: inline-flex;
+    }
+
+    .lp-stat {
+        text-align: center;
+        padding: 0 1rem;
+        position: relative;
+    }
+
+    .lp-stat + .lp-stat::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 20%;
+        height: 60%;
+        width: 1px;
+        background: var(--poi-border, #e2e8f0);
+    }
+
+    .lp-stat-num {
+        font-size: 1.6rem;
+        font-weight: 500;
+        color: #0f172a;
+        line-height: 1;
+    }
+
+    .lp-stat-lbl {
+        font-size: 0.70rem;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        font-weight: 500;
+        margin-top: 3px;
+     }
+
+    .lp-follow-btn {
+        background: var(--gold-gradient);
+        color: #fff;
+        border: none;
+        border-radius: 30px;
+        padding: 0.6rem 2rem;
+        font-size: 0.88rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 16px rgba(197, 160, 89, 0.25);
+        letter-spacing: 0.02em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 142px;
+    }
+
+    .lp-follow-btn:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(197, 160, 89, 0.35);
+    }
+
+    .lp-follow-btn.is-following.danger-hover:hover:not(:disabled) {
+        background: linear-gradient(135deg, #dc2626, #991b1b) !important;
+        box-shadow: 0 8px 24px rgba(220, 38, 38, 0.35) !important;
+        transform: translateY(-2px);
+    }
+
+    .lp-follow-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    /* Spinner loader inside follow button */
+    @keyframes lp-spin {
+        to { transform: rotate(360deg); }
+    }
+    .lp-follow-btn .lp-spinner {
+        display: inline-block;
+        width: 0;
+        height: 1rem;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: #fff;
+        animation: lp-spin 0.6s linear infinite;
+        opacity: 0;
+        margin-right: 0;
+        transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        vertical-align: middle;
+        flex-shrink: 0;
+    }
+    .lp-follow-btn.is-loading .lp-spinner {
+        width: 1rem;
+        opacity: 1;
+        margin-right: 0.5rem;
+    }
+
+    /* Dynamic Grid overlay stack for texts */
+    .lp-follow-btn .lp-btn-texts {
+        display: inline-grid;
+        grid-template-areas: "stack";
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .lp-follow-btn .lp-btn-text {
+        grid-area: stack;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        opacity: 0;
+        transform: translateY(15px);
+        pointer-events: none;
+        white-space: nowrap;
+    }
+
+    /* Exited states (slide up and fade out) */
+    .lp-follow-btn.is-following .text-follow,
+    .lp-follow-btn.is-loading .text-follow,
+    .lp-follow-btn:not(.is-following) .text-following,
+    .lp-follow-btn.is-loading .text-following,
+    .lp-follow-btn.danger-hover .text-following,
+    .lp-follow-btn:not(.danger-hover) .text-unfollow,
+    .lp-follow-btn.is-loading .text-unfollow,
+    .lp-follow-btn:not(.is-loading) .text-following-loading,
+    .lp-follow-btn:not(.is-loading) .text-unfollowing-loading {
+        opacity: 0;
+        transform: translateY(-15px);
+    }
+
+    /* Active states (slide to center and fade in) */
+    .lp-follow-btn:not(.is-following):not(.is-loading) .text-follow,
+    .lp-follow-btn.is-following:not(.is-loading):not(.danger-hover) .text-following,
+    .lp-follow-btn.is-following:not(.is-loading).danger-hover .text-unfollow,
+    .lp-follow-btn:not(.is-following).is-loading .text-following-loading,
+    .lp-follow-btn.is-following.is-loading .text-unfollowing-loading {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+
+    /* ===== TABS ===== */
+    .lp-tabs {
+        display: inline-flex;
+        background: var(--slate-50);
+        border: 1px solid var(--poi-border, #e2e8f0);
+        padding: 6px;
+        border-radius: 99px;
+        margin-top: 2rem;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.02);
+        gap: 6px;
+    }
+
+    .lp-tab-btn {
+        background: none;
+        border: none;
+        padding: 0.65rem 1.5rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        border-radius: 99px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .lp-tab-btn:hover {
+        color: var(--premium-gold);
+        background: rgba(197, 160, 89, 0.05);
+    }
+
+    .lp-tab-btn.active {
+        color: #fff;
+        background: var(--gold-gradient);
+        box-shadow: 0 4px 12px rgba(197, 160, 89, 0.2);
+    }
+
+    /* ===== BODY ===== */
+    .lp-body {
+        padding: 2rem 2.5rem 4rem;
+    }
+
+    /* ===== CARD ===== */
+    .lp-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 2rem 2.5rem;
+        margin-bottom: 1.75rem;
+        border: 1px solid var(--poi-border, #e2e8f0);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .lp-card-title {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--premium-gold);
+        margin-bottom: 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        letter-spacing: 0.01em;
+    }
+
+    .lp-card-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(to right, rgba(197, 160, 89, 0.25), transparent);
+    }
+
+    .lp-card-title-icon {
+        width: 32px;
+        height: 32px;
+        background: rgba(197, 160, 89, 0.08);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        color: var(--premium-gold);
+        flex-shrink: 0;
+    }
+
+    /* ===== INFO GRID ===== */
+    .lp-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1.5rem 2.5rem;
+    }
+
+    .lp-info-label {
+        font-size: 12px;
+        font-weight: 300;
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: #000000;
+        margin-bottom: 0.25rem;
+    }
+
+    .lp-info-value {
+        font-size: 13px;
+        font-weight: 200;
+        color: #424242;
+    }
+
+    /* ===== GOLD TIMELINE ===== */
+    .positions-timeline {
+        position: relative;
+        padding: 0.5rem 0 0;
+    }
+
+    .positions-timeline::before {
+        content: '';
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        bottom: 0;
+        width: 2px;
+        background: linear-gradient(to bottom, var(--premium-gold) 0%, rgba(var(--gold-rgb), 0.2) 100%);
+        border-radius: 2px;
+    }
+
+    .position-item {
+        display: flex;
+        gap: 2rem;
+        padding: 0 0 2.5rem 3rem;
+        position: relative;
+        align-items: flex-start;
+    }
+
+    .position-item:last-child {
+        padding-bottom: 0;
+    }
+
+    .position-dot {
+        position: absolute;
+        left: 0;
+        top: 4px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid var(--premium-gold);
+        box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.10);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        flex-shrink: 0;
+    }
+
+    .position-dot::after {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--premium-gold);
+    }
+
+    .position-date {
+        min-width: 165px;
+        font-size: 0.80rem;
+        font-weight: 500;
+        color: var(--premium-gold);
+        padding-top: 2px;
+        flex-shrink: 0;
+    }
+
+    .position-text {
+        font-size: 0.92rem;
+        color: #374151;
+        font-style: italic;
+        line-height: 1.65;
+        font-weight: 400;
+        padding-top: 1px;
+    }
+
+    /* ===== FEED CARD ===== */
+    .lp-feed-card {
+        background: #ffffff;
+        border-radius: 1.5rem;
+        padding: 1.25rem;
+        border: 1px solid #f1f5f9;
+        margin-bottom: 1.25rem;
+        transition: all 0.3s ease;
+    }
+
+    .lp-feed-card:hover {
+        border-color: #e2e8f0;
+        box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ===== SOCIAL LINKS ===== */
+    .social-icon-btn {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        color: #ffffff !important;
+        border: 1px solid transparent;
+    }
+
+    .social-icon-btn:hover {
+        transform: translateY(-4px) scale(1.05);
+    }
+
+    .social-fb {
+        background: #1877f2;
+        border-color: #1877f2;
+        box-shadow: 0 4px 12px rgba(24, 119, 242, 0.15);
+    }
+
+    .social-fb:hover {
+        box-shadow: 0 8px 20px rgba(24, 119, 242, 0.35);
+        background: #1565c0;
+    }
+
+    .social-tw {
+        background: #000000;
+        border-color: #000000;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .social-tw:hover {
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        background: #1a1a1a;
+    }
+
+    .social-ig {
+        background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+        box-shadow: 0 4px 12px rgba(225, 48, 108, 0.15);
+    }
+
+    .social-ig:hover {
+        box-shadow: 0 8px 20px rgba(225, 48, 108, 0.35);
+        filter: brightness(1.08);
+    }
+
+    .social-li {
+        background: #0077b5;
+        border-color: #0077b5;
+        box-shadow: 0 4px 12px rgba(0, 119, 181, 0.15);
+    }
+
+    .social-li:hover {
+        box-shadow: 0 8px 20px rgba(0, 119, 181, 0.35);
+        background: #005f92;
+    }
+
+    /* ===== TAB PANES ===== */
+    .lp-pane {
+        display: none;
+    }
+
+    .lp-pane.active {
+        display: block;
+    }
+
+    /* ===== AGENDA TABS ===== */
+    .lp-agenda-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .lp-agenda-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 1.5rem;
+        border: 1px solid var(--poi-border, #e2e8f0);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        transition: all 0.25s ease;
+    }
+
+    .lp-agenda-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(197, 160, 89, 0.08);
+        border-color: rgba(197, 160, 89, 0.25);
+    }
+
+    .lp-agenda-title {
+        font-size: 1.15rem;
+        font-weight: 500;
+        color: #0f172a;
+        margin: 0;
+    }
+
+    .lp-agenda-region {
+        font-size: 0.78rem;
+        color: var(--premium-gold);
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .lp-agenda-priority {
+        font-size: 0.7rem;
+        font-weight: 600;
+        padding: 0.2rem 0.6rem;
+        border-radius: 6px;
+        letter-spacing: 0.03em;
+    }
+
+    .lp-priority-high {
+        background: #fef2f2;
+        color: #ef4444;
+        border: 1px solid #fee2e2;
+    }
+
+    .lp-priority-medium {
+        background: #fffbeb;
+        color: #d97706;
+        border: 1px solid #fef3c7;
+    }
+
+    .lp-priority-low {
+        background: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #dcfce7;
+    }
+
+    .lp-agenda-status {
+        font-size: 0.75rem;
+        font-weight: 500;
+        padding: 0.25rem 0.75rem;
+        border-radius: 20px;
+    }
+
+    .lp-status-completed {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .lp-status-active {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .lp-agenda-desc {
+        font-size: 0.9rem;
+        color: #475569;
+        line-height: 1.6;
+        margin: 1rem 0 0;
+        font-weight: 400;
+    }
+
+    .lp-agenda-meta-label {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        font-weight: 400;
+    }
+
+    .lp-agenda-progress-val {
+        font-size: 0.85rem;
+        color: #0f172a;
+        font-weight: 500;
+    }
+
+    .lp-agenda-progress-track {
+        height: 6px;
+        background: #f5f3ef;
+        border-radius: 99px;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .lp-agenda-progress-bar {
+        height: 100%;
+        background: linear-gradient(135deg, #ca8a04, #a16207);
+        border-radius: 99px;
+    }
+
+    .lp-agenda-date {
+        font-size: 0.78rem;
+        color: #64748b;
+        font-weight: 400;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (min-width: 769px) and (max-width: 991px) {
+        .lp-avatar {
+            width: 180px;
+            height: 180px;
+        }
+        .lp-avatar-placeholder {
+            width: 180px;
+            height: 180px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .lp-hero-inner {
+            padding: 0 1rem;
+        }
+
+        .lp-cover-banner {
+            height: 120px;
+        }
+
+        .lp-avatar-wrap {
+            margin-top: -60px;
+        }
+
+        /* Center all items in the hero header on mobile */
+        .lp-hero-inner > div:first-of-type {
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center !important;
+        }
+        
+        .lp-hero-inner .d-flex.flex-wrap.align-items-center,
+        .lp-hero-inner .d-flex.flex-wrap.align-items-end {
+            flex-direction: column !important;
+            align-items: center !important;
+            width: 100%;
+            gap: 1.5rem !important;
+        }
+
+        .lp-hero-inner .pb-3 {
+            padding-bottom: 0 !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .lp-subtitle-line {
+            justify-content: center;
+        }
+
+        .lp-meta {
+            justify-content: center;
+        }
+
+        .lp-stats {
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .lp-follow-btn {
+            margin-top: 1.25rem !important;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .lp-body {
+            padding: 1.25rem 1rem 3rem;
+        }
+
+        .lp-card {
+            padding: 1.25rem 1rem;
+        }
+
+        .lp-name {
+            font-size: 1.6rem;
+        }
+
+        .lp-tabs {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            width: 100% !important;
+            overflow-x: auto !important;
+            white-space: nowrap !important;
+            border-radius: 99px !important;
+            padding: 6px !important;
+            gap: 6px !important;
+            background: #fafaf9 !important;
+            border: 1px solid #ede9e3 !important;
+            scrollbar-width: none !important;
+            -ms-overflow-style: none !important;
+            justify-content: flex-start !important;
+            margin-top: 1.5rem !important;
+        }
+        
+        .lp-tabs::-webkit-scrollbar {
+            display: none !important;
+        }
+
+        .lp-tab-btn {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0.5rem 1.25rem !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap !important;
+            border-radius: 99px !important;
+            flex: 0 0 auto !important;
+        }
+
+        .lp-avatar {
+            width: 160px;
+            height: 160px;
+        }
+
+        .lp-avatar-placeholder {
+            width: 160px;
+            height: 160px;
+        }
+
+        /* Grid elements scaling */
+        .lp-info-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem 1.5rem;
+        }
+
+        .lp-agenda-container {
+            grid-template-columns: 1fr !important;
+            gap: 1.25rem !important;
+        }
+
+        /* Gallery mosaic scaled height on mobile/tablet */
+        .post-gallery-mosaic {
+            height: 280px !important;
+        }
+
+        /* Custom Video controls responsiveness */
+        .custom-video-controls {
+            padding: 20px 12px 10px !important;
+            gap: 8px !important;
+        }
+        .video-control-btn i {
+            font-size: 1.15rem !important;
+        }
+        #lightboxVideoPlayPauseBtn i {
+            font-size: 1.35rem !important;
+        }
+        .video-time-counter {
+            font-size: 11px !important;
+            min-width: 65px !important;
+        }
+        .video-speed-btn {
+            padding: 2px 5px !important;
+            font-size: 9px !important;
+            border-radius: 4px !important;
+        }
+        .video-volume-wrapper:hover .volume-slider-container,
+        .volume-slider-container.dragging {
+            width: 45px !important;
+        }
+        .video-play-center-btn {
+            width: 52px !important;
+            height: 52px !important;
+            font-size: 1.6rem !important;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .lp-cover-banner {
+            height: 100px;
+        }
+        .lp-avatar-wrap {
+            margin-top: -45px;
+        }
+        .lp-avatar {
+            width: 120px;
+            height: 120px;
+        }
+        .lp-avatar-placeholder {
+            width: 120px;
+            height: 120px;
+        }
+        .lp-name {
+            font-size: 1.4rem;
+        }
+        .post-gallery-mosaic {
+            height: 240px !important;
+        }
+
+        /* Timeline adaptations on mobile */
+        .position-item {
+            flex-direction: column;
+            gap: 0.25rem;
+            padding: 0 0 1.75rem 2rem;
+        }
+        .positions-timeline::before {
+            left: 8px;
+        }
+        .position-dot {
+            left: -2px;
+            width: 18px;
+            height: 18px;
+        }
+        .position-dot::after {
+            width: 6px;
+            height: 6px;
+        }
+        .position-date {
+            min-width: auto;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding-top: 0;
+        }
+        .position-text {
+            font-size: 0.85rem;
+            padding-top: 0;
+            line-height: 1.5;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .lp-info-grid {
+            grid-template-columns: 1fr !important;
+            gap: 1rem 0 !important;
+        }
+        .social-icon-btn {
+            width: 40px !important;
+            height: 40px !important;
+            font-size: 16px !important;
+            border-radius: 10px !important;
+        }
+        #lightboxVideoPipBtn {
+            display: none !important;
+        }
+        .video-time-counter {
+            min-width: 55px !important;
+            letter-spacing: 0 !important;
+        }
+    }
+
+    /* Static / API-ready multi-image post gallery */
+    .post-gallery-mosaic {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 3px;
+        height: 320px;
+        width: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #fff;
+        border: 2px solid #fff;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        cursor: pointer;
+    }
+
+    .post-gallery-mosaic:focus-visible {
+        outline: 2px solid var(--gold, #C5A059);
+        outline-offset: 2px;
+    }
+
+    .post-gallery-mosaic__col {
+        display: grid;
+        gap: 3px;
+        min-height: 0;
+    }
+
+    .post-gallery-mosaic__col--left {
+        grid-template-rows: 1fr 1fr;
+    }
+
+    .post-gallery-mosaic__col--right {
+        grid-template-rows: 1fr 1fr 1fr;
+    }
+
+    .post-gallery-mosaic__cell {
+        position: relative;
+        overflow: hidden;
+        min-height: 0;
+        background: #e2e8f0;
+    }
+
+    .post-gallery-mosaic__cell img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .post-gallery-mosaic__more {
+        position: absolute;
+        inset: 0;
+        background: rgba(197, 160, 89, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        pointer-events: none;
+    }
+
+    .post-gallery-mosaic--upload {
+        cursor: default;
+    }
+
+    .post-gallery-mosaic--count-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .post-gallery-mosaic--count-2 .post-gallery-mosaic__col--left,
+    .post-gallery-mosaic--count-2 .post-gallery-mosaic__col--right {
+        grid-template-rows: 1fr;
+    }
+
+    .post-gallery-mosaic--count-3 .post-gallery-mosaic__col--left {
+        grid-template-rows: 1fr;
+    }
+
+    .post-gallery-mosaic--count-3 .post-gallery-mosaic__col--right {
+        grid-template-rows: 1fr 1fr;
+    }
+
+    .post-gallery-mosaic--count-4 .post-gallery-mosaic__col--left,
+    .post-gallery-mosaic--count-4 .post-gallery-mosaic__col--right {
+        grid-template-rows: 1fr 1fr;
+    }
+
+    .post-image-grid__img {
+        height: 220px;
+        object-fit: cover;
+    }
+
+    /* Fullscreen gallery lightbox + slider */
+    .gallery-lightbox {
+        --gallery-gold: var(--premium-gold);
+        --gallery-gold-rgb: var(--gold-rgb, 197, 160, 89);
+        position: fixed;
+        inset: 0;
+        z-index: 2500;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 0;
+        background: rgba(var(--gallery-gold-rgb), 0.5);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        opacity: 0;
+        visibility: hidden;
+        cursor: pointer;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .gallery-lightbox.is-open {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .gallery-lightbox__shell {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 1.25rem 1.5rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-height: 100%;
+        cursor: default;
+    }
+
+    .gallery-lightbox__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-shrink: 0;
+        cursor: default;
+    }
+
+    .gallery-lightbox__counter {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        padding: 0.45rem 1rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .gallery-lightbox__counter i {
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+
+    .gallery-lightbox__close {
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.95);
+        color: var(--premium-gold-dark);
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        flex-shrink: 0;
+    }
+
+    .gallery-lightbox__close:hover {
+        background: #fff;
+        transform: scale(1.06);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    .gallery-lightbox__stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 0.5rem 0;
+        cursor: pointer;
+    }
+
+    .gallery-lightbox__frame {
+        position: relative;
+        max-width: min(820px, 100%);
+        max-height: calc(100vh - 200px);
+        padding: 0.5rem;
+        background: #fff;
+        border-radius: 16px;
+        border: 3px solid rgba(255, 255, 255, 0.85);
+        box-shadow:
+            0 0 0 1px rgba(var(--gallery-gold-rgb), 0.35),
+            0 24px 60px rgba(0, 0, 0, 0.22);
+        cursor: default;
+        flex-shrink: 1;
+        min-width: 0;
+    }
+
+    .gallery-lightbox__img {
+        display: block;
+        max-width: 100%;
+        max-height: calc(100vh - 220px);
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 10px;
+        user-select: none;
+        -webkit-user-drag: none;
+        opacity: 1;
+        transition: opacity 0.22s ease;
+    }
+
+    .gallery-lightbox__img.is-fading {
+        opacity: 0;
+    }
+
+    .gallery-lightbox__nav {
+        width: 48px;
+        height: 48px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--premium-gold-dark);
+        font-size: 1.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .gallery-lightbox__nav:hover:not(:disabled) {
+        background: #fff;
+        transform: scale(1.08);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .gallery-lightbox__nav:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .gallery-lightbox__footer {
+        flex-shrink: 0;
+        display: flex;
+        justify-content: center;
+        padding-bottom: 0.25rem;
+        cursor: default;
+    }
+
+    .gallery-lightbox__dots {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        max-width: 100%;
+        padding: 0.65rem 1.25rem;
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 999px;
+        backdrop-filter: blur(4px);
+    }
+
+    .gallery-lightbox__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        padding: 0;
+        background: rgba(255, 255, 255, 0.45);
+        transition: transform 0.2s ease, background 0.2s ease, width 0.2s ease;
+        cursor: pointer;
+    }
+
+    .gallery-lightbox__dot.is-active {
+        background: #fff;
+        border-color: #fff;
+        width: 22px;
+        border-radius: 999px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    @media (max-width: 768px) {
+        .gallery-lightbox__shell {
+            padding: 1rem 0.75rem 1.25rem;
+        }
+
+        .gallery-lightbox__stage {
+            gap: 0.35rem;
+        }
+
+        .gallery-lightbox__nav {
+            width: 40px;
+            height: 40px;
+            font-size: 1.1rem;
+        }
+
+        .gallery-lightbox__frame {
+            border-radius: 12px;
+            padding: 0.35rem;
+        }
+
+        .gallery-lightbox__img {
+            max-height: calc(100vh - 240px);
+        }
+
+        .gallery-lightbox__dots {
+            max-width: calc(100vw - 2rem);
+            gap: 6px;
+        }
+    }
+    /* Premium Custom Video Player Console & Frame CSS */
+    .gallery-lightbox__frame.is-video {
+        background: #000 !important;
+        border: 3px solid var(--premium-gold) !important;
+        padding: 0 !important;
+        overflow: hidden;
+        border-radius: 16px;
+        box-shadow:
+            0 0 0 1px rgba(var(--gold-rgb, 197, 160, 89), 0.5),
+            0 24px 60px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    .custom-video-player {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #000;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-height: calc(100vh - 200px);
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .custom-video-player video {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: calc(100vh - 200px);
+        object-fit: contain;
+    }
+    
+    .custom-video-controls {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 65%, rgba(0, 0, 0, 0) 100%);
+        padding: 30px 20px 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        z-index: 10;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(10px);
+        transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .custom-video-player.controls-visible .custom-video-controls {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+    
+    .video-play-center-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0;
+        background: rgba(var(--gold-rgb, 197, 160, 89), 0.9);
+        color: #fff;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        pointer-events: none;
+        box-shadow: 0 0 20px rgba(var(--gold-rgb, 197, 160, 89), 0.5);
+        z-index: 12;
+    }
+    
+    @keyframes playPulse {
+        0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0; }
+        50% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+        100% { transform: translate(-50%, -50%) scale(1.3); opacity: 0; }
+    }
+    
+    .video-play-center-btn.animate-play {
+        animation: playPulse 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+    
+    .video-progress-container {
+        position: relative;
+        width: 100%;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.22);
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition: height 0.2s ease;
+    }
+    
+    .video-progress-container:hover {
+        height: 8px;
+    }
+    
+    .video-progress-buffered {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 4px;
+        pointer-events: none;
+    }
+    
+    .video-progress-filled {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background: linear-gradient(90deg, var(--premium-gold), #F5D089);
+        border-radius: 4px;
+        pointer-events: none;
+    }
+    
+    .video-progress-handle {
+        position: absolute;
+        right: -6px;
+        top: 50%;
+        transform: translateY(-50%) scale(0);
+        width: 12px;
+        height: 12px;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 10px rgba(var(--gold-rgb, 197, 160, 89), 0.9);
+        pointer-events: none;
+        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .video-progress-container:hover .video-progress-handle {
+        transform: translateY(-50%) scale(1.3);
+    }
+    
+    .video-control-btn {
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.85);
+        padding: 4px;
+        cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.2s ease, opacity 0.2s ease;
+        outline: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .video-control-btn:hover {
+        color: var(--premium-gold);
+        transform: scale(1.2);
+        opacity: 1;
+    }
+    
+    .video-volume-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .volume-slider-container {
+        width: 0;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 2px;
+        position: relative;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        overflow: visible;
+        opacity: 0;
+        transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+    }
+    
+    .video-volume-wrapper:hover .volume-slider-container,
+    .volume-slider-container.dragging {
+        width: 70px;
+        opacity: 1;
+    }
+    
+    .volume-slider-filled {
+        height: 100%;
+        background: var(--premium-gold);
+        border-radius: 2px;
+        pointer-events: none;
+        width: 100%;
+        position: relative;
+    }
+    
+    .volume-slider-handle {
+        position: absolute;
+        right: -4px;
+        top: 50%;
+        transform: translateY(-50%) scale(0);
+        width: 8px;
+        height: 8px;
+        background: #fff;
+        border-radius: 50%;
+        pointer-events: none;
+        transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .video-volume-wrapper:hover .volume-slider-handle,
+    .volume-slider-container.dragging .volume-slider-handle {
+        transform: translateY(-50%) scale(1.25);
+    }
+    
+    .video-speed-wrapper {
+        position: relative;
+    }
+    
+    .video-speed-btn {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 11px;
+        font-weight: 700;
+        font-family: 'Inter', system-ui, sans-serif;
+        padding: 3px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        outline: none;
+    }
+    
+    .video-speed-btn:hover {
+        background: rgba(197, 160, 89, 0.2);
+        border-color: var(--premium-gold);
+        color: var(--premium-gold);
+    }
+    
+    .video-speed-menu {
+        position: absolute;
+        bottom: 36px;
+        right: 50%;
+        transform: translateX(50%);
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(197, 160, 89, 0.45);
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 25;
+        min-width: 76px;
+        opacity: 0;
+        transform: translateX(50%) translateY(10px);
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    
+    .video-speed-menu.show {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(50%) translateY(0);
+    }
+    
+    .speed-opt {
+        background: none;
+        border: none;
+        color: #fff;
+        padding: 8px 12px;
+        font-size: 11px;
+        font-weight: 500;
+        font-family: 'Inter', system-ui, sans-serif;
+        cursor: pointer;
+        text-align: center;
+        transition: background 0.15s, color 0.15s;
+        width: 100%;
+    }
+    
+    .speed-opt:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--premium-gold);
+    }
+    
+    .speed-opt.active {
+        background: rgba(197, 160, 89, 0.25);
+        color: var(--premium-gold);
+        font-weight: 700;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO with premium cover banner -->
+<div class="lp-hero">
+    <!-- Cover Banner -->
+    <div class="lp-cover-banner">
+        <div class="lp-cover-banner-mesh"></div>
+        <div class="lp-cover-orb lp-cover-orb-1"></div>
+        <div class="lp-cover-orb lp-cover-orb-2"></div>
+        <div class="lp-cover-orb lp-cover-orb-3"></div>
+    </div>
+    <div class="lp-hero-inner">
+        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">
+
+            <!-- Left: Avatar + Info -->
+            <div class="d-flex flex-wrap align-items-center gap-4">
+                <div class="lp-avatar-wrap">
+                    {% if leader.profile_photo %}
+                    <img src="{{ leader.profile_photo.url }}" class="lp-avatar" alt="{{ leader.first_name }}">
+                    {% else %}
+                    <div class="lp-avatar-placeholder"><i class="bi bi-person-fill"></i></div>
+                    {% endif %}
+                    <!-- <div class="lp-badge-verified"><i class="bi bi-check-lg"></i></div> -->
+                </div>
+
+                <div class="pb-3">
+                    <h1 class="lp-name">{{ leader.first_name }} {{ leader.last_name }}</h1>
+
+                    {% comment %}Line 1: Minister rank + Ministry name (only if minister){% endcomment %}
+                    {% if leader.ministry %}
+                    <div class="lp-subtitle-line" style="margin-top:0.25rem;">
+                        <span class="lp-subtitle-ministry">{% if leader.ministry.rank == 'cabinet' %}Cabinet Minister{% elif leader.ministry.rank == 'mos_ic' %}Minister of State (IC){% elif leader.ministry.rank == 'mos' %}Minister of State{% else %}Minister{% endif %}</span>
+                        <span class="lp-subtitle-dot"></span>
+                        <span class="lp-subtitle-ministry-name">{{ leader.ministry.name }}</span>
+                    </div>
+                    {% endif %}
+
+                    {% comment %}Line 2: Leader Type · Constituency · State — always shown{% endcomment %}
+                    {% if leader.leader_type or leader.resolved_constituency or leader.resolved_state or leader.position == 'Nominated' %}
+                    <div class="lp-subtitle-line" style="margin-top:0.15rem;">
+                        {% if leader.leader_type %}
+                        <span class="lp-subtitle-pos">{{ leader.leader_type }}</span>
+                        {% if leader.resolved_constituency or leader.resolved_state or leader.position == 'Nominated' %}<span class="lp-subtitle-dot"></span>{% endif %}
+                        {% endif %}
+                        {% if leader.position == 'Nominated' %}
+                        <span class="lp-subtitle-geo"><i class="bi bi-patch-check-fill"
+                                style="font-size:10px;color:var(--premium-gold);"></i> Nominated</span>
+                        {% else %}
+                        {% if leader.resolved_constituency %}
+                        <span class="lp-subtitle-geo"><i class="bi bi-building-fill"
+                                style="font-size:10px;color:var(--premium-gold);"></i> {{ leader.resolved_constituency }}</span>
+                        {% if leader.resolved_state %}<span class="lp-subtitle-dot"></span>{% endif %}
+                        {% endif %}
+                        {% if leader.resolved_state %}
+                        <span class="lp-subtitle-geo"><i class="bi bi-geo-alt-fill"
+                                style="font-size:10px;color:#94a3b8;"></i> {{ leader.resolved_state }}</span>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% comment %}Party tag below{% endcomment %}
+                    {% if leader.party_name %}
+                    <div class="lp-meta">
+                        <span class="lp-party-tag"><i class="bi bi-flag-fill" style="font-size:10px;"></i> {{ leader.party_name }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="lp-stats">
+                        <div class="lp-stat">
+                            <div class="lp-stat-num">{{ followers_count }}</div>
+                            <div class="lp-stat-lbl">Followers</div>
+                        </div>
+                        <div class="lp-stat">
+                            <div class="lp-stat-num">{{ agenda_count }}</div>
+                            <div class="lp-stat-lbl">Agenda</div>
+                        </div>
+                        <div class="lp-stat">
+                            <div class="lp-stat-num">{{ development_count }}</div>
+                            <div class="lp-stat-lbl">Development</div>
+                        </div>
+                    </div>
+
+                    <button class="lp-follow-btn mt-2 {% if is_following %}is-following{% endif %}" {% if not request.session.user_id %}disabled{% endif %}>
+                        <span class="lp-spinner"></span>
+                        <span class="lp-btn-texts">
+                            <span class="lp-btn-text text-follow"><i class="bi bi-person-plus me-1"></i>Follow</span>
+                            <span class="lp-btn-text text-following"><i class="bi bi-person-check-fill me-1"></i>Following</span>
+                            <span class="lp-btn-text text-unfollow"><i class="bi bi-person-x-fill me-1"></i>Unfollow</span>
+                            <span class="lp-btn-text text-following-loading">Following...</span>
+                            <span class="lp-btn-text text-unfollowing-loading">Unfollowing...</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="lp-tabs">
+            <button class="lp-tab-btn active" onclick="switchTab('posts', this)"><i
+                    class="bi bi-grid-3x3-gap me-1"></i>Posts</button>
+            <button class="lp-tab-btn" onclick="switchTab('agenda', this)"><i
+                    class="bi bi-journal-check me-1"></i>Agenda</button>
+            <button class="lp-tab-btn" onclick="switchTab('development', this)"><i
+                    class="bi bi-building me-1"></i>Development</button>
+            <button class="lp-tab-btn" onclick="switchTab('about', this)"><i
+                    class="bi bi-person me-1"></i>About</button>
+            <button class="lp-tab-btn" onclick="switchTab('office', this)"><i class="bi bi-briefcase me-1"></i>Office
+                &amp; Portfolio</button>
+            <button class="lp-tab-btn" onclick="switchTab('contact', this)"><i
+                    class="bi bi-telephone me-1"></i>Contact</button>
+        </div>
+    </div>
+</div>
+
+<!-- BODY -->
+<div class="lp-body">
+
+    <!-- ======= POSTS ======= -->
+    <div id="tab-posts" class="lp-pane active">
+        <div id="feedPosts">
+            {% for item in feed %}
+            <div class="lp-feed-card">
+                <!-- Header -->
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="overflow-hidden rounded-circle"
+                            style="width:44px;height:44px;flex-shrink:0;border:2px solid #fff;box-shadow:0 4px 6px rgba(0,0,0,0.07);">
+                            {% if item.content_type %}
+                            <img src="{{ item.user.profile_photo.url }}" alt="User"
+                                style="width:44px;height:44px;object-fit:cover;">
+                            {% else %}
+                            <img src="{{ item.post.user.profile_photo.url }}" alt="User"
+                                style="width:44px;height:44px;object-fit:cover;">
+                            {% endif %}
+                        </div>
+                        <div>
+                            <div style="font-size:15px;font-weight:600;color:#0f172a;line-height:1.3;">
+                                {% if item.content_type %}{{ item.user.first_name }} {{ item.user.last_name }}{% else %}{{ item.post.user.first_name }} {{ item.post.user.last_name }}{% endif %}
+                            </div>
+                            <small class="text-muted d-block" style="font-size:12px;font-weight:400;">
+                                {% if item.content_type %}{{ item.user.designation|default:"Official Dispatch" }}{% else %}{{ item.post.user.designation|default:"Official Dispatch" }}{% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span
+                            style="font-size:10px;font-weight:500;letter-spacing:0.02em;text-transform:uppercase;padding:0.4rem 0.75rem;border:1px solid #e2e8f0;border-radius:6px;color:#475569;background:#fff;">
+                            {% if item.content_type %}{{ item.content_type }}{% else %}Poll{% endif %}
+                        </span>
+                        <div class="dropdown">
+                            <button class="btn btn-link text-muted p-0 lp-dropdown-nocaret" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false" style="font-size:18px;line-height:1;">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end rounded-4 shadow-lg border-0"
+                                style="min-width:150px;">
+                                <li><a class="dropdown-item px-3 py-2 text-danger small" href="#"
+                                        onclick="lpDeletePost('{% if item.content_type %}{{ item.id }}{% else %}{{ item.post.id }}{% endif %}')">
+                                        <i class="bi bi-trash3 me-2"></i>Delete Post
+                                    </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="mb-3">
+                    {% if item.content_type %}
+                    {% if item.title %}<div style="font-size:16px;font-weight:600;color:#0f172a;margin-bottom:6px;line-height:1.4;">{{ item.title }}</div>{% endif %}
+                    {% if item.content_text %}<p style="font-size:14px;line-height:1.65;color:#475569;word-break:break-word;font-weight:400;margin-bottom:0;">{{ item.content_text|linebreaksbr }}</p>{% endif %}
+                    {% else %}
+                    <div style="font-size:16px;font-weight:600;color:#0f172a;margin-bottom:6px;line-height:1.4;">{{ item.post.title }}</div>
+                    {% if item.post.content_text %}<p style="font-size:14px;line-height:1.65;color:#475569;word-break:break-word;font-weight:400;margin-bottom:0;">{{ item.post.content_text|linebreaksbr }}</p>{% endif %}
+                    {% endif %}
+                </div>
+
+                <!-- Media -->
+                {% if item.content_type == 'Image' %}
+                {% with media_list=item.media_files.all %}
+                {% if media_list %}
+                <div class="mb-3">{% include "web-admin/partials/post_image_gallery.html" with media_list=media_list %}
+                </div>
+                {% elif item.content_file %}
+                <img src="{{ item.content_file.url }}" class="img-fluid rounded-4 w-100 mb-3" alt="Post Image"
+                    style="max-height:480px;object-fit:cover;">
+                {% endif %}
+                {% endwith %}
+                {% elif item.content_type == 'Video' %}
+                {% with media_list=item.media_files.all %}
+                {% if media_list %}
+                {% for media in media_list %}
+                <div class="ratio ratio-16x9 mb-3 rounded-4 overflow-hidden">
+                    <video controls class="w-100 h-100">
+                        <source src="{{ media.file.url }}" type="video/mp4">
+                    </video>
+                </div>
+                {% endfor %}
+                {% elif item.content_file %}
+                <div class="ratio ratio-16x9 mb-3 rounded-4 overflow-hidden">
+                    <video controls class="w-100 h-100">
+                        <source src="{{ item.content_file.url }}" type="video/mp4">
+                    </video>
+                </div>
+                {% endif %}
+                {% endwith %}
+                {% elif not item.content_type %}
+                <div class="bg-light rounded-4 p-4 border mb-3">
+                    <form>
+                        {% for opt in item.options.all %}
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="poll_{{ item.id }}">
+                            <label class="form-check-label d-flex justify-content-between"
+                                style="font-weight:400;font-size:13px;">
+                                <span>{{ opt.option_text }}</span>
+                                <span style="color:var(--premium-gold);font-weight:500;">{{ opt.votes }} Votes</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </form>
+                </div>
+                {% endif %}
+
+                <!-- Footer -->
+                <div class="d-flex align-items-center justify-content-between pt-3 border-top mt-1">
+                    <div class="d-flex align-items-center gap-3">
+                        {% if item.content_type %}
+                        <button
+                            class="btn btn-link p-0 lp-reaction-btn lp-sehmat-btn {% if item.user_reaction == 'sehmat' %}active{% endif %} d-flex align-items-center gap-2 text-decoration-none"
+                            data-post="{{ item.id }}" data-reaction="sehmat">
+                            <i class="bi bi-hand-thumbs-up{% if item.user_reaction == 'sehmat' %}-fill{% endif %} {% if item.user_reaction == 'sehmat' %}text-primary{% else %}text-secondary{% endif %}"
+                                style="font-size:1.1rem;"></i>
+                            <span class="lp-sehmat-count" style="font-size:13px;color:#334155;">{{ item.sehmat_count }}</span>
+                        </button>
+                        <button
+                            class="btn btn-link p-0 lp-reaction-btn lp-ashymat-btn {% if item.user_reaction == 'ashymat' %}active{% endif %} d-flex align-items-center gap-2 text-decoration-none"
+                            data-post="{{ item.id }}" data-reaction="ashymat">
+                            <i class="bi bi-hand-thumbs-down{% if item.user_reaction == 'ashymat' %}-fill{% endif %} {% if item.user_reaction == 'ashymat' %}text-danger{% else %}text-secondary{% endif %}"
+                                style="font-size:1.1rem;"></i>
+                            <span class="lp-ashymat-count" style="font-size:13px;color:#334155;">{{ item.ashymat_count }}</span>
+                        </button>
+                        {% else %}
+                        <button
+                            class="btn btn-link p-0 lp-reaction-btn lp-sehmat-btn {% if item.post.user_reaction == 'sehmat' %}active{% endif %} d-flex align-items-center gap-2 text-decoration-none"
+                            data-post="{{ item.post.id }}" data-reaction="sehmat">
+                            <i class="bi bi-hand-thumbs-up{% if item.post.user_reaction == 'sehmat' %}-fill{% endif %} {% if item.post.user_reaction == 'sehmat' %}text-primary{% else %}text-secondary{% endif %}"
+                                ></i>
+                            <span class="lp-sehmat-count" style="font-size:13px;color:#334155;">{{ item.post.sehmat_count }}</span>
+                        </button>
+                        <button
+                            class="btn btn-link p-0 lp-reaction-btn lp-ashymat-btn {% if item.post.user_reaction == 'ashymat' %}active{% endif %} d-flex align-items-center gap-2 text-decoration-none"
+                            data-post="{{ item.post.id }}" data-reaction="ashymat">
+                            <i class="bi bi-hand-thumbs-down{% if item.post.user_reaction == 'ashymat' %}-fill{% endif %} {% if item.post.user_reaction == 'ashymat' %}text-danger{% else %}text-secondary{% endif %}"
+                                ></i>
+                            <span class="lp-ashymat-count" style="font-size:13px;color:#334155;">{{ item.post.ashymat_count }}</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="text-muted"
+                            style="font-size:11px;font-weight:500;letter-spacing:0.04em;text-transform:uppercase;">{{ item.created_at|timesince }} ago</span>
+                        <button class="btn btn-link p-0 text-muted lp-share-btn" style="font-size:16px;"
+                            data-id="{% if item.content_type %}{{ item.id }}{% else %}{{ item.post.id }}{% endif %}"
+                            data-title="{% if item.content_type %}{{ item.title }}{% else %}{{ item.post.title }}{% endif %}"
+                            data-text="{% if item.content_type %}{{ item.content_text|truncatechars:100 }}{% else %}{{ item.post.content_text|truncatechars:100 }}{% endif %}">
+                            <i class="bi bi-share"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <div
+                    style="width:72px;height:72px;background:rgba(197, 160, 89, 0.07);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:var(--premium-gold);">
+                    <i class="bi bi-journal-x"></i>
+                </div>
+                <h5 style="font-weight:500;color:#0f172a;">No posts yet</h5>
+                <p class="text-muted" style="font-weight:400;">This leader hasn't made any public posts.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ======= AGENDA ======= -->
+    <div id="tab-agenda" class="lp-pane">
+        <div class="lp-agenda-container">
+            {% for agenda in agendas %}
+            <div class="lp-agenda-card">
+                <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                    <div>
+                        <h5 class="lp-agenda-title">{{ agenda.title }}</h5>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <span class="lp-agenda-region"><i class="bi bi-geo-alt me-1"></i>{{ agenda.region.name }}</span>
+                            <!-- <span class="lp-agenda-priority lp-priority-{{ agenda.priority|lower }}">
+                                {{ agenda.priority|upper }}
+                            </span> -->
+                        </div>
+                    </div>
+                    <span
+                        class="lp-agenda-status {% if agenda.progress == 100 %}lp-status-completed{% else %}lp-status-active{% endif %}">
+                        {% if agenda.progress == 100 %}Completed{% else %}Active{% endif %}
+                    </span>
+                </div>
+
+                <p class="lp-agenda-desc">{{ agenda.description|linebreaksbr }}</p>
+
+                <div class="mt-4 pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="lp-agenda-meta-label">Implementation Progress</span>
+                        <span class="lp-agenda-progress-val">{{ agenda.progress }}%</span>
+                    </div>
+                    <div class="lp-agenda-progress-track">
+                        <div class="lp-agenda-progress-bar" style="width: {{ agenda.progress }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2">
+                    <div class="lp-agenda-date">
+                        <i class="bi bi-calendar-event me-1"></i>
+                        <span>Start: {{ agenda.start_date|date:"M d, Y" }}</span>
+                    </div>
+                    {% if agenda.delivery_date %}
+                    <div class="lp-agenda-date">
+                        <i class="bi bi-calendar-check me-1"></i>
+                        <span>Target: {{ agenda.delivery_date|date:"M d, Y" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5 w-100">
+                <div
+                    style="width:72px;height:72px;background:rgba(197, 160, 89, 0.07);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:var(--premium-gold);">
+                    <i class="bi bi-journal-x"></i>
+                </div>
+                <h5 style="font-weight:500;color:#0f172a;">No agendas active</h5>
+                <p class="text-muted" style="font-weight:400;">This leader has not set any active agendas yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ======= DEVELOPMENT ======= -->
+    <div id="tab-development" class="lp-pane">
+        <div class="lp-agenda-container">
+            {% for dev in developments %}
+            <div class="lp-agenda-card">
+                <div class="d-flex justify-content-between align-items-start mb-3 gap-2">
+                    <div>
+                        <h5 class="lp-agenda-title">{{ dev.title }}</h5>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            <span class="lp-agenda-region"><i class="bi bi-geo-alt me-1"></i>{{ dev.region.name }}</span>
+                        </div>
+                    </div>
+                    <span
+                        class="lp-agenda-status {% if dev.progress == 100 %}lp-status-completed{% else %}lp-status-active{% endif %}">
+                        {% if dev.progress == 100 %}Completed{% else %}Active{% endif %}
+                    </span>
+                </div>
+
+                <p class="lp-agenda-desc">{{ dev.description|linebreaksbr }}</p>
+
+                <div class="mt-4 pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="lp-agenda-meta-label">Implementation Progress</span>
+                        <span class="lp-agenda-progress-val">{{ dev.progress }}%</span>
+                    </div>
+                    <div class="lp-agenda-progress-track">
+                        <div class="lp-agenda-progress-bar" style="width: {{ dev.progress }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-3 pt-2">
+                    <div class="lp-agenda-date">
+                        <i class="bi bi-calendar-event me-1"></i>
+                        <span>Start: {{ dev.start_date|date:"M d, Y" }}</span>
+                    </div>
+                    {% if dev.delivery_date %}
+                    <div class="lp-agenda-date">
+                        <i class="bi bi-calendar-check me-1"></i>
+                        <span>Target: {{ dev.delivery_date|date:"M d, Y" }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5 w-100">
+                <div
+                    style="width:72px;height:72px;background:rgba(197, 160, 89, 0.07);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:2rem;color:var(--premium-gold);">
+                    <i class="bi bi-building"></i>
+                </div>
+                <h5 style="font-weight:500;color:#0f172a;">No development works active</h5>
+                <p class="text-muted" style="font-weight:400;">This leader has not registered any active development works yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- ======= ABOUT ======= -->
+    <div id="tab-about" class="lp-pane">
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-person-heart"></i></div>Personal &amp; Family Details
+            </div>
+            <div class="lp-info-grid">
+                <div>
+                    <div class="lp-info-label">Date of Birth</div>
+                    <div class="lp-info-value">{% if leader.dob %}{{ leader.dob|date:'d M, Y' }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Place of Birth</div>
+                    <div class="lp-info-value">{% if leader.place_of_birth %}{{ leader.place_of_birth }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Marital Status</div>
+                    <div class="lp-info-value">{% if leader.marital_status %}{{ leader.marital_status|title }}{% else %}N/A{% endif %}{% if leader.date_of_marriage %} ({{ leader.date_of_marriage|date:'d M, Y' }}){% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Spouse Name</div>
+                    <div class="lp-info-value">{% if leader.spouse_name %}{{ leader.spouse_name }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Father's Name</div>
+                    <div class="lp-info-value">{% if leader.father_name %}{{ leader.father_name }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Mother's Name</div>
+                    <div class="lp-info-value">{% if leader.mother_name %}{{ leader.mother_name }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Children</div>
+                    <div class="lp-info-value">{{ leader.sons_count }} Son(s), {{ leader.daughters_count }} Daughter(s)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-stars"></i></div>Interests &amp; Lifestyle
+            </div>
+            <div class="lp-info-grid">
+                <div>
+                    <div class="lp-info-label">Education</div>
+                    <div class="lp-info-value">{% if leader.education %}{{ leader.education }}{% else %}N/A{% endif %}
+                    </div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Profession</div>
+                    <div class="lp-info-value">{% if leader.profession %}{{ leader.profession|join:", " }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Languages</div>
+                    <div class="lp-info-value">{% if leader.lang_hindi %}Hindi {% endif %}{% if leader.lang_english %}English {% endif %}{% if leader.lang_other %}Other {% endif %}{% if not leader.lang_hindi and not leader.lang_english and not leader.lang_other %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Special Interests</div>
+                    <div class="lp-info-value">{% if leader.special_interests %}{{ leader.special_interests }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Hobbies</div>
+                    <div class="lp-info-value">{% if leader.hobbies %}{{ leader.hobbies }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Sports &amp; Clubs</div>
+                    <div class="lp-info-value">{% if leader.sports_clubs %}{{ leader.sports_clubs }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Countries Visited</div>
+                    <div class="lp-info-value">{% if leader.countries_visited %}{{ leader.countries_visited }}{% else %}N/A{% endif %}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ======= OFFICE & PORTFOLIO ======= -->
+    <div id="tab-office" class="lp-pane">
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-building"></i></div>Official Government Office /
+                Portfolio
+            </div>
+            <div class="lp-info-grid">
+                <div>
+                    <div class="lp-info-label">Designation</div>
+                    <div class="lp-info-value">{% if leader.designation %}{{ leader.designation }}{% else %}N/A{% endif %}</div>
+                </div>
+                <!-- <div>
+                    <div class="lp-info-label">Position</div>
+                    <div class="lp-info-value">{% if leader.position %}{{ leader.position }}{% else %}N/A{% endif %}</div>
+                </div> -->
+                <div>
+                    <div class="lp-info-label">Constituency</div>
+                    <div class="lp-info-value">{% if leader.resolved_constituency %}{{ leader.resolved_constituency }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">State</div>
+                    <div class="lp-info-value">{% if leader.resolved_state %}{{ leader.resolved_state }}{% else %}N/A{% endif %}</div>
+                </div>
+                
+            </div>
+        </div>
+
+        {% if leader.ministry %}
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-bank2"></i></div>Union Ministry Portfolio
+            </div>
+            <div class="lp-info-value mt-1" >{{ leader.ministry.name }}</div>
+        </div>
+        {% endif %}
+
+        <!-- POSITIONS HELD – GOLD TIMELINE -->
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-clock-history"></i></div>Positions Held
+            </div>
+            {% if positions %}
+            <div class="positions-timeline">
+                {% for pos in positions %}
+                <div class="position-item">
+                    <div class="position-dot"></div>
+                    <div class="position-date">{% if pos.tenure %}{{ pos.tenure|date:"d-M-Y" }}{% endif %}{% if pos.position_to %} – {{ pos.position_to|date:"d-M-Y" }}{% else %} onwards{% endif %}</div>
+                    <div class="position-text">{{ pos.position }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-archive text-muted" style="font-size:2rem;"></i>
+                <p class="text-muted mt-2 mb-0" style="font-weight:400;">No past positions recorded.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ======= CONTACT ======= -->
+    <div id="tab-contact" class="lp-pane">
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-geo-alt"></i></div>Addresses
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div style="background:#fafaf9;border-radius:14px;padding:1.25rem 1.5rem;border:1px solid #ede9e3;">
+                        <div class="lp-info-label mb-2">Permanent Address</div>
+                        {% if permanent_address and permanent_address.street %}
+                        <p style="color:#374151;font-weight:400;font-size:14px;" class="mb-1">{{ permanent_address.street }}</p>
+                        <p style="color:#374151;font-weight:400;font-size:14px;" class="mb-0">{{ permanent_address.city }}, {{ permanent_address.state }} – {{ permanent_address.postal_code }}</p>
+                        {% else %}
+                        <p class="text-muted mb-0" style="font-weight:400;font-size:14px;">Not Provided</p>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div style="background:#fafaf9;border-radius:14px;padding:1.25rem 1.5rem;border:1px solid #ede9e3;">
+                        <div class="lp-info-label mb-2">Present Address</div>
+                        {% if temporary_address and temporary_address.street %}
+                        <p style="color:#374151;font-weight:400;font-size:14px;" class="mb-1">{{ temporary_address.street }}</p>
+                        <p style="color:#374151;font-weight:400;font-size:14px;" class="mb-0">{{ temporary_address.city }}, {{ temporary_address.state }} – {{ temporary_address.postal_code }}</p>
+                        {% else %}
+                        <p class="text-muted mb-0" style="font-weight:400;font-size:14px;">Not Provided</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-telephone"></i></div>Contact Details
+            </div>
+            <div class="lp-info-grid">
+                <div>
+                    <div class="lp-info-label">Mobile Numbers</div>
+                    {% if mobile_numbers %}
+                        {% for mob in mobile_numbers %}
+                            <div class="lp-info-value">{{ mob }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="lp-info-value text-muted">N/A</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="lp-info-label">Landlines</div>
+                    {% if landlines %}
+                        {% for land in landlines %}
+                            <div class="lp-info-value">{{ land }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="lp-info-value text-muted">N/A</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="lp-info-label">PA/PS Contacts</div>
+                    {% if pa_contacts %}
+                        {% for pa in pa_contacts %}
+                            <div class="lp-info-value">{{ pa }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="lp-info-value text-muted">N/A</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="lp-info-label">Emails</div>
+                    {% if emails %}
+                        {% for email in emails %}
+                            <div class="lp-info-value">{{ email }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="lp-info-value text-muted">N/A</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if personal_secretary %}
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-person-badge"></i></div>Personal Secretary (PS/PA) Details
+            </div>
+            <div class="lp-info-grid">
+                <div>
+                    <div class="lp-info-label">Name</div>
+                    <div class="lp-info-value">{% if personal_secretary.name %}{{ personal_secretary.name }}{% else %}N/A{% endif %}</div>
+                </div>
+                <div>
+                    <div class="lp-info-label">Mobile Numbers</div>
+                    {% if ps_mobiles %}
+                        {% for mob in ps_mobiles %}
+                            <div class="lp-info-value">{{ mob }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="lp-info-value text-muted">N/A</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="lp-info-label">Landlines</div>
+                    {% if ps_landlines %}
+                        {% for land in ps_landlines %}
+                            <div class="lp-info-value">{{ land }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="lp-info-value text-muted">N/A</div>
+                    {% endif %}
+                </div>
+                <div>
+                    <div class="lp-info-label">Emails</div>
+                    {% if ps_emails %}
+                        {% for email in ps_emails %}
+                            <div class="lp-info-value">{{ email }}</div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="lp-info-value text-muted">N/A</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="lp-card">
+            <div class="lp-card-title">
+                <div class="lp-card-title-icon"><i class="bi bi-share"></i></div>Social Media
+            </div>
+            {% if leader.social_facebook or leader.social_x or leader.social_instagram or leader.social_linkedin %}
+            <div class="d-flex gap-3 flex-wrap">
+                {% if leader.social_facebook %}<a href="{{ leader.social_facebook }}" target="_blank"
+                    class="social-icon-btn social-fb"><i class="bi bi-facebook"></i></a>{% endif %}
+                {% if leader.social_x %}<a href="{{ leader.social_x }}" target="_blank"
+                    class="social-icon-btn social-tw"><i class="bi bi-twitter-x"></i></a>{% endif %}
+                {% if leader.social_instagram %}<a href="{{ leader.social_instagram }}" target="_blank"
+                    class="social-icon-btn social-ig"><i class="bi bi-instagram"></i></a>{% endif %}
+                {% if leader.social_linkedin %}<a href="{{ leader.social_linkedin }}" target="_blank"
+                    class="social-icon-btn social-li"><i class="bi bi-linkedin"></i></a>{% endif %}
+            </div>
+            {% else %}
+            <p class="text-muted mb-0" style="font-weight:400;">No social links provided.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div><!-- end lp-body -->
+
+<style>
+    .lp-dropdown-nocaret::after {
+        display: none !important;
+    }
+
+    .lp-reaction-btn {
+        transition: all 0.2s ease;
+    }
+
+    .lp-reaction-btn i {
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: inline-block;
+    }
+
+    .lp-reaction-btn:hover i {
+        transform: scale(1.2);
+    }
+
+    .lp-reaction-btn:active i {
+        transform: scale(0.9);
+    }
+
+    @keyframes lp-reactPop {
+        0% {
+            transform: scale(1)
+        }
+
+        50% {
+            transform: scale(1.4)
+        }
+
+        100% {
+            transform: scale(1)
+        }
+    }
+
+    .lp-reaction-btn.active i {
+        animation: lp-reactPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .lp-reaction-btn.active.lp-sehmat-btn i {
+        color: #3b82f6 !important;
+    }
+
+    .lp-reaction-btn.active.lp-ashymat-btn i {
+        color: #ef4444 !important;
+    }
+
+    .lp-share-btn:hover {
+        color: var(--premium-gold) !important;
+        transform: scale(1.1);
+    }
+
+    .lp-share-btn {
+        transition: all 0.2s ease;
+    }
+</style>
+<script>
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.lp-pane').forEach(function (p) { p.classList.remove('active'); });
+        document.querySelectorAll('.lp-tab-btn').forEach(function (b) { b.classList.remove('active'); });
+        document.getElementById('tab-' + tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    // Reaction handler
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.lp-reaction-btn');
+        if (!btn) return;
+        e.preventDefault();
+        const postId = btn.dataset.post;
+        const reaction = btn.dataset.reaction;
+        fetch('/react_post/' + postId + '/' + reaction + '/', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}', 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status !== 'success') return;
+                const allBtns = document.querySelectorAll('.lp-reaction-btn[data-post="' + postId + '"]');
+                allBtns.forEach(function (pBtn) {
+                    const pReaction = pBtn.dataset.reaction;
+                    const pIcon = pBtn.querySelector('i');
+                    const pCount = pBtn.querySelector('span');
+                    if (pReaction === 'sehmat') {
+                        pCount.innerText = data.sehmat_count;
+                        const isSehmatActive = (data.action === 'added' && reaction === 'sehmat') || (data.action === 'switched' && reaction === 'sehmat');
+                        const isSehmatInactive = (data.action === 'removed' && reaction === 'sehmat') || (data.action === 'switched' && reaction === 'ashymat');
+                        if (isSehmatActive) { pBtn.classList.add('active'); pIcon.className = 'bi bi-hand-thumbs-up-fill text-primary'; }
+                        if (isSehmatInactive) { pBtn.classList.remove('active'); pIcon.className = 'bi bi-hand-thumbs-up text-secondary'; }
+                    } else {
+                        pCount.innerText = data.ashymat_count;
+                        const isAshymatActive = (data.action === 'added' && reaction === 'ashymat') || (data.action === 'switched' && reaction === 'ashymat');
+                        const isAshymatInactive = (data.action === 'removed' && reaction === 'ashymat') || (data.action === 'switched' && reaction === 'sehmat');
+                        if (isAshymatActive) { pBtn.classList.add('active'); pIcon.className = 'bi bi-hand-thumbs-down-fill text-danger'; }
+                        if (isAshymatInactive) { pBtn.classList.remove('active'); pIcon.className = 'bi bi-hand-thumbs-down text-secondary'; }
+                    }
+                });
+            })
+            .catch(function (err) { console.error('Reaction error:', err); });
+    });
+
+    // Share handler
+    document.addEventListener('click', function (e) {
+        const btn = e.target.closest('.lp-share-btn');
+        if (!btn) return;
+        e.preventDefault();
+        const shareUrl = window.location.origin + '/?post=' + btn.dataset.id;
+        if (navigator.share) {
+            navigator.share({ title: btn.dataset.title || 'POI Portal', text: btn.dataset.text || '', url: shareUrl }).catch(function () { });
+        } else {
+            navigator.clipboard.writeText(shareUrl).then(function () { alert('Link copied!'); });
+        }
+    });
+
+    function lpDeletePost(postId) {
+        if (!confirm('Delete this post?')) return;
+        fetch('/delete_post/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ post_id: postId })
+        })
+            .then(r => r.json())
+            .then(data => { if (data.status === 'success') location.reload(); else alert(data.message || 'Failed'); })
+            .catch(function (err) { console.error('Delete error:', err); });
+    }
+</script>
+
+<!-- Gallery lightbox -->
+<div id="galleryLightbox" class="gallery-lightbox" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="galleryLightboxTitle" title="Click outside the image to close">
+    <div class="gallery-lightbox__shell">
+        <div class="gallery-lightbox__header" data-gallery-interactive>
+            <span id="galleryLightboxTitle" class="gallery-lightbox__counter">
+                <i class="bi bi-images"></i> 1 / 20
+            </span>
+            <button type="button" class="gallery-lightbox__close" id="galleryLightboxClose" aria-label="Close gallery">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="gallery-lightbox__stage" id="galleryLightboxStage">
+            <button type="button" class="gallery-lightbox__nav gallery-lightbox__nav--prev" id="galleryLightboxPrev"
+                data-gallery-interactive aria-label="Previous image">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <div class="gallery-lightbox__frame" data-gallery-interactive>
+                <img id="galleryLightboxImg" class="gallery-lightbox__img" src="" alt="Gallery image">
+                
+                <!-- Premium Custom HTML5 Video Player Wrapper -->
+                <div id="lightboxVideoWrapper" class="custom-video-player d-none">
+                    <!-- HTML5 Video element (without default controls) -->
+                    <video id="galleryLightboxVideo" class="gallery-lightbox__video" style="outline: none;" playsinline></video>
+                    
+                    <!-- Center Pulse Play/Pause Overlay Animation Badge -->
+                    <div class="video-play-center-btn" id="lightboxVideoCenterPlayBtn">
+                        <i class="bi bi-play-fill"></i>
+                    </div>
+
+                    <!-- Custom Glassmorphic Controls Console -->
+                    <div class="custom-video-controls" id="lightboxVideoControls">
+                        
+                        <!-- Progress Track and Scrub Bar -->
+                        <div class="video-progress-container" id="lightboxVideoProgressContainer">
+                            <div class="video-progress-buffered" id="lightboxVideoProgressBuffered"></div>
+                            <div class="video-progress-filled" id="lightboxVideoProgressFilled">
+                                <div class="video-progress-handle"></div>
+                            </div>
+                        </div>
+
+                        <!-- Controls Bar Layout -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 15px; width: 100%;">
+                            
+                            <!-- Left: Play/Pause, Volume, Mute, Time display -->
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <button type="button" class="video-control-btn" id="lightboxVideoPlayPauseBtn" aria-label="Play or Pause">
+                                    <i class="bi bi-play-fill" style="font-size: 1.55rem; line-height: 1;"></i>
+                                </button>
+
+                                <div class="video-volume-wrapper">
+                                    <button type="button" class="video-control-btn" id="lightboxVideoMuteBtn" aria-label="Mute volume">
+                                        <i class="bi bi-volume-up-fill" style="font-size: 1.25rem; line-height: 1;"></i>
+                                    </button>
+                                    <div class="volume-slider-container" id="lightboxVideoVolumeContainer">
+                                        <div class="volume-slider-filled" id="lightboxVideoVolumeFilled">
+                                            <div class="volume-slider-handle"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="video-time-counter">
+                                    <span id="lightboxVideoTimeCurrent">0:00</span>
+                                    <span style="color: rgba(255, 255, 255, 0.35); margin: 0 4px;">/</span>
+                                    <span id="lightboxVideoTimeDuration">0:00</span>
+                                </div>
+                            </div>
+
+                            <!-- Right: Speed, Picture-in-Picture, Fullscreen toggler -->
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <div class="video-speed-wrapper">
+                                    <button type="button" class="video-speed-btn" id="lightboxVideoSpeedBtn" aria-haspopup="true" aria-expanded="false">
+                                        1.0x
+                                    </button>
+                                    <!-- Playback Rate Select Dropdown -->
+                                    <div class="video-speed-menu" id="lightboxVideoSpeedMenu">
+                                        <button type="button" class="speed-opt" data-speed="0.5">0.5x</button>
+                                        <button type="button" class="speed-opt active" data-speed="1.0">1.0x</button>
+                                        <button type="button" class="speed-opt" data-speed="1.5">1.5x</button>
+                                        <button type="button" class="speed-opt" data-speed="2.0">2.0x</button>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="video-control-btn" id="lightboxVideoPipBtn" title="Picture in Picture" aria-label="Picture in Picture">
+                                    <i class="bi bi-pip" style="font-size: 1.15rem; line-height: 1;"></i>
+                                </button>
+
+                                <button type="button" class="video-control-btn" id="lightboxVideoFullscreenBtn" aria-label="Toggle Fullscreen">
+                                    <i class="bi bi-fullscreen" style="font-size: 1.15rem; line-height: 1;"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="gallery-lightbox__nav gallery-lightbox__nav--next" id="galleryLightboxNext"
+                data-gallery-interactive aria-label="Next image">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+        <div class="gallery-lightbox__footer" data-gallery-interactive>
+            <div id="galleryLightboxDots" class="gallery-lightbox__dots" aria-hidden="true"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const lightbox = document.getElementById('galleryLightbox');
+        const lightboxImg = document.getElementById('galleryLightboxImg');
+        const lightboxVideo = document.getElementById('galleryLightboxVideo');
+        const lightboxVideoWrapper = document.getElementById('lightboxVideoWrapper');
+        const lightboxCounter = document.getElementById('galleryLightboxTitle');
+        const lightboxPrev = document.getElementById('galleryLightboxPrev');
+        const lightboxNext = document.getElementById('galleryLightboxNext');
+        const lightboxDots = document.getElementById('galleryLightboxDots');
+        const feedPostsEl = document.getElementById('feedPosts');
+
+        // Custom Player Buttons & Elements
+        const playPauseBtn = document.getElementById('lightboxVideoPlayPauseBtn');
+        const centerPlayBtn = document.getElementById('lightboxVideoCenterPlayBtn');
+        const progressContainer = document.getElementById('lightboxVideoProgressContainer');
+        const progressBuffered = document.getElementById('lightboxVideoProgressBuffered');
+        const progressFilled = document.getElementById('lightboxVideoProgressFilled');
+        const muteBtn = document.getElementById('lightboxVideoMuteBtn');
+        const volumeContainer = document.getElementById('lightboxVideoVolumeContainer');
+        const volumeFilled = document.getElementById('lightboxVideoVolumeFilled');
+        const timeCurrent = document.getElementById('lightboxVideoTimeCurrent');
+        const timeDuration = document.getElementById('lightboxVideoTimeDuration');
+        const speedBtn = document.getElementById('lightboxVideoSpeedBtn');
+        const speedMenu = document.getElementById('lightboxVideoSpeedMenu');
+        const pipBtn = document.getElementById('lightboxVideoPipBtn');
+        const fullscreenBtn = document.getElementById('lightboxVideoFullscreenBtn');
+
+        if (!lightbox || !feedPostsEl) return;
+
+        let galleryImages = [];
+        let currentIndex = 0;
+        let touchStartX = 0;
+
+        function isVideoFile(url) {
+            if (!url) return false;
+            const ext = url.split('.').pop().split(/[?#]/)[0].toLowerCase();
+            return ['mp4', 'webm', 'ogg', 'mov', 'quicktime'].indexOf(ext) !== -1;
+        }
+
+        function parseGalleryImages(el) {
+            try {
+                const raw = el.getAttribute('data-gallery-images');
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        // Custom video controls event handlers
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds === Infinity) return '0:00';
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return m + ':' + (s < 10 ? '0' : '') + s;
+        }
+
+        function togglePlay() {
+            if (!lightboxVideo) return;
+            if (lightboxVideo.paused) {
+                lightboxVideo.play().catch(e => console.log('Autoplay blocked:', e));
+            } else {
+                lightboxVideo.pause();
+            }
+        }
+
+        function updatePlayPauseUI() {
+            if (!lightboxVideo || !playPauseBtn) return;
+            const icon = playPauseBtn.querySelector('i');
+            if (lightboxVideo.paused) {
+                icon.className = 'bi bi-play-fill';
+                playPauseBtn.setAttribute('aria-label', 'Play');
+            } else {
+                icon.className = 'bi bi-pause-fill';
+                playPauseBtn.setAttribute('aria-label', 'Pause');
+            }
+        }
+
+        function triggerCenterPlayAnimation() {
+            if (!centerPlayBtn || !lightboxVideo) return;
+            const icon = centerPlayBtn.querySelector('i');
+            icon.className = lightboxVideo.paused ? 'bi bi-pause-fill' : 'bi bi-play-fill';
+            centerPlayBtn.classList.remove('animate-play');
+            void centerPlayBtn.offsetWidth; // trigger reflow
+            centerPlayBtn.classList.add('animate-play');
+        }
+
+        function updateProgress() {
+            if (!lightboxVideo || !progressFilled || !timeCurrent) return;
+            const pct = (lightboxVideo.currentTime / lightboxVideo.duration) * 100;
+            progressFilled.style.width = (pct || 0) + '%';
+            timeCurrent.textContent = formatTime(lightboxVideo.currentTime);
+
+            if (lightboxVideo.buffered.length > 0 && progressBuffered) {
+                const bufferedEnd = lightboxVideo.buffered.end(lightboxVideo.buffered.length - 1);
+                const buffPct = (bufferedEnd / lightboxVideo.duration) * 100;
+                progressBuffered.style.width = (buffPct || 0) + '%';
+            }
+        }
+
+        function scrubProgress(e) {
+            if (!lightboxVideo || !progressContainer || !lightboxVideo.duration) return;
+            const rect = progressContainer.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            let pct = clickX / width;
+            pct = Math.max(0, Math.min(1, pct));
+            lightboxVideo.currentTime = pct * lightboxVideo.duration;
+            updateProgress();
+        }
+
+        let isScrubbing = false;
+        if (progressContainer) {
+            progressContainer.addEventListener('mousedown', function (e) {
+                isScrubbing = true;
+                scrubProgress(e);
+            });
+            document.addEventListener('mousemove', function (e) {
+                if (isScrubbing) scrubProgress(e);
+            });
+            document.addEventListener('mouseup', function () {
+                isScrubbing = false;
+            });
+        }
+
+        function toggleMute() {
+            if (!lightboxVideo || !muteBtn) return;
+            lightboxVideo.muted = !lightboxVideo.muted;
+            updateVolumeUI();
+        }
+
+        function updateVolumeUI() {
+            if (!lightboxVideo || !muteBtn || !volumeFilled) return;
+            const icon = muteBtn.querySelector('i');
+            if (lightboxVideo.muted || lightboxVideo.volume === 0) {
+                icon.className = 'bi bi-volume-mute-fill';
+                volumeFilled.style.width = '0%';
+            } else {
+                icon.className = lightboxVideo.volume < 0.5 ? 'bi bi-volume-down-fill' : 'bi bi-volume-up-fill';
+                volumeFilled.style.width = (lightboxVideo.volume * 100) + '%';
+            }
+        }
+
+        function scrubVolume(e) {
+            if (!lightboxVideo || !volumeContainer) return;
+            const rect = volumeContainer.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            let vol = clickX / width;
+            vol = Math.max(0, Math.min(1, vol));
+            lightboxVideo.volume = vol;
+            lightboxVideo.muted = (vol === 0);
+            updateVolumeUI();
+        }
+
+        let isDraggingVolume = false;
+        if (volumeContainer) {
+            volumeContainer.addEventListener('mousedown', function (e) {
+                isDraggingVolume = true;
+                volumeContainer.classList.add('dragging');
+                scrubVolume(e);
+            });
+            document.addEventListener('mousemove', function (e) {
+                if (isDraggingVolume) scrubVolume(e);
+            });
+            document.addEventListener('mouseup', function () {
+                if (isDraggingVolume) {
+                    isDraggingVolume = false;
+                    volumeContainer.classList.remove('dragging');
+                }
+            });
+        }
+
+        if (speedBtn) {
+            speedBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                speedMenu.classList.toggle('show');
+                const isExpanded = speedMenu.classList.contains('show');
+                speedBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+            });
+        }
+
+        document.addEventListener('click', function () {
+            if (speedMenu) {
+                speedMenu.classList.remove('show');
+                speedBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        if (speedMenu) {
+            speedMenu.querySelectorAll('.speed-opt').forEach(function (opt) {
+                opt.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const speed = parseFloat(this.getAttribute('data-speed'));
+                    if (!isNaN(speed) && lightboxVideo) {
+                        lightboxVideo.playbackRate = speed;
+                        speedBtn.textContent = speed + 'x';
+                        speedMenu.querySelectorAll('.speed-opt').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        speedMenu.classList.remove('show');
+                        speedBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            });
+        }
+
+        if (pipBtn) {
+            if (document.pictureInPictureEnabled) {
+                pipBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (document.pictureInPictureElement) {
+                        document.exitPictureInPicture().catch(err => console.log('PiP exit err:', err));
+                    } else if (lightboxVideo) {
+                        lightboxVideo.requestPictureInPicture().catch(err => console.log('PiP request err:', err));
+                    }
+                });
+            } else {
+                pipBtn.style.display = 'none';
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!lightboxVideoWrapper) return;
+            if (!document.fullscreenElement) {
+                lightboxVideoWrapper.requestFullscreen().catch(err => console.log('Fullscreen err:', err));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        if (fullscreenBtn) {
+            fullscreenBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                toggleFullscreen();
+            });
+        }
+
+        document.addEventListener('fullscreenchange', function () {
+            if (!fullscreenBtn) return;
+            const icon = fullscreenBtn.querySelector('i');
+            if (document.fullscreenElement) {
+                icon.className = 'bi bi-fullscreen-exit';
+            } else {
+                icon.className = 'bi bi-fullscreen';
+            }
+        });
+
+        let controlsTimeout = null;
+
+        function showControls() {
+            if (!lightboxVideoWrapper) return;
+            lightboxVideoWrapper.classList.add('controls-visible');
+            clearTimeout(controlsTimeout);
+            if (lightboxVideo && !lightboxVideo.paused) {
+                controlsTimeout = setTimeout(hideControls, 2200);
+            }
+        }
+
+        function showControlsInstant() {
+            if (!lightboxVideoWrapper) return;
+            lightboxVideoWrapper.classList.add('controls-visible');
+            clearTimeout(controlsTimeout);
+        }
+
+        function hideControls() {
+            if (!lightboxVideoWrapper || (lightboxVideo && lightboxVideo.paused)) return;
+            lightboxVideoWrapper.classList.remove('controls-visible');
+        }
+
+        if (lightboxVideoWrapper) {
+            lightboxVideoWrapper.addEventListener('mousemove', showControls);
+            lightboxVideoWrapper.addEventListener('mouseenter', showControls);
+            lightboxVideoWrapper.addEventListener('mouseleave', function () {
+                if (lightboxVideo && !lightboxVideo.paused) {
+                    hideControls();
+                }
+            });
+            lightboxVideoWrapper.addEventListener('dblclick', function (e) {
+                e.preventDefault();
+                toggleFullscreen();
+            });
+        }
+
+        if (lightboxVideo) {
+            lightboxVideo.addEventListener('click', function (e) {
+                e.stopPropagation();
+                togglePlay();
+                triggerCenterPlayAnimation();
+            });
+
+            lightboxVideo.addEventListener('play', function () {
+                updatePlayPauseUI();
+                showControls();
+            });
+
+            lightboxVideo.addEventListener('pause', function () {
+                updatePlayPauseUI();
+                showControlsInstant();
+            });
+
+            lightboxVideo.addEventListener('timeupdate', updateProgress);
+
+            lightboxVideo.addEventListener('loadedmetadata', function () {
+                if (timeDuration) timeDuration.textContent = formatTime(lightboxVideo.duration);
+                updateProgress();
+            });
+        }
+
+        if (playPauseBtn) {
+            playPauseBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                togglePlay();
+                triggerCenterPlayAnimation();
+            });
+        }
+
+        if (muteBtn) {
+            muteBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                toggleMute();
+            });
+        }
+
+        function resetCustomVideoControls() {
+            if (!lightboxVideo) return;
+            lightboxVideo.playbackRate = 1.0;
+            if (speedBtn) speedBtn.textContent = '1.0x';
+            if (speedMenu) {
+                speedMenu.querySelectorAll('.speed-opt').forEach(opt => {
+                    opt.classList.toggle('active', opt.getAttribute('data-speed') === '1.0');
+                });
+            }
+            if (progressFilled) progressFilled.style.width = '0%';
+            if (progressBuffered) progressBuffered.style.width = '0%';
+            if (timeCurrent) timeCurrent.textContent = '0:00';
+            if (timeDuration) timeDuration.textContent = '0:00';
+            updateVolumeUI();
+            updatePlayPauseUI();
+            showControlsInstant();
+        }
+
+        function renderDots() {
+            lightboxDots.innerHTML = '';
+            lightboxDots.setAttribute('aria-hidden', galleryImages.length <= 1 ? 'true' : 'false');
+            for (let i = 0; i < galleryImages.length; i++) {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'gallery-lightbox__dot' + (i === currentIndex ? ' is-active' : '');
+                dot.setAttribute('aria-label', 'Go to image ' + (i + 1));
+                dot.addEventListener('click', function () {
+                    showSlide(i);
+                });
+                lightboxDots.appendChild(dot);
+            }
+        }
+
+        function showSlide(index, skipFade) {
+            if (!galleryImages.length) return;
+            currentIndex = (index + galleryImages.length) % galleryImages.length;
+            const nextSrc = galleryImages[currentIndex];
+
+            // Stop any playing video
+            if (lightboxVideo) {
+                lightboxVideo.pause();
+                lightboxVideo.removeAttribute('src');
+            }
+            if (lightboxVideoWrapper) {
+                lightboxVideoWrapper.classList.add('d-none');
+            }
+
+            const isVid = isVideoFile(nextSrc);
+
+            function applySlide() {
+                const frame = document.querySelector('.gallery-lightbox__frame');
+                if (isVid) {
+                    if (frame) frame.classList.add('is-video');
+                    if (lightboxImg) lightboxImg.classList.add('d-none');
+                    if (lightboxVideoWrapper && lightboxVideo) {
+                        lightboxVideo.src = nextSrc;
+                        lightboxVideoWrapper.classList.remove('d-none');
+                        resetCustomVideoControls();
+                        lightboxVideo.play().catch(e => console.log('Video autoplay blocked:', e));
+                    }
+                } else {
+                    if (frame) frame.classList.remove('is-video');
+                    if (lightboxImg) {
+                        lightboxImg.src = nextSrc;
+                        lightboxImg.alt = 'Gallery image ' + (currentIndex + 1) + ' of ' + galleryImages.length;
+                        lightboxImg.classList.remove('d-none');
+                    }
+                }
+                if (lightboxImg) lightboxImg.classList.remove('is-fading');
+            }
+
+            if (skipFade) {
+                applySlide();
+            } else {
+                if (lightboxImg) lightboxImg.classList.add('is-fading');
+                window.setTimeout(applySlide, 120);
+            }
+
+            lightboxCounter.innerHTML =
+                '<i class="bi bi-images"></i> ' + (currentIndex + 1) + ' / ' + galleryImages.length;
+            lightboxPrev.disabled = galleryImages.length <= 1;
+            lightboxNext.disabled = galleryImages.length <= 1;
+            lightboxDots.querySelectorAll('.gallery-lightbox__dot').forEach(function (dot, i) {
+                dot.classList.toggle('is-active', i === currentIndex);
+            });
+        }
+
+        function openGallery(images, startIndex) {
+            galleryImages = images;
+            if (!galleryImages.length) return;
+            currentIndex = Math.max(0, Math.min(startIndex, galleryImages.length - 1));
+            renderDots();
+            showSlide(currentIndex, true);
+            lightbox.classList.add('is-open');
+            lightbox.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+        window.lpOpenLightbox = openGallery;
+
+        function closeGallery() {
+            lightbox.classList.remove('is-open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            const frame = document.querySelector('.gallery-lightbox__frame');
+            if (frame) frame.classList.remove('is-video');
+            if (lightboxImg) {
+                lightboxImg.classList.remove('is-fading');
+                lightboxImg.removeAttribute('src');
+            }
+            if (lightboxVideo) {
+                lightboxVideo.pause();
+                lightboxVideo.removeAttribute('src');
+            }
+            if (lightboxVideoWrapper) {
+                lightboxVideoWrapper.classList.add('d-none');
+            }
+        }
+
+        lightboxPrev.addEventListener('click', function (e) {
+            e.stopPropagation();
+            showSlide(currentIndex - 1);
+        });
+
+        lightboxNext.addEventListener('click', function (e) {
+            e.stopPropagation();
+            showSlide(currentIndex + 1);
+        });
+
+        document.getElementById('galleryLightboxClose').addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeGallery();
+        });
+
+        lightbox.querySelectorAll('[data-gallery-interactive]').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        });
+
+        lightbox.addEventListener('click', function () {
+            if (!lightbox.classList.contains('is-open')) return;
+            closeGallery();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (!lightbox.classList.contains('is-open')) return;
+            if (e.key === 'Escape') closeGallery();
+            if (e.key === 'ArrowLeft') showSlide(currentIndex - 1);
+            if (e.key === 'ArrowRight') showSlide(currentIndex + 1);
+        });
+
+        feedPostsEl.addEventListener('click', function (e) {
+            const mosaic = e.target.closest('.js-post-gallery-mosaic');
+            if (!mosaic || !feedPostsEl.contains(mosaic)) return;
+            const images = parseGalleryImages(mosaic);
+            if (!images.length) return;
+            const cell = e.target.closest('[data-gallery-index]');
+            const startIndex = cell ? parseInt(cell.getAttribute('data-gallery-index'), 10) : 0;
+            openGallery(images, isNaN(startIndex) ? 0 : startIndex);
+        });
+
+        feedPostsEl.addEventListener('keydown', function (e) {
+            const mosaic = e.target.closest('.js-post-gallery-mosaic');
+            if (!mosaic || !feedPostsEl.contains(mosaic)) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const images = parseGalleryImages(mosaic);
+                openGallery(images, 0);
+            }
+        });
+
+        const stage = lightbox.querySelector('.gallery-lightbox__stage');
+        stage.addEventListener('touchstart', function (e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        stage.addEventListener('touchend', function (e) {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) < 40) return;
+            if (diff > 0) showSlide(currentIndex + 1);
+            else showSlide(currentIndex - 1);
+        }, { passive: true });
+
+        // Follow button logic
+        const followBtn = document.querySelector('.lp-follow-btn');
+        if (followBtn) {
+            // Function to smoothly transition button content with a fade out and fade in
+            function transitionContent(newHtml, callbackAfterFadeOut) {
+                followBtn.classList.add('text-faded');
+                setTimeout(() => {
+                    const contentSpan = followBtn.querySelector('.lp-btn-content');
+                    if (contentSpan) {
+                        contentSpan.innerHTML = newHtml;
+                    } else {
+                        followBtn.innerHTML = '<span class="lp-btn-content">' + newHtml + '</span>';
+                    }
+                    if (callbackAfterFadeOut) callbackAfterFadeOut();
+                    requestAnimationFrame(() => {
+                        followBtn.classList.remove('text-faded');
+                    });
+                }, 200); // matches the 0.2s transition duration in CSS
+            }
+
+            function setFollowingHoverState() {
+                if (followBtn.classList.contains('is-following') && !followBtn.classList.contains('is-loading')) {
+                    followBtn.classList.add('danger-hover');
+                    const contentSpan = followBtn.querySelector('.lp-btn-content');
+                    if (contentSpan) {
+                        contentSpan.innerHTML = '<i class="bi bi-person-x-fill me-1"></i>Unfollow';
+                    }
+                }
+            }
+
+            function resetFollowingHoverState() {
+                if (followBtn.classList.contains('is-following') && !followBtn.classList.contains('is-loading')) {
+                    followBtn.classList.remove('danger-hover');
+                    const contentSpan = followBtn.querySelector('.lp-btn-content');
+                    if (contentSpan) {
+                        contentSpan.innerHTML = '<i class="bi bi-person-check-fill me-1"></i>Following';
+                    }
+                }
+            }
+
+            followBtn.addEventListener('mouseenter', setFollowingHoverState);
+            followBtn.addEventListener('mouseleave', resetFollowingHoverState);
+
+            let isSubmitting = false;
+
+            followBtn.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (isSubmitting) return;
+
+                const politicianId = "{{ leader.id }}";
+                if (!politicianId) return;
+
+                isSubmitting = true;
+                const isCurrentlyFollowing = followBtn.classList.contains('is-following');
+                const loadingHtml = isCurrentlyFollowing 
+                    ? '<span class="lp-spinner"></span>Unfollowing...' 
+                    : '<span class="lp-spinner"></span>Following...';
+
+                transitionContent(loadingHtml, () => {
+                    followBtn.classList.add('is-loading');
+                });
+
+                fetch('/follow-user/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: 'user_id=' + politicianId
+                })
+                .then(response => response.json())
+                .then(data => {
+                    isSubmitting = false;
+
+                    let finalHtml = '';
+                    let action = null;
+
+                    if (data.status === 'followed') {
+                        finalHtml = '<i class="bi bi-person-check-fill me-1"></i>Following';
+                        action = () => {
+                            followBtn.classList.add('is-following');
+                            followBtn.classList.remove('danger-hover');
+                            followBtn.classList.remove('is-loading');
+                            const statsNum = document.querySelector('.lp-stat:nth-child(1) .lp-stat-num');
+                            if (statsNum) {
+                                statsNum.textContent = parseInt(statsNum.textContent || '0', 10) + 1;
+                            }
+                        };
+                    } else if (data.status === 'unfollowed') {
+                        finalHtml = '<i class="bi bi-person-plus me-1"></i>Follow';
+                        action = () => {
+                            followBtn.classList.remove('is-following');
+                            followBtn.classList.remove('danger-hover');
+                            followBtn.classList.remove('is-loading');
+                            const statsNum = document.querySelector('.lp-stat:nth-child(1) .lp-stat-num');
+                            if (statsNum) {
+                                statsNum.textContent = Math.max(0, parseInt(statsNum.textContent || '0', 10) - 1);
+                            }
+                        };
+                    } else if (data.status === 'error') {
+                        if (isCurrentlyFollowing) {
+                            finalHtml = '<i class="bi bi-person-check-fill me-1"></i>Following';
+                            action = () => {
+                                followBtn.classList.add('is-following');
+                                followBtn.classList.remove('is-loading');
+                            };
+                        } else {
+                            finalHtml = '<i class="bi bi-person-plus me-1"></i>Follow';
+                            action = () => {
+                                followBtn.classList.remove('is-following');
+                                followBtn.classList.remove('is-loading');
+                            };
+                        }
+                        setTimeout(() => {
+                            alert('Please log in to follow leaders');
+                            window.location.href = '/login/';
+                        }, 250);
+                    } else if (data.status === 'already_following') {
+                        finalHtml = '<i class="bi bi-person-check-fill me-1"></i>Following';
+                        action = () => {
+                            followBtn.classList.add('is-following');
+                            followBtn.classList.remove('is-loading');
+                        };
+                    }
+
+                    transitionContent(finalHtml, action);
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    isSubmitting = false;
+                    
+                    let finalHtml = isCurrentlyFollowing 
+                        ? '<i class="bi bi-person-check-fill me-1"></i>Following' 
+                        : '<i class="bi bi-person-plus me-1"></i>Follow';
+                    
+                    let action = () => {
+                        followBtn.classList.remove('is-loading');
+                        if (isCurrentlyFollowing) {
+                            followBtn.classList.add('is-following');
+                        } else {
+                            followBtn.classList.remove('is-following');
+                        }
+                    };
+
+                    transitionContent(finalHtml, action);
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

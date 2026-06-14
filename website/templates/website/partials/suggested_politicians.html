@@ -1,0 +1,348 @@
+<div class="suggested-politicians-container mt-4">
+    <div class="suggested-politicians-header mb-4">
+        <div>
+            <h3 class="suggested-politicians-title mb-1">
+                <i class="bi bi-star-fill" style="color: #ca8a04;"></i> Suggested Politicians
+            </h3>
+            <p class="suggested-politicians-subtitle">Follow influential leaders and stay informed</p>
+        </div>
+    </div>
+
+    <div class="suggested-politicians-grid">
+        {% for politician in suggested_politicians %}
+        <div class="politician-card">
+            
+            <a href="{% url 'leader_profile' politician.id %}" class="politician-profile-link" title="View {{ politician.first_name }}'s Profile">
+                
+                <div class="politician-card-main-info">
+                    <div class="politician-profile-frame">
+                        {% if politician.profile_photo %}
+                            <img src="{{ politician.profile_photo.url }}" alt="{{ politician.first_name }}" class="profile-img-fluid">
+                        {% else %}
+                            <div class="profile-img-placeholder-fluid">
+                                <i class="bi bi-person"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="politician-info-stack">
+                        <h5 class="politician-display-name">{{ politician.first_name }} {{ politician.last_name }}</h5>
+                        
+                        {% if politician.designation %}
+                            <p class="politician-meta-badge">{{ politician.designation }}</p>
+                        {% endif %}
+                        
+                        {% if politician.party_name %}
+                            <p class="politician-meta-location">
+                                <i class="bi bi-award-fill"></i> {{ politician.party_name }}
+                            </p>
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+
+            <div class="politician-card-footer-actions">
+                
+                <div class="politician-social-minimal-row">
+                    {% if politician.social_instagram %}
+                        <a href="{{ politician.social_instagram }}" target="_blank" class="social-icon-minimal" title="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+                    {% endif %}
+                    {% if politician.social_facebook %}
+                        <a href="{{ politician.social_facebook }}" target="_blank" class="social-icon-minimal" title="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                    {% endif %}
+                    {% if politician.social_x %}
+                        <a href="{{ politician.social_x }}" target="_blank" class="social-icon-minimal" title="X/Twitter">
+                            <i class="bi bi-twitter-x"></i>
+                        </a>
+                    {% endif %}
+                    {% if politician.social_linkedin %}
+                        <a href="{{ politician.social_linkedin }}" target="_blank" class="social-icon-minimal" title="LinkedIn">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="politician-action-wrapper">
+                    <button class="btn-follow-minimal-pill" data-politician-id="{{ politician.id }}">
+                         Follow
+                    </button>
+                </div>
+            </div>
+
+        </div>
+        {% empty %}
+        <div class="col-12 w-100">
+            <div class="empty-state-card">
+                <div class="empty-state-icon">
+                    <i class="bi bi-star"></i>
+                </div>
+                <h5>No Suggested Politicians</h5>
+                <p>Check back soon for suggestions of influential leaders in your region.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    /* Main Layout Container */
+    .suggested-politicians-container {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid #f1f5f9;
+        padding: 2.5rem 2rem;
+        box-shadow: 0 4px 30px rgba(0, 0, 0, 0.01);
+    }
+
+    /* Container Header */
+    .suggested-politicians-header {
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 1.25rem;
+    }
+
+    .suggested-politicians-title {
+        font-size: 1.4rem;
+        font-weight: normal; /* Removed strong bold styles */
+        color: #0f172a;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .suggested-politicians-subtitle {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin: 0;
+    }
+
+    /* Structural Grid System */
+    .suggested-politicians-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+
+    @media (max-width: 768px) {
+        .suggested-politicians-grid {
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1.5rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .suggested-politicians-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    /* Card Frame Refinements */
+    .politician-card {
+        background: white;
+        border: 1px solid #f1f5f9;
+        border-radius: 20px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        position: relative;
+    }
+
+    .politician-card:hover {
+        transform: translateY(-4px);
+        border-color: #e2e8f0;
+        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.04);
+    }
+
+    /* Profile Core Link Layout */
+    .politician-profile-link {
+        text-decoration: none;
+        color: inherit;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .politician-card-main-info {
+        padding: 2.5rem 1.5rem 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        flex: 1;
+    }
+
+    /* Profile Image Frame Style (Inspired by your custom mockup reference) */
+    .politician-profile-frame {
+        position: relative;
+        margin-bottom: 1.5rem;
+        border-radius: 22px;
+        padding: 4px;
+        border: 2px solid #ca8a04; /* Retained exact brand accent color link */
+        background: white;
+        display: inline-flex;
+    }
+
+    .profile-img-fluid {
+        width: 287px;
+        height: auto;
+        border-radius: 16px;
+        object-fit: cover;
+        transition: transform 0.4s ease, filter 0.4s ease;
+    }
+
+    /* Subtle image depth modification on wrapper interactive state */
+    .politician-card:hover .profile-img-fluid {
+        transform: scale(1.02);
+    }
+
+    .profile-img-placeholder-fluid {
+        width: 110px;
+        height: 110px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        color: #ca8a04;
+    }
+
+    /* Card Details Clean Text Stack */
+    .politician-info-stack {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    .politician-display-name {
+        font-size: 1.25rem;
+        font-weight: normal; /* Completely unbolded layout update */
+        color: #0f172a;
+        margin: 0 0 0.4rem;
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+        transition: color 0.2s ease;
+    }
+
+    .politician-card:hover .politician-display-name {
+        color: #ca8a04;
+    }
+
+    .politician-meta-badge {
+        font-size: 0.8rem;
+        color: #ca8a04;
+        margin: 0;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+
+    .politician-meta-location {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin: 0.4rem 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+    }
+
+    /* Interaction Component Padding Alignment */
+    .politician-card-footer-actions {
+        padding: 0 1.5rem 2.25rem;
+        margin-top: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.25rem;
+    }
+
+    /* Minimal Social Row Integration */
+    .politician-social-minimal-row {
+        display: flex;
+        justify-content: center;
+        gap: 0.8rem;
+    }
+
+    .social-icon-minimal {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: transparent;
+        border: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        font-size: 0.8rem;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .social-icon-minimal:hover {
+        color: #ca8a04;
+        border-color: #ca8a04;
+        transform: translateY(-1px);
+    }
+
+    /* Action Trigger Wrapper */
+    .politician-action-wrapper {
+        display: flex;
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* Refined Clean Pill Shaped Follow CTA */
+    .btn-follow-minimal-pill {
+        min-width: 115px; 
+        padding: 0.45rem 1.5rem; 
+        border-radius: 30px; /* Fluid round oval border matching image profile */
+        border: 1px solid #ca8a04;
+        background: #ca8a04;
+        color: white;
+        font-weight: normal; /* Strict removal of all high structural font weight weights */
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-follow-minimal-pill:hover {
+        background: white;
+        color: #ca8a04;
+        box-shadow: 0 4px 12px rgba(202, 138, 4, 0.1);
+    }
+
+    /* Empty Fallback Element Styles */
+    .empty-state-card {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: #f8fafc;
+        border-radius: 16px;
+        border: 1px dashed #e2e8f0;
+    }
+
+    .empty-state-icon {
+        font-size: 2.5rem;
+        color: #cbd5e1;
+        margin-bottom: 0.75rem;
+    }
+
+    .empty-state-card h5 {
+        color: #0f172a;
+        font-weight: normal;
+        margin-bottom: 0.4rem;
+    }
+
+    .empty-state-card p {
+        color: #64748b;
+        font-size: 0.85rem;
+        margin: 0;
+    }
+</style>

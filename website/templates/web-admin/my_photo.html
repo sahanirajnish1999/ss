@@ -1,0 +1,84 @@
+{% extends "website/website_base.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="container py-4">
+
+    <h4 class="fw-bold mb-3">Find Your Photos</h4>
+
+    <!-- SEARCH -->
+    <div class="input-group mb-3">
+        <input type="text" id="mobile" class="form-control" placeholder="Enter Mobile Number">
+        <button class="btn btn-primary" onclick="searchPhotos()">Search</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="row" id="resultBox"></div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="photoModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="modal-back-arrow" data-bs-dismiss="modal">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h6 class="mb-0">Photo Preview</h6>
+                </div>
+            </div>
+
+            <div class="modal-body text-center">
+                <img id="previewImg" class="img-fluid">
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+function searchPhotos() {
+
+    let mobile = document.getElementById("mobile").value;
+
+    fetch("/search-photos/?mobile=" + mobile)
+    .then(r => r.json())
+    .then(data => {
+
+        let html = "";
+
+        data.forEach(p => {
+            html += `
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+
+                        <img src="${p.image}" 
+                             onclick="openImg('${p.image}')"
+                             style="height:180px; object-fit:cover; cursor:pointer;">
+
+                        <div class="p-2 small">
+                            ${p.note || ""}
+                        </div>
+
+                    </div>
+                </div>
+            `;
+        });
+
+        resultBox.innerHTML = html;
+    });
+}
+
+function openImg(src){
+    document.getElementById("previewImg").src = src;
+    new bootstrap.Modal(document.getElementById("photoModal")).show();
+}
+
+</script>
+
+{% endblock %}

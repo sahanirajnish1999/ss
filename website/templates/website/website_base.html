@@ -1,0 +1,319 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Dashboard{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- ================= JS Dependencies ================= -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- ================= CSS ================= -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+<link rel="icon" sizes="32x32" href="{% static 'images/poi_logo_golden.png' %}">
+<link rel="icon" sizes="192x192" href="{% static 'images/poi_logo_golden.png' %}">
+    <style>
+        :root {
+            --header-height: 64px;
+            --sidebar-width: 280px;
+            --theme-primary: #ca8a04;
+            --theme-secondary: #f8fafc;
+            --theme-bg: #f8fafc;
+            --text-slate: #64748b;
+            --sidebar-bg: rgba(255, 255, 255, 0.8);
+            --sidebar-border: #f1f5f9;
+            --table-header-bg: #0f172a;
+            --theme-table-secondary: #f1f5f9;
+        }
+
+        body {
+            margin: 0;
+            padding-top: var(--header-height);
+            background: var(--theme-bg);
+            font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+            overflow-x: hidden;
+            color: #0f172a;
+        }
+
+        /* ================= HEADER ================= */
+        #mainHeader {
+            height: var(--header-height);
+            z-index: 1050;
+        }
+
+        /* ================= MAIN ================= */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 1rem;
+            transition: margin-left 0.4s ease;
+            max-width: calc(100vw - var(--sidebar-width));
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        @media (max-width: 991.98px) {
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+                max-width: 100%;
+            }
+        }
+
+        .content-wrapper {
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            min-height: calc(100vh - var(--header-height) - 4rem);
+        }
+
+        /* ================= DATATABLE ================= */
+        table.dataTable thead th {
+            background: var(--table-header-bg);
+            color: #fff;
+            padding: 8px;
+        }
+
+        .dataTables_filter input {
+            border-radius: 6px;
+            padding: 4px 6px;
+        }
+
+        .th,
+        .td {
+            font-size: 5px;
+        }
+
+        /* ================= BUTTON ================= */
+        .btn-primary {
+            background: var(--theme-primary);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: var(--theme-secondary);
+        }
+
+        .dataTables_wrapper .dataTables_filter {
+            margin-bottom: 0.7rem !important;
+        }
+
+        .datatable {
+            font-size: 0.85rem;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            font-size: 0.85rem;
+        }
+
+        .datatable td,
+        .datatable th {
+            padding: 0.4rem 0.5rem;
+        }
+
+        .datatable tbody tr.odd {
+            background-color: #E5F0FF !important;
+        }
+
+        .datatable tbody tr.even {
+            background-color: #ffffff !important;
+        }
+
+        .border-dashed {
+            border-style: dashed !important;
+            border-color: var(--theme-primary) !important;
+            border-width: 3px;
+        }
+
+        table.bday-table>tbody>tr:nth-child(odd)>td {
+            background-color: var(--theme-table-secondary) !important;
+        }
+
+        table.bday-table>tbody>tr:nth-child(even)>td {
+            background-color: #fff !important;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .notification-table td,
+        .notification-table th {
+            white-space: nowrap;
+        }
+
+        .modal-header .btn-close {
+            display: none;
+        }
+
+        .modal-back-arrow {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 4px;
+            background: var(--theme-primary);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @media (max-width: 991.98px) {
+            :root {
+                --header-height: 64px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+                max-width: 100%;
+            }
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- ================= HEADER ================= -->
+    {% include "website/website_header.html" %}
+
+    <!-- ================= SIDEBAR ================= -->
+    <!-- ================= MAIN ================= -->
+    <main class="main-content">
+        <div class="content-wrapper p-1">
+
+            {% if messages %}
+            <div class="position-fixed bottom-0 end-0 p-3" style="z-index:1050;">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- ================= JS ================= -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            // 🔹 Datatable Init
+            $('.datatable').DataTable({
+                pageLength: 10,
+                ordering: true,
+                searching: true,
+                lengthChange: false,
+                destroy: true,
+                autoWidth: false,
+                language: {
+                    search: "",
+                    searchPlaceholder: "Search...",
+                    paginate: { previous: "←", next: "→" }
+                }
+            });
+
+            // 🔹 Active Sidebar Link
+            document.querySelectorAll('.sidebar a').forEach(link => {
+                if (link.href === window.location.href) {
+                    link.classList.add('active');
+                }
+            });
+
+            // 🔹 Auto-hide Alerts
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    bootstrap.Alert.getOrCreateInstance(alert).close();
+                });
+            }, 2500);
+
+            // 🔹 Sidebar Toggle
+            window.toggleSidebar = () => {
+                const sidebar = document.getElementById("mainSidebar");
+                const backdrop = document.querySelector(".sidebar-backdrop");
+                if (!sidebar) return;
+                if (window.innerWidth <= 991.98) {
+                    const isOpen = sidebar.classList.contains("show");
+                    if (isOpen) {
+                        sidebar.classList.remove("show");
+                        backdrop && backdrop.classList.remove("show");
+                    } else {
+                        sidebar.classList.add("show");
+                        backdrop && backdrop.classList.add("show");
+                    }
+                } else {
+                    document.body.classList.toggle("sidebar-collapsed");
+                }
+            };
+
+            window.closeSidebar = () => {
+                const sidebar = document.getElementById("mainSidebar");
+                const backdrop = document.querySelector(".sidebar-backdrop");
+                if (!sidebar) return;
+                if (window.innerWidth <= 991.98) {
+                    sidebar.classList.remove("show");
+                    backdrop && backdrop.classList.remove("show");
+                } else {
+                    document.body.classList.add("sidebar-collapsed");
+                }
+            };
+
+            // Close when clicking any sidebar nav link on mobile
+            document.addEventListener("click", function (e) {
+                const link = e.target.closest(".sidebar-btn[href]");
+                if (link && window.innerWidth <= 991.98) {
+                    window.closeSidebar();
+                }
+            });
+
+            document.getElementById("drawerToggle")?.addEventListener("click", window.toggleSidebar);
+            document.querySelector(".sidebar-backdrop")?.addEventListener("click", window.closeSidebar);
+            document.getElementById("sidebarCloseBtn")?.addEventListener("click", window.closeSidebar);
+        });
+    </script>
+    <script>
+        function updateDateTime() {
+            const now = new Date();
+            const timeEl = document.getElementById('currentTime');
+            const dateEl = document.getElementById('currentDate');
+            if (timeEl) {
+                let hours = now.getHours();
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                const seconds = String(now.getSeconds()).padStart(2, '0');
+                hours = hours % 12;
+                hours = hours ? hours : 12;
+                const hoursStr = String(hours).padStart(2, '0');
+                timeEl.innerText = `${hoursStr}:${minutes}:${seconds}`;
+            }
+            if (dateEl) {
+                const dateStr = now.toLocaleDateString([], {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                });
+                if (dateEl.innerText !== dateStr) {
+                    dateEl.innerText = dateStr;
+                }
+            }
+        }
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

@@ -1,0 +1,1749 @@
+{% extends "website/website_base.html" %} {% load static %}
+{% block title %}Request Appointment{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/custom.css' %}" />
+{% endblock %}
+{% block content %}
+
+<style>
+  .appointment-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .form-label-premium {
+    font-size: 13px; /* ~13.6px */
+    font-weight: 300;
+    color: #475569;
+    text-transform: none;
+    letter-spacing: normal;
+    margin-bottom: 0.4rem;
+    display: block;
+  }
+
+  .input-group-premium {
+    position: relative;
+    margin-bottom: 0.35rem; /* Further reduced for consistent compaction */
+  }
+
+  /* Target inputs specifically in the visitor section to remove more gap */
+  .visitor-card .input-group-premium {
+    margin-bottom: 0 !important;
+  }
+
+  .visitor-card .form-control-premium,
+  .visitor-card .form-control-premium:focus,
+  .visitor-card .form-control-premium:hover,
+  .visitor-card .form-control-premium:active,
+  .visitor-card .form-control-premium.is-invalid {
+    padding-left: 2.2rem !important;
+    padding-right: 0.5rem !important;
+  }
+
+  .visitor-card .input-group-premium i:not(.bi-chevron-down) {
+    left: 0.5rem !important;
+    z-index: 10 !important;
+  }
+
+  .visitor-card .form-label-premium {
+    margin-bottom: 0.15rem !important;
+    font-size: 12px; /* Slightly smaller for compactness */
+  }
+
+  .input-group-premium i:not(.bi-chevron-down) {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ca8a04;
+    font-size: 0.9rem;
+    opacity: 0.7;
+    z-index: 5;
+  }
+
+  .form-control-premium {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.7rem 1.1rem 0.7rem 0.8rem;
+    font-size: 12px; /* ~14.4px */
+    color: #0f172a;
+    transition: all 0.25s ease;
+    width: 100%;
+  }
+
+  .input-group-premium .form-control-premium,
+  .input-group-premium .form-control-premium:focus,
+  .input-group-premium .form-control-premium:hover,
+  .input-group-premium .form-control-premium:active,
+  .input-group-premium .form-control-premium.is-invalid {
+    padding-left: 2.8rem !important;
+  }
+
+  .form-control-premium:focus {
+    border-color: #ca8a04;
+    box-shadow: 0 0 0 4px rgba(202, 138, 4, 0.1);
+    background: #fff;
+    outline: none;
+  }
+
+  .form-control-premium::placeholder {
+    color: #94a3b8 !important;
+    opacity: 0.8;
+  }
+
+  /* Target date input text color to match placeholder style when empty */
+  input[type="date"].form-control-premium {
+    color: #94a3b8;
+  }
+
+  /* Webkit internal fields for date input */
+  input[type="date"].form-control-premium::-webkit-datetime-edit-text,
+  input[type="date"].form-control-premium::-webkit-datetime-edit-month-field,
+  input[type="date"].form-control-premium::-webkit-datetime-edit-day-field,
+  input[type="date"].form-control-premium::-webkit-datetime-edit-year-field {
+    color: #94a3b8;
+  }
+
+  input[type="date"].form-control-premium:focus,
+  input[type="date"].form-control-premium:not(:placeholder-shown),
+  input[type="date"].form-control-premium:valid {
+    color: #0f172a;
+  }
+
+  input[type="date"].form-control-premium:focus::-webkit-datetime-edit-text,
+  input[type="date"].form-control-premium:focus::-webkit-datetime-edit-month-field,
+  input[type="date"].form-control-premium:focus::-webkit-datetime-edit-day-field,
+  input[type="date"].form-control-premium:focus::-webkit-datetime-edit-year-field,
+  input[type="date"].form-control-premium:valid::-webkit-datetime-edit-text,
+  input[type="date"].form-control-premium:valid::-webkit-datetime-edit-month-field,
+  input[type="date"].form-control-premium:valid::-webkit-datetime-edit-day-field,
+  input[type="date"].form-control-premium:valid::-webkit-datetime-edit-year-field {
+    color: #0f172a;
+  }
+
+  input[type="date"].form-control-premium::-webkit-calendar-picker-indicator {
+    opacity: 0.4;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  input[type="date"].form-control-premium:focus::-webkit-calendar-picker-indicator,
+  input[type="date"].form-control-premium:valid::-webkit-calendar-picker-indicator {
+    opacity: 1;
+  }
+
+  .visitor-card-container {
+    margin-bottom: 1.25rem;
+    transition: all 0.3s ease;
+  }
+
+  .visitor-card {
+    padding: 0.25rem 0.75rem;
+    border: none;
+    background: transparent;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .visitor-card:hover {
+    background: #fff;
+    border-color: #e2e8f0;
+    box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.06);
+  }
+
+  .btn-action {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .btn-add-main {
+    background: #0f172a;
+    color: #fff;
+  }
+
+  .btn-add-main:hover {
+    background: #1e293b;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-delete {
+    background: #ffffff;
+    color: #94a3b8;
+    border: 1px solid #e2e8f0;
+  }
+
+  .btn-delete:hover {
+    background: #fef2f2;
+    color: #ef4444;
+    border-color: #fee2e2;
+  }
+
+  .status-badge-premium {
+    background: #f0fdf4;
+    border: 1px solid #dcfce7;
+    color: #166534;
+    padding: 0.4rem 0.8rem;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .history-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+  }
+
+  .history-item:hover {
+    border-color: #ca8a04;
+    transform: translateX(4px);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  /* Custom Politician Select */
+  .custom-select-wrapper {
+    position: relative;
+  }
+
+  .politician-dropdown-box {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    z-index: 2060;
+    margin-top: 0;
+    overflow: hidden;
+    animation: slideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes slideDown {
+    from {
+      transform: translateY(-10px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .politician-list-scroll {
+    max-height: 350px;
+    overflow-y: auto;
+  }
+
+  .politician-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #f8fafc;
+  }
+
+  .politician-item:hover {
+    background: #f8fafc;
+  }
+
+  .politician-item.selected {
+    background: #f0f7ff;
+  }
+
+  .cursor-pointer {
+    cursor: pointer;
+  }
+
+  /* ===== RESPONSIVE OVERRIDES ===== */
+  @media (max-width: 991px) {
+    .appointment-shell {
+      padding: 0.5rem 1rem 3rem !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .appointment-shell .d-flex.align-items-center.justify-content-between {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 1rem !important;
+    }
+
+    .status-badge-premium {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .visitor-card-container {
+      background: #fafaf9 !important;
+      border: 1px solid #ede9e3 !important;
+      border-radius: 16px !important;
+      padding: 1.25rem 1rem !important;
+      margin-bottom: 1.25rem !important;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03) !important;
+    }
+
+    .visitor-card {
+      padding: 0 !important;
+      gap: 0.75rem !important;
+    }
+
+    .visitor-card .col-md-3,
+    .visitor-card .col-md-2,
+    .visitor-card .col-md-1 {
+      width: 100% !important;
+    }
+
+    .visitor-card .col-md-1.text-end {
+      text-align: center !important;
+      padding-top: 0.5rem !important;
+    }
+
+    .btn-delete {
+      width: 100% !important;
+      max-width: 240px;
+      margin: 0.5rem auto 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    /* Adjust submission button */
+    button[type="submit"] {
+      width: 100% !important;
+      min-width: auto !important;
+      padding: 1rem !important;
+    }
+  }
+
+  /* --- PREMIUM VALIDATION STYLES --- */
+  .invalid-feedback-premium {
+    display: none;
+    font-size: 11px;
+    color: #ef4444;
+    margin-top: 5px;
+    font-weight: 500;
+    align-items: center;
+    gap: 6px;
+    padding-left: 0.25rem;
+    animation: premiumFeedbackFade 0.25s ease-out;
+  }
+
+  .input-group-premium:has(.is-invalid) ~ .invalid-feedback-premium,
+  .input-wrapper:has(.is-invalid) ~ .invalid-feedback-premium,
+  .custom-select-wrapper.is-invalid ~ .invalid-feedback-premium,
+  .form-control-premium.is-invalid ~ .invalid-feedback-premium,
+  .is-invalid ~ .invalid-feedback-premium {
+    display: flex !important;
+  }
+
+  @keyframes premiumFeedbackFade {
+    from {
+      opacity: 0;
+      transform: translateY(-3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .form-control-premium.is-invalid {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+    background-image: none !important;
+  }
+
+  /* Custom select visual feedback when invalid */
+  .custom-select-wrapper.is-invalid .form-control-premium {
+    border-color: #ef4444 !important;
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.1) !important;
+  }
+
+  /* Toast Premium Styles */
+  .toast-premium {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    border-radius: 16px;
+    box-shadow:
+      0 20px 25px -5px rgba(0, 0, 0, 0.1),
+      0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    min-width: 320px;
+    max-width: 420px;
+    position: relative;
+    overflow: hidden;
+    animation: toastSlideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .toast-premium.error {
+    border-left: 4px solid #ef4444;
+  }
+
+  .toast-premium.success {
+    border-left: 4px solid #ca8a04;
+  }
+
+  .toast-premium-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .toast-icon {
+    font-size: 1.25rem;
+  }
+
+  .toast-premium.error .toast-icon {
+    color: #ef4444;
+  }
+
+  .toast-premium.success .toast-icon {
+    color: #ca8a04;
+  }
+
+  .toast-content {
+    flex-grow: 1;
+  }
+
+  .toast-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #0f172a;
+    margin-bottom: 2px;
+  }
+
+  .toast-message {
+    font-size: 12px;
+    font-weight: 400;
+    color: #475569;
+    line-height: 1.4;
+  }
+
+  .toast-close-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    cursor: pointer;
+    padding: 0;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.2s;
+  }
+
+  .toast-close-btn:hover {
+    color: #475569;
+  }
+
+  .toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: #ca8a04;
+    width: 100%;
+    animation: toastProgress 4s linear forwards;
+  }
+
+  .toast-premium.error .toast-progress {
+    background: #ef4444;
+  }
+
+  @keyframes toastSlideIn {
+    from {
+      transform: translateX(120%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes toastFadeOut {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(120%);
+      opacity: 0;
+    }
+  }
+
+  .toast-fade-out {
+    animation: toastFadeOut 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes toastProgress {
+    from {
+      width: 100%;
+    }
+    to {
+      width: 0%;
+    }
+  }
+</style>
+
+<!-- Toast Container -->
+<div
+  id="toast-container"
+  class="position-fixed top-0 end-0 p-3"
+  style="z-index: 9999"
+></div>
+
+<section class="container-fluid px-4 pt-0 pb-5 appointment-shell">
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h1
+        class="text-slate-900 fw-black mb-1"
+        style="
+          font-size: 16px;
+          letter-spacing: -0.01em;
+          text-transform: uppercase;
+        "
+      >
+        Request Appointment
+      </h1>
+      <p class="text-slate-300 mb-0" style="font-size: 12px; font-weight: 300">
+        Schedule a formal protocol session with regional leadership.
+      </p>
+    </div>
+    <div class="d-flex gap-3">
+      <div
+        class="status-badge-premium"
+        style="font-size: 11px; padding: 0.3rem 0.7rem"
+      >
+        <i class="bi bi-shield-check"></i>
+        Formal Protocol Active
+      </div>
+    </div>
+  </div>
+
+  <form
+    id="appointmentForm"
+    method="POST"
+    class="bg-white border border-slate-100 rounded-4 p-3 p-xl-4 shadow-sm"
+    novalidate
+  >
+    {% csrf_token %}
+
+    <input type="hidden" name="total_persons" id="total_persons" value="1" />
+
+    <div class="row g-4">
+      <!-- LEFT COLUMN: Primary Details -->
+      <div class="col-xl-8">
+        <div class="row g-3">
+          <div class="col-md-7">
+            <label class="form-label-premium"
+              >Select Leader <span class="text-danger">*</span></label
+            >
+            <div class="custom-select-wrapper" id="politicianSelectWrapper">
+              <div class="input-group-premium">
+                <i class="bi bi-person-bounding-box"></i>
+                <div
+                  id="selectedPoliticianDisplay"
+                  class="form-control-premium d-flex align-items-center gap-3 cursor-pointer"
+                  onclick="togglePoliticianDropdown()"
+                >
+                  <img
+                    id="selectedPoliticianImg"
+                    src="{% static 'images/default_user.png' %}"
+                    class="rounded-circle"
+                    style="
+                      width: 24px;
+                      height: 24px;
+                      object-fit: cover;
+                      display: none;
+                    "
+                  />
+                  <span
+                    id="selectedPoliticianName"
+                    class="text-slate-400"
+                    style="font-size: 12px; font-weight: 300"
+                    >Search Leader...</span
+                  >
+                  <i
+                    id="politicianDropdownArrow"
+                    class="bi bi-chevron-down ms-auto text-slate-400"
+                    style="
+                      position: static;
+                      font-size: 0.8rem;
+                      transition:
+                        transform 0.2s ease,
+                        color 0.2s ease;
+                    "
+                  ></i>
+                </div>
+              </div>
+
+              <input
+                type="hidden"
+                name="politician"
+                id="politicianIdInput"
+                required
+              />
+
+              <div
+                id="politicianDropdown"
+                class="politician-dropdown-box d-none"
+              >
+                <div
+                  class="p-3 border-bottom border-slate-100 bg-slate-50 sticky-top"
+                >
+                  <div class="position-relative">
+                    <i
+                      class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-slate-400"
+                    ></i>
+                    <input
+                      type="text"
+                      id="politicianSearchInput"
+                      class="form-control-premium w-100 ps-5"
+                      placeholder="Type to filter leaders..."
+                      autocomplete="off"
+                      oninput="filterPoliticians()"
+                    />
+                  </div>
+                </div>
+                <div class="politician-list-scroll" id="politicianList">
+                  {% for p in politicians %}
+                  <div
+                    class="politician-item"
+                    data-id="{{ p.id }}"
+                    data-name="{{ p.first_name }} {{ p.last_name }}"
+                    data-position="{{ p.position }}"
+                    data-img="{% if p.profile_photo %}{{ p.profile_photo.url }}{% else %}{% static 'images/default_user.png' %}{% endif %}"
+                    onclick="selectPolitician(this)"
+                  >
+                    <img
+                      src="{% if p.profile_photo %}{{ p.profile_photo.url }}{% else %}{% static 'images/default_user.png' %}{% endif %}"
+                      class="rounded-circle"
+                      style="width: 40px; height: 40px; object-fit: cover"
+                    />
+                    <div class="flex-grow-1">
+                      <div class="text-slate-900" style="font-size: 14px">
+                        {{ p.first_name }} {{ p.last_name }}
+                      </div>
+                      <div
+                        class="text-slate-400 fw-medium"
+                        style="font-size: 11px"
+                      >
+                        {{ p.position }}
+                      </div>
+                    </div>
+                    <div class="selection-check d-none">
+                      <i class="bi bi-check-circle-fill text-success"></i>
+                    </div>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="invalid-feedback-premium" id="politician-error">
+              <i class="bi bi-exclamation-circle-fill"></i> Please select a
+              leader.
+            </div>
+          </div>
+
+          <div class="col-md-5">
+            <label class="form-label-premium"
+              >Preferred Date <span class="text-danger">*</span></label
+            >
+            <div class="input-group-premium">
+              <i class="bi bi-calendar-check"></i>
+              <input
+                type="date"
+                name="visit_date"
+                class="form-control-premium w-100"
+                required
+                placeholder="Select Preferred Date"
+                style="font-weight: 300"
+              />
+            </div>
+            <div class="invalid-feedback-premium" id="visit_date-error">
+              <i class="bi bi-exclamation-circle-fill"></i> Please select a
+              valid date (today or future).
+            </div>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label-premium"
+              >Purpose of Visit
+              <span
+                class="text-muted fw-normal"
+                style="font-size: 11px; font-weight: 300"
+                >(Optional)</span
+              ></label
+            >
+            <textarea
+              name="purpose"
+              class="form-control-premium w-100"
+              style="min-height: 100px; font-weight: 300"
+              placeholder="Detail the agenda and primary objectives for this meeting..."
+            ></textarea>
+          </div>
+
+          <div class="col-12">
+            <label class="form-label-premium">Your Identification</label>
+            <div
+              class="d-flex align-items-center gap-3 bg-slate-50 p-2 rounded-4 border border-slate-100"
+            >
+              <div class="bg-success-subtle text-success p-2 rounded-3">
+                <i class="bi bi-person-badge-fill"></i>
+              </div>
+              <div>
+                <div class="text-slate-900" style="font-size: 12px">
+                  UID Not Linked
+                </div>
+                <div
+                  class="text-slate-400 text-uppercase tracking-wider"
+                  style="font-size: 11px"
+                >
+                  Aadhaar Profile
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label-premium">Meeting Duration</label>
+            <div class="input-group-premium">
+              <i class="bi bi-stopwatch"></i>
+              <input
+                type="number"
+                name="duration"
+                class="form-control-premium w-100"
+                style="font-weight: 300"
+                placeholder="Minutes"
+                min="5"
+                max="240"
+              />
+            </div>
+            <div class="invalid-feedback-premium" id="duration-error">
+              <i class="bi bi-exclamation-circle-fill"></i> Duration must be
+              between 5 and 240 minutes.
+            </div>
+          </div>
+
+          <div class="col-md-8">
+            <label class="form-label-premium"
+              >Meeting Location <span class="text-danger">*</span></label
+            >
+            <div class="input-group-premium">
+              <i class="bi bi-geo-alt"></i>
+              <input
+                type="text"
+                name="location"
+                class="form-control-premium w-100"
+                placeholder="Meeting Location"
+                required
+                style="font-weight: 300"
+              />
+            </div>
+            <div class="invalid-feedback-premium" id="location-error">
+              <i class="bi bi-exclamation-circle-fill"></i> Meeting location is
+              required (at least 3 characters).
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div
+              class="p-2 bg-white border border-slate-200 rounded-4 d-flex align-items-center gap-3"
+              style="margin-top: 0.25rem"
+            >
+              <i class="bi bi-info-circle text-blue-500"></i>
+              <p
+                class="text-slate-500 extra-small fw-medium mb-0"
+                style="font-size: 11px; line-height: 1.2"
+              >
+                <strong>Protocol Notice:</strong> Subject to official
+                confirmation and protocol availability.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-4">
+        <div class="p-3 p-xl-4 rounded-4 bg-slate-50 border border-slate-100">
+          <div class="mb-3 pb-3 border-bottom border-slate-200">
+            <label
+              class="form-label-premium"
+              style="font-size: 15px; font-weight: 300; margin-bottom: 10px"
+              >Appointment History</label
+            >
+            {% for h in user.appointments.all|dictsortreversed:"created_at"|slice:":4" %}
+            <div class="history-item">
+              <div
+                class="d-flex justify-content-between align-items-start mb-2"
+              >
+                <span
+                  class="text-slate-400"
+                  style="font-size: 10px; text-transform: uppercase"
+                  >{% if h.visit_date %}{{ h.visit_date|date:"d M Y" }}{% else %}{{ h.requested_visit_date|date:"d M Y" }}{% endif %}</span
+                >
+                {% if h.status == 'approved' %}
+                <span
+                  class="badge bg-success-subtle text-success"
+                  style="font-size: 9px; border-radius: 6px; padding: 4px 8px"
+                  >APPROVED</span
+                >
+                {% elif h.status == 'pending' %}
+                <span
+                  class="badge bg-warning-subtle text-warning"
+                  style="font-size: 9px; border-radius: 6px; padding: 4px 8px"
+                  >PENDING</span
+                >
+                {% elif h.status == 'rejected' %}
+                <span
+                  class="badge bg-danger-subtle text-danger"
+                  style="font-size: 9px; border-radius: 6px; padding: 4px 8px"
+                  >REJECTED</span
+                >
+                {% else %}
+                <span
+                  class="badge bg-slate-100 text-slate-500"
+                  style="font-size: 9px; border-radius: 6px; padding: 4px 8px"
+                  >{{ h.status|upper }}</span
+                >
+                {% endif %}
+              </div>
+              <div class="text-slate-900 small mb-1">
+                Hon. {{ h.politician.first_name }} {{ h.politician.last_name }}
+              </div>
+              <div
+                class="text-slate-400 extra-small truncate-2 fw-medium"
+                style="font-size: 11px; line-height: 1.4"
+              >
+                {{ h.purpose|truncatechars:80 }}
+              </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-4">
+              <i class="bi bi-calendar-x text-slate-200 fs-1 d-block mb-2"></i>
+              <p class="text-slate-400 extra-small text-uppercase">
+                No prior records
+              </p>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VISITORS SECTION -->
+    <div>
+      <div
+        class="d-flex justify-content-between align-items-center mb-3 px-3 px-xl-2"
+      >
+        <div>
+          <h3
+            class="text-slate-900 fw-black mb-1"
+            style="
+              font-size: 14px;
+              text-transform: uppercase;
+              letter-spacing: 0.05em;
+            "
+          >
+            Personnel / Visitors List
+          </h3>
+          <p
+            class="text-slate-400 small mb-0"
+            style="font-size: 13px; font-weight: 200"
+          >
+            Specify all individuals who will be attending the session.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="addVisitor()"
+          class="btn-action btn-add-main mt-2"
+        >
+          <i class="bi bi-plus-lg"></i>
+        </button>
+      </div>
+
+      <div id="visitors-wrapper" class="row g-0">
+        <!-- DEFAULT VISITOR -->
+        <div class="col-12 visitor-card-container">
+          <div class="visitor-card row g-2 align-items-center">
+            <div class="col-md-3">
+              <label class="form-label-premium">Visitor Full Name</label>
+              <div class="input-group-premium">
+                <i class="bi bi-person"></i>
+                <input
+                  type="text"
+                  name="visitor_name[]"
+                  class="form-control-premium w-100"
+                  placeholder="Name"
+                  style="font-weight: 300"
+                />
+              </div>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-premium">Mobile Contact</label>
+              <div class="input-group-premium">
+                <i class="bi bi-phone"></i>
+                <input
+                  type="text"
+                  name="visitor_mobile[]"
+                  class="form-control-premium w-100 mobile"
+                  placeholder="Mobile"
+                  maxlength="10"
+                  style="font-weight: 300"
+                  oninput="
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                    validateVisitorDuplicates();
+                  "
+                />
+              </div>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-premium">Aadhaar</label>
+              <div class="input-group-premium">
+                <i class="bi bi-card-text"></i>
+                <input
+                  type="text"
+                  name="visitor_aadhar[]"
+                  class="form-control-premium w-100 aadhar"
+                  placeholder="UID"
+                  maxlength="14"
+                  style="font-weight: 300"
+                  oninput="
+                    formatAadharInput(this);
+                    validateVisitorDuplicates();
+                  "
+                />
+                <div
+                  class="invalid-feedback-premium"
+                  style="
+                    font-size: 10px;
+                    position: absolute;
+                    bottom: -18px;
+                    left: 0;
+                  "
+                >
+                  <i class="bi bi-exclamation-circle-fill"></i> Aadhaar required
+                  (12 digits)
+                </div>
+              </div>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-premium">Designation</label>
+              <div class="input-group-premium">
+                <i class="bi bi-briefcase"></i>
+                <input
+                  type="text"
+                  name="visitor_designation[]"
+                  class="form-control-premium w-100"
+                  placeholder="Role"
+                  style="font-weight: 300"
+                />
+              </div>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label-premium">Location</label>
+              <div class="input-group-premium">
+                <i class="bi bi-geo-alt"></i>
+                <input
+                  type="text"
+                  name="visitor_location[]"
+                  class="form-control-premium w-100"
+                  placeholder="City"
+                  style="font-weight: 300"
+                />
+              </div>
+            </div>
+            <div class="col-md-1 text-end pt-md-4">
+              <button
+                type="button"
+                class="btn-action btn-delete ms-auto"
+                onclick="removeVisitor(this)"
+              >
+                <i class="bi bi-trash3"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="mt-5 pt-4 border-top border-slate-100 d-flex justify-content-end"
+    >
+      <button
+        type="submit"
+        class="btn-premium px-5 py-3 shadow-lg"
+        style="
+          background: linear-gradient(135deg, #ca8a04 0%, #854d0e 100%);
+          color: #fff;
+          min-width: 320px;
+          font-size: 13px;
+          font-weight: 800;
+          letter-spacing: 0.15em;
+          border-radius: 12px;
+          border: none;
+          text-transform: uppercase;
+        "
+      >
+        <i class="bi bi-calendar-check-fill me-2"></i>
+        Request Appointment
+      </button>
+    </div>
+  </form>
+</section>
+
+{% endblock %} {% block extra_js %}
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  // Helper for Flatpickr month/year select styling
+  window.initFPMonthSelect = function (instance) {
+    if (typeof convertSelectToCustomDropdown !== "function") return;
+
+    function bindPremiumDropdownEvents(selectEl, triggerEl, menuEl) {
+      if (!selectEl || !triggerEl || !menuEl) return;
+
+      $(triggerEl)
+        .off("click")
+        .on("click mousedown", function (e) {
+          e.stopPropagation();
+          e.preventDefault();
+
+          if (e.type === "mousedown") {
+            const wasOpen = $(menuEl).hasClass("show");
+            $(".custom-select-menu").not(menuEl).removeClass("show");
+            $(".custom-select-trigger").not(triggerEl).removeClass("active");
+
+            if (wasOpen) {
+              $(menuEl).removeClass("show");
+              $(triggerEl).removeClass("active");
+            } else {
+              $(menuEl).addClass("show");
+              $(triggerEl).addClass("active");
+            }
+          }
+        });
+
+      $(menuEl)
+        .off("click", ".custom-select-item")
+        .on("click mousedown", ".custom-select-item", function (e) {
+          e.stopPropagation();
+          e.preventDefault();
+
+          if (e.type === "mousedown") {
+            const val = $(this).attr("data-value");
+            const text = $(this).text();
+            $(selectEl).val(val).trigger("change");
+            if (selectEl[0] || selectEl) {
+              const el = selectEl[0] || selectEl;
+              el.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            $(triggerEl).find(".custom-select-selected-text").text(text);
+            $(menuEl).find(".custom-select-item").removeClass("selected");
+            $(this).addClass("selected");
+            $(menuEl).removeClass("show");
+            $(triggerEl).removeClass("active");
+          }
+        });
+    }
+
+    setTimeout(function () {
+      const oldMenus = instance.calendarContainer.querySelectorAll(
+        ".custom-select-menu",
+      );
+      oldMenus.forEach((m) => m.remove());
+      const oldTriggers = instance.calendarContainer.querySelectorAll(
+        ".custom-select-trigger",
+      );
+      oldTriggers.forEach((t) => t.remove());
+      const oldYearSelects = instance.calendarContainer.querySelectorAll(
+        ".flatpickr-yearDropdown-years",
+      );
+      oldYearSelects.forEach((s) => s.remove());
+
+      const monthSelect = instance.calendarContainer.querySelector(
+        ".flatpickr-monthDropdown-months",
+      );
+      if (monthSelect) {
+        monthSelect.classList.remove("select-hidden");
+        if (!monthSelect.id) {
+          monthSelect.id =
+            "fp-month-select-" + Math.random().toString(36).substr(2, 9);
+        }
+        convertSelectToCustomDropdown(monthSelect);
+
+        const trigger = monthSelect.nextElementSibling;
+        const menu = instance.calendarContainer.querySelector(
+          ".custom-select-menu",
+        );
+
+        if (trigger && menu) {
+          if (menu.parentNode !== instance.calendarContainer) {
+            instance.calendarContainer.appendChild(menu);
+          }
+          bindPremiumDropdownEvents(monthSelect, trigger, menu);
+        }
+      }
+
+      const yearInputWrapper =
+        instance.calendarContainer.querySelector(".numInputWrapper");
+      if (yearInputWrapper) {
+        const yearSelect = document.createElement("select");
+        yearSelect.className = "flatpickr-yearDropdown-years";
+        yearSelect.id =
+          "fp-year-select-" + Math.random().toString(36).substr(2, 9);
+
+        const currentYear = new Date().getFullYear();
+        let startYear = currentYear - 15;
+        let endYear = currentYear + 15;
+
+        for (let y = startYear; y <= endYear; y++) {
+          const option = document.createElement("option");
+          option.value = y;
+          option.textContent = y;
+          if (y === instance.currentYear) {
+            option.selected = true;
+          }
+          yearSelect.appendChild(option);
+        }
+
+        yearInputWrapper.style.display = "none";
+        yearInputWrapper.parentNode.insertBefore(
+          yearSelect,
+          yearInputWrapper.nextSibling,
+        );
+
+        yearSelect.addEventListener("change", function () {
+          instance.changeYear(parseInt(this.value));
+        });
+
+        convertSelectToCustomDropdown(yearSelect);
+
+        setTimeout(() => {
+          const trigger = yearSelect.nextElementSibling;
+          const menus = instance.calendarContainer.querySelectorAll(
+            ".custom-select-menu",
+          );
+          menus.forEach((m) => {
+            if (m.parentNode !== instance.calendarContainer) {
+              instance.calendarContainer.appendChild(m);
+            }
+          });
+
+          if (trigger) {
+            const yearMenu =
+              instance.calendarContainer.querySelectorAll(
+                ".custom-select-menu",
+              )[1] ||
+              instance.calendarContainer.querySelector(
+                ".custom-select-menu:last-of-type",
+              );
+            if (yearMenu) {
+              bindPremiumDropdownEvents(yearSelect, trigger, yearMenu);
+            }
+          }
+        }, 20);
+      }
+    }, 10);
+  };
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const dateOpts = {
+      dateFormat: "Y-m-d",
+      altInput: true,
+      altFormat: "d / m / Y",
+      allowInput: true,
+      disableMobile: true,
+      onReady: function (selectedDates, dateStr, instance) {
+        if (typeof initFPMonthSelect === "function")
+          initFPMonthSelect(instance);
+      },
+      onMonthChange: function (selectedDates, dateStr, instance) {
+        if (typeof initFPMonthSelect === "function")
+          initFPMonthSelect(instance);
+      },
+      onYearChange: function (selectedDates, dateStr, instance) {
+        if (typeof initFPMonthSelect === "function")
+          initFPMonthSelect(instance);
+      },
+    };
+    document.querySelectorAll('input[type="date"]').forEach(function (el) {
+      flatpickr(el, dateOpts);
+    });
+  });
+</script>
+
+<script>
+  // Aadhaar Auto-formatting helper
+  function formatAadharInput(el) {
+    let val = el.value.replace(/\D/g, "").substring(0, 12);
+    let formatted = "";
+    for (let i = 0; i < val.length; i++) {
+      if (i > 0 && i % 4 === 0) formatted += "-";
+      formatted += val[i];
+    }
+    el.value = formatted;
+  }
+
+  // ================= POLITICIAN SELECTION =================
+  function togglePoliticianDropdown() {
+    const dropdown = document.getElementById("politicianDropdown");
+    const arrow = document.getElementById("politicianDropdownArrow");
+    const display = document.getElementById("selectedPoliticianDisplay");
+
+    dropdown.classList.toggle("d-none");
+
+    if (!dropdown.classList.contains("d-none")) {
+      document.getElementById("politicianSearchInput").focus();
+      arrow.style.transform = "rotate(180deg)";
+      arrow.style.color = "#c5a059";
+      arrow.classList.remove("text-slate-400");
+      display.style.borderColor = "#ca8a04";
+      display.style.boxShadow = "0 0 0 4px rgba(202, 138, 4, 0.1)";
+    } else {
+      arrow.style.transform = "rotate(0deg)";
+      arrow.style.color = "";
+      arrow.classList.add("text-slate-400");
+      display.style.borderColor = "";
+      display.style.boxShadow = "";
+    }
+  }
+
+  function selectPolitician(element) {
+    const id = element.dataset.id;
+    const name = element.dataset.name;
+    const position = element.dataset.position;
+    const img = element.dataset.img;
+
+    // Update Hidden Input
+    document.getElementById("politicianIdInput").value = id;
+    document
+      .getElementById("politicianSelectWrapper")
+      .classList.remove("is-invalid");
+
+    // Update Display
+    const imgEl = document.getElementById("selectedPoliticianImg");
+    imgEl.src = img;
+    imgEl.style.display = "block";
+
+    const nameEl = document.getElementById("selectedPoliticianName");
+    nameEl.innerText = name;
+    nameEl.classList.remove("text-slate-400");
+    nameEl.classList.add("text-slate-900", "fw-bold");
+
+    // UI Feedback
+    document.querySelectorAll(".politician-item").forEach((item) => {
+      item.classList.remove("selected");
+      item.querySelector(".selection-check").classList.add("d-none");
+    });
+    element.classList.add("selected");
+    element.querySelector(".selection-check").classList.remove("d-none");
+
+    // Close Dropdown
+    togglePoliticianDropdown();
+  }
+
+  function filterPoliticians() {
+    const query = document
+      .getElementById("politicianSearchInput")
+      .value.toLowerCase();
+    const items = document.querySelectorAll(".politician-item");
+
+    items.forEach((item) => {
+      const name = item.dataset.name.toLowerCase();
+      const position = item.dataset.position.toLowerCase();
+      if (name.includes(query) || position.includes(query)) {
+        item.classList.remove("d-none");
+      } else {
+        item.classList.add("d-none");
+      }
+    });
+  }
+
+  // Close dropdown on outside click
+  window.addEventListener("click", function (e) {
+    const wrapper = document.querySelector(".custom-select-wrapper");
+    const dropdown = document.getElementById("politicianDropdown");
+    const arrow = document.getElementById("politicianDropdownArrow");
+    const display = document.getElementById("selectedPoliticianDisplay");
+
+    if (!wrapper.contains(e.target) && !dropdown.classList.contains("d-none")) {
+      dropdown.classList.add("d-none");
+      if (arrow) {
+        arrow.style.transform = "rotate(0deg)";
+        arrow.style.color = "";
+        arrow.classList.add("text-slate-400");
+      }
+      if (display) {
+        display.style.borderColor = "";
+        display.style.boxShadow = "";
+      }
+    }
+  });
+
+  const politicianIdInput = document.getElementById("politicianIdInput");
+
+  // ================= VISITOR LOGIC =================
+
+  function updateTotal() {
+    let count = document.querySelectorAll(".visitor-card").length;
+    document.getElementById("total_persons").value = count;
+  }
+
+  function addVisitor() {
+    let html = `
+    <div class="col-12 visitor-card-container">
+        <div class="visitor-card row g-2 align-items-center">
+            <div class="col-md-3">
+                <label class="form-label-premium">Visitor Full Name</label>
+                <div class="input-group-premium">
+                    <i class="bi bi-person"></i>
+                    <input type="text" name="visitor_name[]" class="form-control-premium w-100" placeholder="Name" style="font-weight: 300;">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label-premium">Mobile Contact</label>
+                <div class="input-group-premium">
+                    <i class="bi bi-phone"></i>
+                    <input type="text" name="visitor_mobile[]" class="form-control-premium w-100 mobile" placeholder="Mobile" maxlength="10" style="font-weight: 300;" oninput="this.value = this.value.replace(/[^0-9]/g, ''); validateVisitorDuplicates();">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label-premium">Aadhaar</label>
+                <div class="input-group-premium">
+                    <i class="bi bi-card-text"></i>
+                    <input type="text" name="visitor_aadhar[]" class="form-control-premium w-100 aadhar" placeholder="UID" maxlength="14" style="font-weight: 300;" oninput="formatAadharInput(this); validateVisitorDuplicates();">
+                    <div class="invalid-feedback-premium" style="font-size: 10px; position: absolute; bottom: -18px; left: 0;">
+                        <i class="bi bi-exclamation-circle-fill"></i> Aadhaar required (12 digits)
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label-premium">Designation</label>
+                <div class="input-group-premium">
+                    <i class="bi bi-briefcase"></i>
+                    <input type="text" name="visitor_designation[]" class="form-control-premium w-100" placeholder="Role" style="font-weight: 300;">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label-premium">Location</label>
+                <div class="input-group-premium">
+                    <i class="bi bi-geo-alt"></i>
+                    <input type="text" name="visitor_location[]" class="form-control-premium w-100" placeholder="City" style="font-weight: 300;">
+                </div>
+            </div>
+            <div class="col-md-1 text-end pt-md-4">
+                <button type="button" class="btn-action btn-delete ms-auto" onclick="removeVisitor(this)">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </div>
+        </div>
+    </div>`;
+
+    const wrapper = document.getElementById("visitors-wrapper");
+    wrapper.insertAdjacentHTML("beforeend", html);
+
+    setTimeout(() => {
+      wrapper.lastElementChild.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 50);
+
+    updateTotal();
+  }
+
+  function removeVisitor(btn) {
+    btn.closest(".visitor-card-container").remove();
+    updateTotal();
+    validateVisitorDuplicates();
+  }
+
+  function validateVisitorDuplicates() {
+    let mobiles = new Map();
+    let aadhars = new Map();
+    let hasError = false;
+
+    document.querySelectorAll(".visitor-card").forEach((row) => {
+      const mobileInput = row.querySelector(".mobile");
+      const aadharInput = row.querySelector(".aadhar");
+      if (!mobileInput || !aadharInput) return;
+
+      const m = mobileInput.value.trim();
+      const a = aadharInput.value.trim();
+
+      // Reset
+      const mFeedback = mobileInput.nextElementSibling;
+      if (
+        mobileInput.classList.contains("is-invalid") &&
+        mFeedback &&
+        mFeedback.classList.contains("invalid-feedback-premium")
+      ) {
+        mobileInput.classList.remove("is-invalid");
+        mFeedback.innerHTML =
+          '<i class="bi bi-exclamation-circle-fill"></i> 10 digits required';
+      }
+      const aFeedback = aadharInput.nextElementSibling;
+      if (
+        aadharInput.classList.contains("is-invalid") &&
+        aFeedback &&
+        aFeedback.classList.contains("invalid-feedback-premium")
+      ) {
+        aadharInput.classList.remove("is-invalid");
+        aFeedback.innerHTML =
+          '<i class="bi bi-exclamation-circle-fill"></i> Aadhaar required (12 digits)';
+      }
+
+      if (m) {
+        if (mobiles.has(m)) {
+          mobileInput.classList.add("is-invalid");
+          if (mFeedback)
+            mFeedback.innerHTML =
+              '<i class="bi bi-exclamation-circle-fill"></i> Duplicate Mobile';
+          const firstOccur = mobiles.get(m);
+          firstOccur.classList.add("is-invalid");
+          const firstFeedback = firstOccur.nextElementSibling;
+          if (firstFeedback)
+            firstFeedback.innerHTML =
+              '<i class="bi bi-exclamation-circle-fill"></i> Duplicate Mobile';
+          hasError = true;
+        } else {
+          mobiles.set(m, mobileInput);
+        }
+      }
+
+      if (a) {
+        if (aadhars.has(a)) {
+          aadharInput.classList.add("is-invalid");
+          if (aFeedback)
+            aFeedback.innerHTML =
+              '<i class="bi bi-exclamation-circle-fill"></i> Duplicate Aadhaar';
+          const firstOccur = aadhars.get(a);
+          firstOccur.classList.add("is-invalid");
+          const firstFeedback = firstOccur.nextElementSibling;
+          if (firstFeedback)
+            firstFeedback.innerHTML =
+              '<i class="bi bi-exclamation-circle-fill"></i> Duplicate Aadhaar';
+          hasError = true;
+        } else {
+          aadhars.set(a, aadharInput);
+        }
+      }
+    });
+
+    return hasError;
+  }
+
+  // ================= TOAST SYSTEM =================
+  function showToast(message, type = "error") {
+    const container = document.getElementById("toast-container");
+    if (!container) return;
+
+    const toast = document.createElement("div");
+    toast.className = `toast-premium ${type}`;
+
+    const icon =
+      type === "success"
+        ? "bi-check-circle-fill"
+        : "bi-exclamation-triangle-fill";
+
+    toast.innerHTML = `
+            <div class="toast-premium-body">
+                <i class="bi ${icon} toast-icon"></i>
+                <div class="toast-content">
+                    <div class="toast-title">${type === "success" ? "Success" : "Validation Error"}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+                <button type="button" class="toast-close-btn" onclick="this.closest('.toast-premium').remove()">
+                    <i class="bi bi-x"></i>
+                </button>
+            </div>
+            <div class="toast-progress"></div>
+        `;
+
+    container.appendChild(toast);
+
+    // Auto-remove after 4 seconds
+    setTimeout(() => {
+      toast.classList.add("toast-fade-out");
+      setTimeout(() => toast.remove(), 400);
+    }, 4000);
+  }
+
+  // ================= DATE FIX & REAL-TIME VALIDATION =================
+  document.addEventListener("DOMContentLoaded", function () {
+    let today = new Date().toISOString().split("T")[0];
+    const dateInput = document.querySelector('[name="visit_date"]');
+    if (dateInput) dateInput.setAttribute("min", today);
+
+    updateTotal(); // initial
+
+    // Dynamically clear is-invalid state when user modifies values
+    const form = document.getElementById("appointmentForm");
+
+    form.addEventListener("input", function (e) {
+      if (
+        e.target &&
+        (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")
+      ) {
+        e.target.classList.remove("is-invalid");
+      }
+    });
+
+    form.addEventListener("change", function (e) {
+      if (
+        e.target &&
+        (e.target.tagName === "INPUT" ||
+          e.target.tagName === "TEXTAREA" ||
+          e.target.tagName === "SELECT")
+      ) {
+        e.target.classList.remove("is-invalid");
+      }
+    });
+  });
+
+  // ================= FORM SUBMISSION =================
+  document
+    .getElementById("appointmentForm")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      let formIsValid = true;
+      let firstInvalidField = null;
+
+      // Reset previous is-invalid classes
+      this.querySelectorAll(".is-invalid").forEach((el) =>
+        el.classList.remove("is-invalid"),
+      );
+
+      // 1. Validate Select Leader
+      const politicianIdInput = document.getElementById("politicianIdInput");
+      const politicianSelectWrapper = document.getElementById(
+        "politicianSelectWrapper",
+      );
+      if (!politicianIdInput.value) {
+        politicianSelectWrapper.classList.add("is-invalid");
+        formIsValid = false;
+        if (!firstInvalidField) firstInvalidField = politicianSelectWrapper;
+      }
+
+      // 2. Validate Preferred Date
+      const visitDateInput = this.querySelector('[name="visit_date"]');
+      const visitDateVal = visitDateInput.value;
+      const todayStr = new Date().toISOString().split("T")[0];
+      if (!visitDateVal || visitDateVal < todayStr) {
+        visitDateInput.classList.add("is-invalid");
+        formIsValid = false;
+        if (!firstInvalidField) firstInvalidField = visitDateInput;
+      }
+
+      // 3. Purpose of Visit is optional — no validation needed
+
+      // 4. Validate Location (min 3 chars)
+      const locationInput = this.querySelector('[name="location"]');
+      if (!locationInput.value || locationInput.value.trim().length < 3) {
+        locationInput.classList.add("is-invalid");
+        formIsValid = false;
+        if (!firstInvalidField) firstInvalidField = locationInput;
+      }
+
+      // 5. Validate Meeting Duration (if filled, must be between 5 and 240)
+      const durationInput = this.querySelector('[name="duration"]');
+      if (durationInput.value) {
+        const durationVal = parseInt(durationInput.value, 10);
+        if (isNaN(durationVal) || durationVal < 5 || durationVal > 240) {
+          durationInput.classList.add("is-invalid");
+          formIsValid = false;
+          if (!firstInvalidField) firstInvalidField = durationInput;
+        }
+      }
+
+      // 6. Validate Personnel/Visitors (only if rows are present)
+      const visitorCards = this.querySelectorAll(".visitor-card");
+
+      visitorCards.forEach((row) => {
+        const nameInput = row.querySelector('[name="visitor_name[]"]');
+        const mobileInput = row.querySelector('[name="visitor_mobile[]"]');
+        const aadharInput = row.querySelector('[name="visitor_aadhar[]"]');
+
+        if (!nameInput || !mobileInput || !aadharInput) return;
+
+        const nameVal = nameInput.value.trim();
+        const mobileVal = mobileInput.value.trim();
+        const aadharVal = aadharInput.value.trim().replace(/\-/g, "");
+
+        // Only validate a row if at least one field is partially filled
+        const anyFilled = nameVal || mobileVal || aadharVal;
+        if (!anyFilled) return;
+
+        if (nameVal && (nameVal.length < 3 || /[^a-zA-Z\s\.]/.test(nameVal))) {
+          nameInput.classList.add("is-invalid");
+          formIsValid = false;
+          if (!firstInvalidField) firstInvalidField = nameInput;
+        }
+        if (
+          mobileVal &&
+          (mobileVal.length !== 10 || !/^\d+$/.test(mobileVal))
+        ) {
+          mobileInput.classList.add("is-invalid");
+          formIsValid = false;
+          if (!firstInvalidField) firstInvalidField = mobileInput;
+        }
+        if (
+          aadharVal &&
+          (aadharVal.length !== 12 || !/^\d+$/.test(aadharVal))
+        ) {
+          aadharInput.classList.add("is-invalid");
+          formIsValid = false;
+          if (!firstInvalidField) firstInvalidField = aadharInput;
+        }
+      });
+
+      // 7. Validate Duplicates
+      if (validateVisitorDuplicates()) {
+        showToast(
+          "Duplicate Mobile or Aadhaar found in Visitor Registry. Please ensure each person has unique details.",
+          "error",
+        );
+        return;
+      }
+
+      if (!formIsValid) {
+        showToast(
+          "Validation failed. Please correct the highlighted fields.",
+          "error",
+        );
+        if (firstInvalidField) {
+          firstInvalidField.scrollIntoView({
+            behavior: "smooth",
+            block: "center",
+          });
+          // If it is custom select or input, focus it
+          if (
+            firstInvalidField.tagName === "INPUT" ||
+            firstInvalidField.tagName === "TEXTAREA"
+          ) {
+            firstInvalidField.focus();
+          } else if (firstInvalidField.id === "politicianSelectWrapper") {
+            togglePoliticianDropdown();
+          }
+        }
+        return;
+      }
+
+      const formData = new FormData(this);
+
+      // Strip hyphens from Aadhaar values on client-side so it conforms to the DB's 12-character constraint
+      const aadhars = formData.getAll("visitor_aadhar[]");
+      formData.delete("visitor_aadhar[]");
+      aadhars.forEach((val) => {
+        formData.append("visitor_aadhar[]", val.replace(/\-/g, "").trim());
+      });
+
+      // Print data in console
+      const data = {};
+      formData.forEach((value, key) => {
+        if (key.endsWith("[]")) {
+          if (!data[key]) data[key] = [];
+          data[key].push(value);
+        } else {
+          data[key] = value;
+        }
+      });
+      console.log(
+        "%c--- Form Data Submitted ---",
+        "color: #ca8a04; font-weight: bold; font-size: 14px;",
+      );
+      console.table(data);
+
+      // Hit API
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const originalText = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML =
+        '<i class="bi bi-hourglass-split me-2"></i> PROCESSING...';
+
+      fetch(window.location.href, {
+        method: "POST",
+        body: formData,
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+        },
+      })
+        .then((response) => {
+          if (response.ok) {
+            // If it's a redirect (302), fetch follows it by default
+            if (response.redirected) {
+              window.location.href = response.url;
+              return;
+            }
+            return response.json().catch(() => {
+              // Fallback if response is not JSON
+              window.location.href = "/my-appointments/";
+            });
+          } else {
+            return response
+              .json()
+              .then((errData) => {
+                throw new Error(
+                  errData.message || "Network response was not ok.",
+                );
+              })
+              .catch((err) => {
+                throw new Error(err.message || "Network response was not ok.");
+              });
+          }
+        })
+        .then((result) => {
+          if (result) {
+            console.log("API Response:", result);
+            if (result.status === "success" || result.redirect_url) {
+              window.location.href = result.redirect_url || "/my-appointments/";
+            } else {
+              showToast(result.message || "Failed to submit request", "error");
+            }
+          }
+        })
+        .catch((error) => {
+          console.error("Submission Error:", error);
+          showToast(
+            error.message || "An error occurred. Please try again.",
+            "error",
+          );
+        })
+        .finally(() => {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,3087 @@
+{% load static %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+    .admin-topbar,
+    .admin-topbar input,
+    .admin-topbar button,
+    .admin-topbar select,
+    .admin-topbar textarea {
+        font-family: "Outfit", "Segoe UI", system-ui, sans-serif !important;
+    }
+
+    .admin-topbar {
+        background: linear-gradient(135deg, hsl(35, 32%, 52%) 0%, hsl(35, 28%, 45%) 100%);
+        color: #fff;
+        height: 4rem;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .admin-topbar .brand-logo {
+        height: 48px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+        transition: transform 0.3s ease;
+    }
+
+    .admin-topbar .brand-logo:hover {
+        transform: scale(1.05);
+    }
+
+    /* ─ Hamburger / icon buttons ─ */
+    .admin-topbar .topbar-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        text-decoration: none;
+        position: relative;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .admin-topbar .topbar-icon:hover,
+    .admin-topbar .topbar-icon:focus-visible {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.6);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .admin-topbar .topbar-icon:active {
+        transform: scale(0.94);
+    }
+
+    /* Hamburger icon enlarged */
+    #drawerToggle i {
+        font-size: 1.45rem;
+        line-height: 1;
+    }
+
+    .admin-topbar .profile-img {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .admin-topbar .notification-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: #f59e0b;
+        color: #1a1a1a;
+        font-size: 10px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 3px;
+        border: 2px solid var(--theme-primary);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .admin-topbar .search-container {
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .admin-topbar .search-input {
+        border-radius: 99px;
+        border: none;
+        padding: 0.55rem 1.2rem 0.55rem 2.75rem;
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        width: 100%;
+        backdrop-filter: blur(8px);
+    }
+
+    .admin-topbar .search-input::placeholder {
+        color: rgba(255, 255, 255, 0.65);
+    }
+
+    .admin-topbar .search-input:focus {
+        background: rgba(255, 255, 255, 0.25);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+    }
+
+    .admin-topbar .search-icon {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .header-user-info {
+        display: none;
+        text-align: right;
+    }
+
+    @media (min-width: 1200px) {
+        .header-user-info {
+            display: block;
+        }
+    }
+
+    .header-username {
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.1;
+    }
+
+    .header-user-role {
+        font-size: 10px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* ─ Mobile tweaks ─ */
+    @media (max-width: 991.98px) {
+        .admin-topbar .brand-logo {
+            height: 38px;
+        }
+
+        /* Hide logout from topbar on mobile (it's in sidebar) */
+        .admin-topbar .topbar-logout-btn {
+            display: none;
+        }
+
+        .admin-topbar .container-fluid {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+        }
+
+        .topbar-left-group {
+            gap: 0.6rem !important;
+        }
+
+        .topbar-right-group {
+            gap: 0.5rem !important;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .admin-topbar {
+            height: 3.75rem;
+        }
+
+        .admin-topbar .topbar-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+
+        .admin-topbar .brand-logo {
+            height: 34px;
+        }
+    }
+
+    /* Sidebar Styles */
+    :root {
+        --gold-h: 35;
+        --gold-s: 30%;
+        --gold-l: 60%;
+        --gold: hsl(var(--gold-h), var(--gold-s), var(--gold-l));
+        --gold-glow: hsla(var(--gold-h), var(--gold-s), var(--gold-l), 0.2);
+        --header-height: 64px;
+        --sidebar-width: 280px;
+        --theme-primary: var(--gold);
+        --theme-bg: #f8fafc;
+        --sidebar-bg: rgba(255, 255, 255, 0.8);
+        --sidebar-border: #f1f5f9;
+        --teal: #2dd4bf;
+    }
+
+    .w-4 {
+        width: 1rem;
+    }
+
+    .h-4 {
+        height: 1rem;
+    }
+
+    .w-5 {
+        width: 1.25rem;
+    }
+
+    .h-5 {
+        height: 1.25rem;
+    }
+
+    .w-6 {
+        width: 1.5rem;
+    }
+
+    .h-6 {
+        height: 1.5rem;
+    }
+
+    /* Custom Premium Scrollbar */
+    .sidebar-premium::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .sidebar-premium::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .sidebar-premium::-webkit-scrollbar-thumb {
+        background: rgba(197, 160, 89, 0.1);
+        border-radius: 10px;
+    }
+
+    .sidebar-premium:hover::-webkit-scrollbar-thumb {
+        background: rgba(197, 160, 89, 0.3);
+    }
+
+    /* ================= SIDEBAR PREMIUM ================= */
+    .sidebar-premium {
+        width: var(--sidebar-width);
+        background: var(--sidebar-bg);
+        backdrop-filter: blur(24px);
+        border-right: 1px solid var(--sidebar-border);
+        height: calc(100vh - var(--header-height));
+        position: fixed;
+        left: 0;
+        top: var(--header-height);
+        z-index: 1040;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 1.5rem 0;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        overflow-y: auto;
+    }
+
+    body.sidebar-collapsed .sidebar-premium {
+        transform: translateX(-100%);
+    }
+
+    body.sidebar-collapsed .main-content {
+        margin-left: 0;
+        max-width: 100vw;
+    }
+
+    /* ── Mobile Sidebar Overlay ── */
+    .sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 1038;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .sidebar-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Mobile close button inside sidebar */
+    .sidebar-mobile-close {
+        display: none;
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid rgba(197, 160, 89, 0.3);
+        background: rgba(197, 160, 89, 0.08);
+        color: #334155;
+        font-size: 1.1rem;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        z-index: 10;
+    }
+
+    .sidebar-mobile-close:hover {
+        background: #ef4444;
+        color: #fff;
+        border-color: transparent;
+    }
+
+    @media (max-width: 991.98px) {
+        .sidebar-premium {
+            transform: translateX(-110%);
+            z-index: 1039;
+            width: 280px;
+            border-radius: 0 1.5rem 1.5rem 0;
+            background: #ffffff;
+            border-right: none;
+            box-shadow: 4px 0 30px rgba(0, 0, 0, 0.15);
+            top: var(--header-height);
+        }
+
+        .sidebar-premium.show {
+            transform: translateX(0);
+            box-shadow: 8px 0 40px rgba(15, 23, 42, 0.2);
+        }
+
+        .sidebar-mobile-close {
+            display: flex;
+        }
+
+        .main-content {
+            margin-left: 0;
+            padding: 1.25rem;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .sidebar-premium {
+            width: 85vw;
+            max-width: 300px;
+        }
+
+        .main-content {
+            padding: 0.75rem;
+        }
+    }
+
+    .sidebar-container {
+        padding: 0 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    .sidebar-label {
+        font-size: 9px;
+        font-weight: 900;
+        color: #d1d5db;
+        text-transform: uppercase;
+        letter-spacing: 0.4em;
+        margin-bottom: 1.5rem;
+        display: block;
+        padding-left: 1rem;
+    }
+
+    .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        padding: 0 1.5rem;
+    }
+
+    .sidebar-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.85rem 1.25rem;
+        border-radius: 1.2rem;
+        font-size: 13px;
+        font-weight: 700;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid transparent;
+        background: transparent;
+        color: #334155;
+        text-decoration: none !important;
+        position: relative;
+        cursor: pointer;
+        outline: none;
+    }
+
+    .sidebar-btn:hover {
+        background-color: #f8fafc;
+        color: var(--theme-primary);
+        transform: translateX(4px);
+    }
+
+    .sidebar-btn.active {
+        background-color: #ffffff;
+        color: var(--theme-primary);
+        border-color: #f1f5f9;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .sidebar-btn .icon-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #94a3b8;
+        transition: all 0.5s ease;
+        width: 24px;
+        height: 24px;
+    }
+
+    .sidebar-btn .icon-wrapper i {
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .sidebar-btn:hover .icon-wrapper,
+    .sidebar-btn.active .icon-wrapper {
+        color: var(--theme-primary);
+    }
+
+    .active-indicator {
+        position: absolute;
+        left: -1.5rem;
+        width: 4px;
+        height: 24px;
+        background-color: var(--theme-primary);
+        border-radius: 0 99px 99px 0;
+        opacity: 0;
+        transform: translateX(-10px);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .sidebar-btn:hover .active-indicator,
+    .sidebar-btn.active .active-indicator {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* System Health Pulse */
+    .system-pulse-card {
+        background: #ffffff;
+        border-radius: 1.5rem;
+        padding: 1.5rem;
+        margin: 0 1.5rem;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    }
+
+    .btn-premium {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        background: var(--theme-primary);
+        color: #fff;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-size: 13px;
+        font-weight: 700;
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px hsla(var(--gold-h), var(--gold-s), var(--gold-l), 0.2);
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-premium:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px hsla(var(--gold-h), var(--gold-s), var(--gold-l), 0.3);
+    }
+
+    .premium-card {
+        background: #fff;
+        border: 1px solid #f1f5f9;
+        border-radius: 1.5rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+    }
+
+    .premium-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.08);
+        border-color: hsla(var(--gold-h), var(--gold-s), var(--gold-l), 0.2);
+    }
+
+    .aspect-video {
+        aspect-ratio: 16 / 9;
+    }
+
+    /* Schedule Timeline */
+    .timeline-item {
+        position: relative;
+        padding-left: 2rem;
+        padding-bottom: 2rem;
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        left: 0.35rem;
+        top: 0.5rem;
+        bottom: 0;
+        width: 1px;
+        background: #f1f5f9;
+    }
+
+    .timeline-item:last-child::before {
+        display: none;
+    }
+
+    .timeline-dot {
+        position: absolute;
+        left: 0;
+        top: 0.5rem;
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        background: #f1f5f9;
+        border: 2px solid #fff;
+        z-index: 1;
+    }
+
+    .timeline-dot.completed {
+        background: var(--teal);
+    }
+
+    .timeline-dot.current {
+        background: var(--theme-primary);
+        animation: pulse 2s infinite;
+    }
+
+    .timeline-dot.upcoming {
+        background: #94a3b8;
+    }
+
+    /* Circular Progress */
+    .circular-chart {
+        display: block;
+        margin: 10px auto;
+        max-width: 80%;
+        max-height: 250px;
+    }
+
+    .circle-bg {
+        fill: none;
+        stroke: #f1f5f9;
+        stroke-width: 3.8;
+    }
+
+    .circle {
+        fill: none;
+        stroke-width: 3.8;
+        stroke-linecap: round;
+        animation: progress 1s ease-out forwards;
+    }
+
+    @keyframes progress {
+        0% {
+            stroke-dasharray: 0 100;
+        }
+    }
+
+    .text-gold {
+        color: var(--theme-primary);
+    }
+
+    .text-slate-900 {
+        color: #0f172a;
+    }
+
+    .text-slate-500 {
+        color: #64748b;
+    }
+
+    .text-slate-400 {
+        color: #94a3b8;
+     }
+
+    .fw-black {
+        font-weight: 100 !important;
+    }
+
+    .profile-alert-pup {
+        position: fixed;
+        top: 80px;
+        right: 24px;
+        background: #fff;
+        border-radius: 20px;
+        padding: 14px 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+        border: 1px solid #f1f5f9;
+        z-index: 2000;
+        min-width: 360px;
+        animation: pupSlideIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pupSlideIn {
+        from {
+            transform: translateX(40px) scale(0.95);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0) scale(1);
+            opacity: 1;
+        }
+    }
+
+    @keyframes pupSlideOut {
+        from {
+            transform: translateX(0) scale(1);
+            opacity: 1;
+        }
+
+        to {
+            transform: translateX(40px) scale(0.95);
+            opacity: 0;
+        }
+    }
+
+    .pup-icon-box {
+        width: 42px;
+        height: 42px;
+        background: rgba(202, 138, 4, 0.1);
+        color: #ca8a04;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .btn-pup-action {
+        background: #0f172a;
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+
+    .btn-pup-action:hover {
+        background: #1e293b;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .btn-pup-close {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 18px;
+        line-height: 1;
+        padding: 4px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+    }
+
+    .btn-pup-close:hover {
+        background: #f1f5f9;
+        color: #ef4444;
+    }
+
+    /* ========== PROFILE MODAL PREMIUM ========== */
+    #profileModal .modal-content {
+        border-radius: 20px;
+        overflow: hidden;
+        border: none;
+    }
+
+    #profileModal .pm-sidebar {
+        width: 220px;
+        min-width: 220px;
+        background: linear-gradient(160deg, #0f172a 0%, #1e3a5f 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 2rem 1rem;
+        gap: 1.5rem;
+    }
+
+    #profileModal .pm-avatar-wrap {
+        position: relative;
+        display: inline-block;
+    }
+
+    #profileModal .pm-avatar {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--theme-primary);
+        box-shadow: 0 0 0 5px rgba(224, 180, 100, 0.1);
+    }
+
+    #profileModal .pm-camera-btn {
+        position: absolute;
+        bottom: 2px;
+        right: 2px;
+        width: 28px;
+        height: 28px;
+        background: var(--theme-primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: 2px solid #fff;
+        font-size: 11px;
+        color: #fff;
+    }
+
+    #profileModal .pm-username {
+        font-size: 14px;
+        font-weight: 700;
+        color: #fff;
+        text-align: center;
+        line-height: 1.3;
+    }
+
+    #profileModal .pm-role {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.5);
+        text-align: center;
+        margin-top: -1rem;
+    }
+
+    #profileModal .pm-nav {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    #profileModal .pm-nav-btn {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-align: left;
+        width: 100%;
+        transition: all 0.2s ease;
+    }
+
+    #profileModal .pm-nav-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+    }
+
+    #profileModal .pm-nav-btn.active {
+        background: var(--theme-primary);
+        color: #fff;
+    }
+
+    #profileModal .pm-nav-btn i {
+        font-size: 15px;
+        width: 18px;
+        text-align: center;
+    }
+
+    #profileModal .pm-body {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 75vh;
+        padding: 2rem 1.75rem;
+        background: #fcfcfc;
+    }
+
+    #profileModal .pm-tab {
+        display: none;
+        animation: pmFadeIn 0.25s ease;
+    }
+
+    #profileModal .pm-tab.active {
+        display: block;
+    }
+
+    @keyframes pmFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    #profileModal .pm-section-title {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .1em;
+        color: var(--theme-primary);
+        text-transform: uppercase;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #f1f5f9;
+        margin-bottom: 1.25rem;
+    }
+
+    #profileModal .pm-card {
+        background: #fff;
+        border-radius: 14px;
+        padding: 1.25rem;
+        margin-bottom: 1.25rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Premium Input Styling */
+    #profileModal .input-wrapper {
+        position: relative;
+    }
+
+    #profileModal .input-icon-left {
+        position: absolute;
+        left: 0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 1rem;
+        pointer-events: none;
+        transition: color 0.3s ease;
+        z-index: 5;
+    }
+
+    #profileModal .input-premium-new {
+        width: 100%;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 2.25rem !important;
+        font-size: 0.88rem;
+        font-weight: 300;
+        color: var(--slate-800);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    #profileModal .input-premium-new:focus {
+        border-color: var(--theme-primary);
+        box-shadow: 0 0 0 3px rgba(184, 153, 90, 0.1);
+        outline: none;
+    }
+
+    #profileModal .input-premium-new:focus~.input-icon-left {
+        color: var(--theme-primary);
+    }
+
+    #profileModal select.input-premium-new {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.85rem center;
+        background-size: 1.25em;
+        padding-right: 2.25rem;
+    }
+
+    /* Custom Premium Select Dropdown Styles */
+    .select-hidden {
+        position: absolute !important;
+        width: 0 !important;
+        height: 0 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        overflow: hidden !important;
+        opacity: 0 !important;
+        pointer-events: none !important;
+    }
+
+    #profileModal .custom-select-trigger {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 2.25rem !important;
+        font-size: 0.88rem;
+        color: var(--slate-800, #334155);
+        width: 100%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        min-height: 38px;
+        user-select: none;
+    }
+
+    #profileModal .custom-select-trigger:focus,
+    #profileModal .custom-select-trigger.active {
+        border-color: var(--theme-primary, #c5a059);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(184, 153, 90, 0.1);
+    }
+
+    #profileModal .custom-select-selected-text {
+        font-weight: 300;
+        flex-grow: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding-right: 10px;
+        padding-left: 0;
+    }
+
+    #profileModal .custom-dropdown-arrow {
+        font-size: 11px;
+        color: #94a3b8;
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    #profileModal .custom-select-trigger.active .custom-dropdown-arrow {
+        transform: rotate(180deg);
+        color: var(--theme-primary, #c5a059);
+    }
+
+    #profileModal .custom-select-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        z-index: 1060;
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+        pointer-events: none;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        padding: 0.5rem 0;
+        max-height: 250px;
+        overflow-y: auto;
+    }
+
+    #profileModal .custom-select-menu.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    #profileModal .custom-select-item {
+        padding: 0.7rem 1.25rem;
+        font-size: 0.88rem;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    #profileModal .custom-select-item:hover {
+        background-color: var(--theme-primary, #C5A059);
+        color: #ffffff !important;
+    }
+
+    #profileModal .custom-select-item.selected {
+        background-color: rgba(184, 153, 90, 0.08);
+        color: var(--theme-primary, #C5A059);
+        font-weight: 600;
+    }
+
+    #profileModal .custom-select-item.selected:hover {
+        background-color: var(--theme-primary, #C5A059);
+        color: #ffffff !important;
+    }
+
+    .z-index-active {
+        z-index: 10 !important;
+        position: relative !important;
+    }
+
+    #profileModal .form-control,
+    #profileModal .form-select {
+        border-radius: 10px;
+        border: 1.5px solid #e2e8f0;
+        font-size: 13.5px;
+        padding: 9px 12px;
+        transition: all 0.2s;
+        background: #f8fafc;
+    }
+
+    #profileModal .form-control:focus,
+    #profileModal .form-select:focus {
+        border-color: var(--theme-primary);
+        box-shadow: 0 0 0 3px rgba(184, 153, 90, 0.1);
+        background: #fff;
+    }
+
+    #profileModal .form-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #475569;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+    }
+
+    #profileModal .pm-lang-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 99px;
+        border: 1.5px solid #e2e8f0;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: all 0.2s;
+        user-select: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    #profileModal .pm-lang-pill input,
+    #profileModal .pm-chip input {
+        display: none;
+    }
+
+    #profileModal .pm-lang-pill:has(input:checked),
+    #profileModal .pm-lang-pill.checked,
+    #profileModal .pm-chip:has(input:checked) {
+        border-color: var(--theme-primary);
+        background: var(--theme-primary);
+        color: #fff;
+    }
+
+    #profileModal .pm-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: 12px;
+        border: 1.5px solid #e2e8f0;
+        background: #fff;
+        cursor: pointer;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        user-select: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    #profileModal .pm-chip input {
+        display: none;
+    }
+
+    #profileModal .pm-chip:hover {
+        border-color: var(--theme-primary);
+        background: #fffdf5;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    #profileModal .pm-chip.checked,
+    #profileModal .pm-chip:has(input:checked) {
+        border-color: var(--theme-primary);
+        background: var(--theme-primary);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(184, 153, 90, 0.2);
+    }
+
+    #profileModal .pm-social-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #fff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 8px 12px;
+        margin-bottom: 10px;
+    }
+
+    #profileModal .pm-social-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        color: #fff;
+        flex-shrink: 0;
+    }
+
+    #profileModal .pm-social-item input {
+        border: none;
+        background: transparent;
+        font-size: 13px;
+        flex: 1;
+        outline: none;
+        color: #334155;
+    }
+
+    #profileModal .pm-footer {
+        padding: 1rem 1.75rem;
+        background: #fff;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    /* Badges */
+    #profileModal .pm-badge-section {
+        margin-top: 1.5rem;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    #profileModal .pm-badge-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 8px 12px;
+        transition: all 0.2s ease;
+    }
+
+    #profileModal .pm-badge-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: var(--theme-primary);
+    }
+
+    #profileModal .pm-badge-img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+    }
+
+    #profileModal .pm-badge-info {
+        display: flex;
+        flex-direction: column;
+    }
+
+    #profileModal .pm-badge-name {
+        font-size: 12px;
+        font-weight: 700;
+        color: #fff;
+    }
+
+    #profileModal .pm-badge-status {
+        font-size: 10px;
+        color: var(--theme-primary);
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .grayscale-locked .badge-icon-wrap,
+    .grayscale-locked img {
+        filter: grayscale(1);
+        opacity: 0.4;
+    }
+
+    .grayscale-locked h6 {
+        color: #94a3b8 !important;
+    }
+
+    @media (max-width: 767.98px) {
+        #profileModal .modal-dialog {
+            margin: 10px;
+            max-width: calc(100% - 20px) !important;
+        }
+
+        #profileModal .d-flex[style*="min-height"] {
+            flex-direction: column !important;
+            min-height: auto !important;
+        }
+
+        #profileModal .pm-sidebar {
+            width: 100% !important;
+            min-width: 100% !important;
+            padding: 1.5rem 1rem !important;
+            gap: 1rem !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #profileModal .pm-nav {
+            flex-direction: row !important;
+            overflow-x: auto !important;
+            white-space: nowrap !important;
+            width: 100% !important;
+            padding: 4px 0 !important;
+            gap: 8px !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #profileModal .pm-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        #profileModal .pm-nav-btn {
+            width: auto !important;
+            flex-shrink: 0 !important;
+            padding: 8px 16px !important;
+            border-radius: 99px !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            text-align: center !important;
+        }
+
+        #profileModal .pm-nav-btn.active {
+            background: var(--theme-primary) !important;
+            border-color: var(--theme-primary) !important;
+            color: #fff !important;
+        }
+
+        #profileModal .pm-sidebar button.btn-sm.mt-auto {
+            display: none !important;
+        }
+
+        #profileModal .pm-body {
+            padding: 1.25rem 1rem !important;
+            max-height: 50vh !important;
+        }
+
+        #profileModal .pm-footer {
+            padding: 0.75rem 1rem !important;
+        }
+
+        #profileModal .pm-footer .btn {
+            flex: 1;
+        }
+    }
+</style>
+
+
+<header id="mainHeader" class="fixed-top">
+    <div class="admin-topbar">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <!-- Left: Logo & Search -->
+                <div class="d-flex align-items-center gap-4 flex-grow-1 topbar-left-group">
+                    <button type="button" id="drawerToggle" class="topbar-icon" title="Toggle Menu"
+                        onclick="window.toggleSidebar && window.toggleSidebar(event)">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <a href="/">
+                        <img src="{% static 'images/logo.png' %}" alt="POI Logo" class="brand-logo">
+                    </a>
+                    <div class="d-none d-lg-block search-container">
+                        <div class="position-relative">
+                            <i
+                                class="bi bi-search position-absolute start-0 top-50 translate-middle-y ms-3 search-icon"></i>
+                            <input type="text" class="search-input" placeholder="Search analytics or documents...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Tools & Profile -->
+                <div class="d-flex align-items-center gap-2 topbar-right-group">
+                    <!-- Premium Clock -->
+                    <div class="header-clock-premium">
+                        <div class="clock-display">
+                            <span id="currentTime" class="time-main">--:--:--</span>
+                            <span id="currentPeriod" class="time-period">--</span>
+                        </div>
+                        <div id="currentDate" class="date-display">Loading...</div>
+                    </div>
+
+                    <style>
+                        .header-clock-premium {
+                            display: none;
+                            flex-direction: column;
+                            align-items: flex-end;
+                            padding: 0 .25rem;
+                            min-width: 140px;
+                            transition: all 0.3s ease;
+                        }
+
+                        @media (min-width: 1300px) {
+                            .header-clock-premium {
+                                display: flex;
+                            }
+                        }
+
+                        .header-clock-premium:hover {
+                            opacity: 0.8;
+                        }
+
+                        .clock-display {
+                            display: flex;
+                            align-items: baseline;
+                            gap: 0.25rem;
+                            color: white;
+                        }
+
+                        .time-main {
+                            font-family: 'JetBrains Mono', 'Courier New', monospace;
+                            font-size: 1.25rem;
+                            font-weight: 800;
+                            line-height: 1;
+                            letter-spacing: -0.02em;
+                        }
+
+                        .time-period {
+                            font-size: 0.75rem;
+                            font-weight: 900;
+                            text-transform: uppercase;
+                            opacity: 0.9;
+                        }
+
+                        .date-display {
+                            font-size: 0.65rem;
+                            font-weight: 700;
+                            color: rgba(255, 255, 255, 0.7);
+                            text-transform: uppercase;
+                            letter-spacing: 0.08em;
+                            margin-top: 0.15rem;
+                        }
+                    </style>
+
+                    <script>
+                        (function () {
+                            function updateClock() {
+                                const now = new Date();
+                                const timeEl = document.getElementById('currentTime');
+                                const periodEl = document.getElementById('currentPeriod');
+                                const dateEl = document.getElementById('currentDate');
+                                if (!timeEl || !dateEl) return;
+
+                                // Format Time
+                                let hours = now.getHours();
+                                const minutes = String(now.getMinutes()).padStart(2, '0');
+                                const seconds = String(now.getSeconds()).padStart(2, '0');
+                                const ampm = hours >= 12 ? 'PM' : 'AM';
+                                hours = hours % 12;
+                                hours = hours ? hours : 12; // the hour '0' should be '12'
+                                const hoursStr = String(hours).padStart(2, '0');
+
+                                if (timeEl.textContent !== `${hoursStr}:${minutes}:${seconds}`) {
+                                    timeEl.textContent = `${hoursStr}:${minutes}:${seconds}`;
+                                }
+                                if (periodEl && periodEl.textContent !== ampm) {
+                                    periodEl.textContent = ampm;
+                                }
+
+                                // Format Date
+                                const dateStr = now.toLocaleDateString('en-GB', {
+                                    day: '2-digit', month: 'long', year: 'numeric'
+                                });
+                                if (dateEl.textContent !== dateStr) {
+                                    dateEl.textContent = dateStr;
+                                }
+                            }
+                            setInterval(updateClock, 1000);
+                            updateClock();
+                        })();
+                    </script>
+
+                    <!-- Actions -->
+                    <a href="/notifications/" class="topbar-icon" title="Notifications">
+                        <i class="bi bi-bell"></i>
+                        <span class="notification-badge" id="notifBadge" {% if not header_notification_count %}style="display: none;"{% endif %}>{{ header_notification_count|default:"0" }}</span>
+                    </a>
+
+                    <!-- Profile -->
+                    <a href="{% if request.session.user_id %}#{% else %}/login/{% endif %}"
+                        class="d-flex align-items-center gap-3 text-decoration-none hover-opacity-80"
+                        {% if request.session.user_id %}data-bs-toggle="modal" data-bs-target="#profileModal" {% endif %}>
+                        <div class="header-user-info">
+                            <div class="header-username">{{ request.session.name|default:"User Session" }}</div>
+                            <div class="header-user-role">{{ request.session.role|upper|default:"CITIZEN" }}</div>
+                        </div>
+                        <div class="topbar-icon p-0 overflow-hidden">
+                            {% if request.session.profile_photo %}
+                            <img src="{{ request.session.profile_photo }}" alt="Profile"
+                                class="profile-img w-100 h-100">
+                            {% else %}
+                            <i class="bi bi-person-circle" style="font-size: 1.5rem;"></i>
+                            {% endif %}
+                        </div>
+                    </a>
+
+                    <!-- Logout -->
+                    {% if request.session.user_id %}
+                    <a href="/logout/" class="topbar-icon" title="Logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+{% if request.session.user_id %}
+{% if not request.session.user.aadhaar or not request.session.user.address or not request.session.user.dob %}
+{% if not request.COOKIES.pw_dismissed %}
+<div id="profileWarning" class="profile-alert-pup" style="display:none;">
+    <div class="d-flex align-items-center gap-3">
+        <div class="pup-icon-box">
+            <i class="bi bi-shield-lock-fill"></i>
+        </div>
+        <div class="flex-grow-1 pe-4">
+            <h6 class="mb-0 fw-bold" style="font-size: 13px; color: #0f172a;">Profile Incomplete</h6>
+            <p class="mb-0 text-slate-500" style="font-size: 11px;">Update Aadhaar and Address to verify.</p>
+
+            <div class="mt-2">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-slate-500" style="font-size: 10px; font-weight: 600;">Completion Rate</span>
+                    <span id="completionPercent" class="fw-bold"
+                        style="font-size: 10px; color: #ca8a04;">{{request.session.profile_completion}}%</span>
+                </div>
+                <div class="progress" style="height: 5px; border-radius: 10px; background: #f1f5f9; border: none;">
+                    <div id="completionBar" class="progress-bar progress-bar-animated"
+                        style="width: 0%; background: #ca8a04; border-radius: 10px; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);">
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3">
+                <a href="#" class="btn-pup-action w-100 justify-content-center" data-bs-toggle="modal"
+                    data-bs-target="#profileModal" onclick="closeProfileWarning()">Complete Now</a>
+            </div>
+        </div>
+        <button class="btn-pup-close" aria-label="Dismiss" onclick="dismissProfileWarning()">
+            <i class="bi bi-x"></i>
+        </button>
+    </div>
+</div>
+{% endif %}
+
+<script>
+    // X button — sets cookie → Django skips rendering → never shows again across all pages/refreshes
+    function dismissProfileWarning() {
+        const banner = document.getElementById('profileWarning');
+        if (banner) {
+            banner.style.animation = 'pupSlideOut 0.3s cubic-bezier(0.4, 0, 1, 1) forwards';
+            setTimeout(() => banner.style.display = 'none', 300);
+        }
+        const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
+        document.cookie = 'pw_dismissed=1; path=/; expires=' + expires;
+    }
+
+    // Complete Now — hides banner for this visit only, shows again on refresh
+    function closeProfileWarning() {
+        const banner = document.getElementById('profileWarning');
+        if (banner) {
+            banner.style.animation = 'pupSlideOut 0.3s cubic-bezier(0.4, 0, 1, 1) forwards';
+            setTimeout(() => banner.style.display = 'none', 300);
+        }
+        // No cookie → banner reappears on next refresh/page load
+    }
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const user = {
+            aadhaar: "{{ request.session.user.aadhaar|default:'' }}",
+            address: "{{ request.session.user.address|default:'' }}",
+            dob: "{{ request.session.user.dob|default:'' }}",
+            photo: "{{ request.session.user.profile_photo|default:'' }}",
+            email: "{{ request.session.user.email|default:'' }}"
+        };
+        const fields = Object.values(user);
+        const filled = fields.filter(f => f && f !== 'None' && f !== '' && f !== 'null').length;
+        const percent = Math.round((filled / fields.length) * 100);
+
+        const pElement = document.getElementById('completionPercent');
+        const bElement = document.getElementById('completionBar');
+        const banner = document.getElementById('profileWarning');
+
+        if (pElement) pElement.innerText = percent + '%';
+
+        if (banner && window.innerWidth >= 768) {
+            setTimeout(() => {
+                banner.style.display = 'block';
+                if (bElement) {
+                    setTimeout(() => { bElement.style.width = percent + '%'; }, 200);
+                }
+            }, 800);
+        }
+    });
+</script>
+{% endif %}
+{% endif %}
+
+<aside class="sidebar-premium" id="mainSidebar">
+    <!-- Mobile close button -->
+    <button class="sidebar-mobile-close" id="sidebarCloseBtn" title="Close Menu" aria-label="Close Sidebar">
+        <i class="bi bi-x-lg"></i>
+    </button>
+    <div>
+        <div class="px-4 py-2"></div>
+
+        <nav class="sidebar-nav">
+            <a href="/" class="sidebar-btn {% if request.path == '/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-house-door"></i></div>
+                <span>Home</span>
+                <div class="active-indicator"></div>
+            </a>
+            {% if request.session.role == 'politician_staff' and 'photographer' in request.session.module_permissions  %}
+             <a href="/photographer-dashboard/"
+                class="sidebar-btn {% if request.path == '/photographer-dashboard/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-camera"></i></div>
+                <span>Photos</span>
+                <div class="active-indicator"></div>
+            </a>
+            {% else %}
+
+            <a href="/request_appointment/"
+                class="sidebar-btn {% if request.path == '/request_appointment/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-calendar2-plus"></i></div>
+                <span>Request Appointment</span>
+                <div class="active-indicator"></div>
+            </a>
+
+            <a href="/my-appointments/"
+                class="sidebar-btn {% if request.path == '/my-appointments/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-calendar2-check"></i></div>
+                <span>My Appointments</span>
+                <div class="active-indicator"></div>
+            </a>
+
+            <a href="/new_complaint/"
+                class="sidebar-btn {% if request.path == '/new_complaint/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-exclamation-circle"></i></div>
+                <span>New Complaint</span>
+                <div class="active-indicator"></div>
+            </a>
+
+            <a href="/my_complaints/"
+                class="sidebar-btn {% if request.path == '/my_complaints/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-journal-text"></i></div>
+                <span>My Complaints</span>
+                <div class="active-indicator"></div>
+            </a>
+
+            <a href="/new_suggestion/"
+                class="sidebar-btn {% if request.path == '/new_suggestion/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-lightbulb"></i></div>
+                <span>New Suggestion</span>
+                <div class="active-indicator"></div>
+            </a>
+
+            <a href="/my_suggestion/"
+                class="sidebar-btn {% if request.path == '/my_suggestion/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-journal-text"></i></div>
+                <span>My Suggestions</span>
+                <div class="active-indicator"></div>
+            </a>
+            <a href="/request-invitation/"
+                class="sidebar-btn {% if request.path == '/request-invitation/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-envelope-plus"></i></div>
+                <span>New Invitations</span>
+                <div class="active-indicator"></div>
+            </a>
+            <a href="/my-invitations/"
+                class="sidebar-btn {% if request.path == '/my-invitations/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-envelope"></i></div>
+                <span>My Invitations</span>
+                <div class="active-indicator"></div>
+            </a>
+
+             <a href="/photographer-dashboard/"
+                class="sidebar-btn {% if request.path == '/photographer-dashboard/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-camera"></i></div>
+                <span>Photos</span>
+                <div class="active-indicator"></div>
+            </a>
+
+            <a href="/contact_us/" class="sidebar-btn {% if request.path == '/contact_us/' %}active{% endif %}">
+                <div class="icon-wrapper"><i class="bi bi-telephone"></i></div>
+                <span>Contact Us</span>
+                <div class="active-indicator"></div>
+            </a>
+            {% endif %}
+        </nav>
+    </div>
+
+    <div class="pb-4">
+        <!-- System Health Pulse -->
+        <div class="system-pulse-card mb-4">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <span
+                    style="font-size: 9px; font-weight: 900; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.2em;">Protocol</span>
+                <div class="d-flex align-items-center gap-2">
+                    <div
+                        style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);">
+                    </div>
+                    <span
+                        style="font-size: 9px; font-weight: 900; color: #10b981; text-transform: uppercase;">Active</span>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-3">
+                <div class="position-relative" style="width: 54px; height: 54px;">
+                    <svg viewBox="0 0 36 36" style="width: 54px; height: 54px; transform: rotate(-90deg);">
+                        <circle cx="18" cy="18" r="16" fill="none" stroke="#f1f5f9" stroke-width="3" />
+                        <circle cx="18" cy="18" r="16" fill="none" stroke="var(--theme-primary)" stroke-width="3"
+                            stroke-dasharray="82, 100" stroke-linecap="round"
+                            style="transition: stroke-dasharray 0.6s ease; filter: drop-shadow(0 0 4px var(--gold-glow));" />
+                    </svg>
+                    <div class="position-absolute top-50 start-50 translate-middle"
+                        style="font-size: 11px; font-weight: 800; color: #0f172a;">
+                        82%
+                    </div>
+                </div>
+                <div>
+                    <div style="font-size: 11px; font-weight: 700; color: #0f172a; margin-bottom: 1px;">System Load
+                    </div>
+                    <div
+                        style="font-size: 9px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">
+                        Operational</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="px-4 pb-4">
+        <a href="/logout/" class="sidebar-btn text-danger border-0">
+            <div class="icon-wrapper"><i class="bi bi-box-arrow-right text-danger"></i></div>
+            <span>Logout</span>
+        </a>
+    </div>
+</aside>
+<div class="sidebar-backdrop"></div>
+
+
+{% if request.session.user_id %}
+<div class="modal fade" id="profileModal">
+    <div class="modal-dialog modal-xl modal-dialog-centered" style="max-width:860px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius:20px; overflow:hidden;">
+            <form method="POST" action="/update-profile/" enctype="multipart/form-data"
+                onsubmit="enableDisabledFields(this)">
+                {% csrf_token %}
+
+                <div class="d-flex" style="min-height:520px;">
+
+                    <!-- ===== SIDEBAR ===== -->
+                    <div class="pm-sidebar">
+
+                        <!-- Avatar -->
+                        <div class="pm-avatar-wrap">
+                            <img id="profilePreview"
+                                src="{{ request.session.profile_photo|default:'/static/images/default_user.png' }}"
+                                class="pm-avatar" alt="Profile">
+                            <label class="pm-camera-btn" title="Change photo">
+                                <i class="fas fa-camera"></i>
+                                <input type="file" name="profile_photo" hidden accept="image/*"
+                                    onchange="previewImage(event)">
+                            </label>
+                        </div>
+
+                        <div class="text-center" style="margin-top: -0.5rem;">
+                            <div class="mb-1">
+                                <img id="selectedBadgeIcon" src="{% static 'images/bronze.png' %}"
+                                    style="width: 32px; height: 32px; object-fit: contain;" title="Active Badge">
+                            </div>
+                            <div class="pm-username">{{ request.session.user.first_name }} {{ request.session.user.last_name }}</div>
+                            <div class="pm-role" style="margin-top: 0;">{{ request.session.user.email }}</div>
+                        </div>
+
+                        <!-- Tab Nav -->
+                        <nav class="pm-nav">
+                            <button type="button" class="pm-nav-btn active" onclick="pmTab(this,'pm-personal')">
+                                <i class="bi bi-person"></i> Personal
+                            </button>
+                            <button type="button" class="pm-nav-btn" onclick="pmTab(this,'pm-address')">
+                                <i class="bi bi-geo-alt"></i> Address
+                            </button>
+                            <button type="button" class="pm-nav-btn" onclick="pmTab(this,'pm-professional')">
+                                <i class="bi bi-briefcase"></i> Professional
+                            </button>
+                            <button type="button" class="pm-nav-btn" onclick="pmTab(this,'pm-designation')">
+                                <i class="bi bi-person-badge"></i> Designation
+                            </button>
+                            <button type="button" class="pm-nav-btn" onclick="pmTab(this,'pm-social')">
+                                <i class="bi bi-share"></i> Social Media
+                            </button>
+                            <button type="button" class="pm-nav-btn" onclick="pmTab(this,'pm-badges')">
+                                <i class="bi bi-patch-check"></i> Badges & Rewards
+                            </button>
+                        </nav>
+
+                        <!-- Close -->
+                        <button type="button" class="btn btn-sm mt-auto" data-bs-dismiss="modal"
+                            style="background:rgba(255,255,255,0.1);color:#fff;border:none;border-radius:8px;width:100%;">
+                            <i class="bi bi-x-lg me-1"></i> Close
+                        </button>
+                    </div>
+
+                    <!-- ===== CONTENT PANEL ===== -->
+                    <div class="d-flex flex-column flex-grow-1">
+                        <div class="pm-body">
+
+                            <!-- TAB: Personal -->
+                            <div class="pm-tab active" id="pm-personal">
+                                <div class="pm-section-title"><i class="bi bi-person me-2"></i>Personal Information
+                                </div>
+                                <div class="pm-card">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label">Full Name</label>
+                                            <input type="text" name="full_name" class="form-control"
+                                                placeholder="Enter full name"
+                                                value="{{ request.session.user.first_name }} {{ request.session.user.last_name }}"
+                                                required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Date of Birth</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-calendar3 input-icon-left"></i>
+                                                <input type="date" name="dob" class="input-premium-new"
+                                                    value="{{ request.session.user.dob }}">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Gender</label>
+                                            <div class="input-wrapper">
+                                                <i class="fa-solid fa-venus-mars input-icon-left"
+                                                    style="color:var(--gold-dark); font-size:1rem; position:absolute; left:1rem; top:50%; transform:translateY(-50%); z-index:5;"></i>
+                                                <select name="gender" class="input-premium-new"
+                                                    style="padding-left: 2.5rem;">
+                                                    <option value="">Select Gender</option>
+                                                    <option value="Male" {% if request.session.user.gender == 'Male' %}selected{% endif %}>Male</option>
+                                                    <option value="Female" {% if request.session.user.gender == 'Female' %}selected{% endif %}>Female</option>
+                                                    <option value="Other" {% if request.session.user.gender == 'Other' %}selected{% endif %}>Other</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Email</label>
+                                            <input type="email" name="email" class="form-control"
+                                                placeholder="Enter email" value="{{ request.session.user.email }}"
+                                                required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Mobile <span
+                                                    style="font-size:10px;color:#94a3b8;font-weight:400;">(Verify)</span></label>
+                                            <input type="text" name="contact_no" class="form-control"
+                                                placeholder="10 digit mobile" pattern="[0-9]{10}" maxlength="10"
+                                                value="{{ request.session.user.contact_no }}" required>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Aadhaar Number</label>
+                                            <input type="text" name="aadhaar_no" class="form-control"
+                                                placeholder="12-digit Aadhaar" maxlength="12" inputmode="numeric"
+                                                value="{{ request.session.user.aadhaar_no }}"
+                                                oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,12)">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label">Marital Status</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-heart-fill input-icon-left"></i>
+                                                <select name="marital_status" class="input-premium-new">
+                                                    <option value="">Select</option>
+                                                    <option value="married" {% if request.session.user.marital_status == 'married' %}selected{% endif %}>Married</option>
+                                                    <option value="unmarried" {% if request.session.user.marital_status == 'unmarried' %}selected{% endif %}>Unmarried</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: Address -->
+                            <div class="pm-tab" id="pm-address">
+                                <div class="pm-section-title"><i class="bi bi-geo-alt me-2"></i>Address Details</div>
+
+                                <!-- Permanent Address Section -->
+                                <div class="pm-card mb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h6 class="fw-bold mb-0" style="color: var(--theme-primary); font-size: 14px;">
+                                            <i class="bi bi-house-door me-2"></i>Permanent Address
+                                        </h6>
+                                    </div>
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <label class="form-label">Full Address</label>
+                                            <textarea name="perm_address" id="perm_address" class="form-control"
+                                                rows="2"
+                                                placeholder="Enter Full address">{{ request.session.user.perm_address|default:request.session.user.address }}</textarea>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">State</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-map input-icon-left"></i>
+                                                <select name="perm_state" id="perm_state" class="input-premium-new"
+                                                    data-selected="{{ request.session.user.perm_state|default:request.session.user.state }}"
+                                                    onchange="handleProfileStateChange('perm')">
+                                                    <option value="">Select State</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">District</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-geo-alt input-icon-left"></i>
+                                                <select name="perm_district" id="perm_district"
+                                                    class="input-premium-new"
+                                                    data-selected="{{ request.session.user.perm_district|default:request.session.user.district }}">
+                                                    <option value="">Select District</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Pin Code</label>
+                                            <input class="form-control" name="perm_pin_code" id="perm_pin_code"
+                                                placeholder="6 digits" type="text" maxlength="6" inputmode="numeric"
+                                                value="{{ request.session.user.perm_pin_code|default:request.session.user.pin_code }}"
+                                                oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)">
+                                        </div>
+                                        <div class="col-md-6 d-none" id="permParliamentaryConstituencyWrap">
+                                            <label class="form-label"
+                                                id="permParliamentaryConstituencyLabel">Parliamentary
+                                                Constituency</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-geo-alt input-icon-left"></i>
+                                                <select name="perm_parliamentary_constituency"
+                                                    id="perm_parliamentary_constituency" class="input-premium-new"
+                                                    data-selected="{{ request.session.user.parliamentary_constituency|default:'' }}">
+                                                    <option value="">Select Parliamentary Constituency</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 d-none" id="permAssemblyConstituencyWrap">
+                                            <label class="form-label" id="permAssemblyConstituencyLabel">Assembly
+                                                Constituency</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-geo-alt input-icon-left"></i>
+                                                <select name="perm_assembly_constituency"
+                                                    id="perm_assembly_constituency" class="input-premium-new"
+                                                    data-selected="{{ request.session.user.assembly_constituency|default:'' }}">
+                                                    <option value="">Select Assembly Constituency</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Temporary Address Section -->
+                                <div class="pm-card">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h6 class="fw-bold mb-0" style="color: var(--theme-primary); font-size: 14px;">
+                                            <i class="bi bi-geo-fill me-2"></i>Present Address
+                                        </h6>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="sameAsPermanent"
+                                                onchange="syncAddresses()">
+                                            <label class="form-check-label" for="sameAsPermanent"
+                                                style="font-size: 11px; font-weight: 600; color: #64748b;">
+                                                Same as Permanent
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="row g-3" id="tempAddressFields">
+                                        <div class="col-12">
+                                            <label class="form-label">Full Address</label>
+                                            <textarea name="temp_address" id="temp_address" class="form-control"
+                                                rows="2"
+                                                placeholder="Enter Full Address">{{ request.session.user.temp_address }}</textarea>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">State</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-map input-icon-left"></i>
+                                                <select name="temp_state" id="temp_state" class="input-premium-new"
+                                                    data-selected="{{ request.session.user.temp_state }}"
+                                                    onchange="handleProfileStateChange('temp')">
+                                                    <option value="">Select State</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">District</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-geo-alt input-icon-left"></i>
+                                                <select name="temp_district" id="temp_district"
+                                                    class="input-premium-new"
+                                                    data-selected="{{ request.session.user.temp_district }}">
+                                                    <option value="">Select District</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label">Pin Code</label>
+                                            <input class="form-control" name="temp_pin_code" id="temp_pin_code"
+                                                placeholder="6 digits" type="text" maxlength="6" inputmode="numeric"
+                                                value="{{ request.session.user.temp_pin_code }}"
+                                                oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,6)">
+                                        </div>
+                                        <div class="col-md-6 d-none" id="tempParliamentaryConstituencyWrap">
+                                            <label class="form-label"
+                                                id="tempParliamentaryConstituencyLabel">Parliamentary
+                                                Constituency</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-geo-alt input-icon-left"></i>
+                                                <select name="temp_parliamentary_constituency"
+                                                    id="temp_parliamentary_constituency" class="input-premium-new"
+                                                    data-selected="{{ request.session.user.temp_parliamentary_constituency|default:'' }}">
+                                                    <option value="">Select Parliamentary Constituency</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 d-none" id="tempAssemblyConstituencyWrap">
+                                            <label class="form-label" id="tempAssemblyConstituencyLabel">Assembly
+                                                Constituency</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-geo-alt input-icon-left"></i>
+                                                <select name="temp_assembly_constituency"
+                                                    id="temp_assembly_constituency" class="input-premium-new"
+                                                    data-selected="{{ request.session.user.temp_assembly_constituency|default:'' }}">
+                                                    <option value="">Select Assembly Constituency</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: Professional -->
+                            <div class="pm-tab" id="pm-professional">
+                                <div class="pm-section-title"><i class="bi bi-briefcase me-2"></i>Professional Details
+                                </div>
+                                <div class="pm-card">
+                                    <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label">Education</label>
+                                            <div class="input-wrapper">
+                                                <i class="bi bi-mortarboard input-icon-left"></i>
+                                                <select name="education" class="input-premium-new">
+                                                    <option value="">Select Education</option>
+                                                    <option value="below_10th" {% if request.session.user.education == 'below_10th' %}selected{% endif %}>Below 10th</option>
+                                                    <option value="10th" {% if request.session.user.education == '10th' %}selected{% endif %}>10th</option>
+                                                    <option value="12th" {% if request.session.user.education == '12th' %}selected{% endif %}>12th</option>
+                                                    <option value="graduate" {% if request.session.user.education == 'graduate' %}selected{% endif %}>Graduate</option>
+                                                    <option value="post_graduate" {% if request.session.user.education == 'post_graduate' %}selected{% endif %}>Post Graduate</option>
+                                                    <option value="other" {% if request.session.user.education == 'other' %}selected{% endif %}>Other</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Languages Known</label>
+                                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                                <label
+                                                    class="pm-lang-pill {% if request.session.user.lang_hindi %}checked{% endif %}">
+                                                    <input type="checkbox" name="lang_hindi" {% if request.session.user.lang_hindi %}checked{% endif %}
+                                                        onchange="this.closest('.pm-lang-pill').classList.toggle('checked',this.checked)">
+                                                    <i class="bi bi-translate"></i> Hindi
+                                                </label>
+                                                <label
+                                                    class="pm-lang-pill {% if request.session.user.lang_english %}checked{% endif %}">
+                                                    <input type="checkbox" name="lang_english" {% if request.session.user.lang_english %}checked{% endif %}
+                                                        onchange="this.closest('.pm-lang-pill').classList.toggle('checked',this.checked)">
+                                                    <i class="bi bi-translate"></i> English
+                                                </label>
+                                                <label
+                                                    class="pm-lang-pill {% if request.session.user.lang_other %}checked{% endif %}">
+                                                    <input type="checkbox" name="lang_other" {% if request.session.user.lang_other %}checked{% endif %}
+                                                        onchange="this.closest('.pm-lang-pill').classList.toggle('checked',this.checked)">
+                                                    <i class="bi bi-plus-circle"></i> Other
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <label class="form-label">Profession <span
+                                                    style="font-size:10px;color:#94a3b8;font-weight:400;">(Select all
+                                                    that apply)</span></label>
+                                            <div class="d-flex flex-wrap gap-2 mt-1">
+                                                <label
+                                                    class="pm-chip {% if 'Agriculture' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Agriculture" {% if "Agriculture" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Agriculture
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Business' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Business" {% if "Business" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Business
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Doctor' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Doctor" {% if "Doctor" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Doctor
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Engineer' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Engineer" {% if "Engineer" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Engineer
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Government Employee' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Government Employee"
+                                                        {% if "Government Employee" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Govt. Employee
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Journalist' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Journalist" {% if "Journalist" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Journalist
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Lawyer' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Lawyer" {% if "Lawyer" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Lawyer
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Politician' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Politician" {% if "Politician" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Politician
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Social Worker' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Social Worker" {% if "Social Worker" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Social Worker
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Student' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Student" {% if "Student" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Student
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Teacher' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Teacher" {% if "Teacher" in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Teacher
+                                                </label>
+                                                <label
+                                                    class="pm-chip {% if 'Other' in request.session.user.profession %}checked{% endif %}">
+                                                    <input type="checkbox" name="profession" value="Other" {% if "Other"
+                                                        in request.session.user.profession %}checked{% endif %}
+                                                        onchange="this.closest('.pm-chip').classList.toggle('checked',this.checked)">
+                                                    Other
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: Designation -->
+                            <div class="pm-tab" id="pm-designation">
+                                <div class="pm-section-title"><i class="bi bi-person-badge me-2"></i>Designation & Party
+                                </div>
+                                <div class="pm-card mb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <div>
+                                            <h6 class="fw-bold mb-1"
+                                                style="color: var(--theme-primary); font-size: 14px;">Special Association</h6>
+                                            <p class="text-muted mb-0" style="font-size: 11px;">Are you associated with a political party or a working professional?</p>
+                                        </div>
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="hasAssociation"
+                                                name="has_association" {% if request.session.user.is_politician or request.session.user.is_professional %}checked{% endif %} onchange="toggleAssociationFields(this.checked)">
+                                        </div>
+                                    </div>
+
+                                    <div id="associationFields"
+                                        style="display: {% if request.session.user.is_politician or request.session.user.is_professional %}block{% else %}none{% endif %};">
+                                        
+                                        <h6 class="fw-bold mb-3 mt-2" style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Political Details</h6>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Political Party</label>
+                                                <div class="input-wrapper">
+                                                    <i class="bi bi-bank input-icon-left"></i>
+                                                    <select name="party_name" id="party_name" class="input-premium-new" data-selected="{{ request.session.user.party_name }}">
+                                                        <option value="">Select Party</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Designation in Party</label>
+                                                <input type="text" name="party_designation" class="form-control"
+                                                    placeholder="e.g. District President, Secretary, Karyakarta..."
+                                                    value="{{ request.session.user.party_designation }}">
+                                            </div>
+                                        </div>
+
+                                        <hr class="my-4" style="border-color: #e2e8f0;">
+
+                                        <h6 class="fw-bold mb-3" style="font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Professional Details</h6>
+                                        <div class="row g-3">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Professional Domain</label>
+                                                <div class="input-wrapper">
+                                                    <i class="bi bi-briefcase input-icon-left"></i>
+                                                    <input type="text" name="professional_domain" class="input-premium-new"
+                                                        placeholder="e.g. IT, Healthcare, Law, Business..."
+                                                        value="{{ request.session.user.professional_domain }}">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Designation</label>
+                                                <input type="text" name="professional_designation" class="form-control"
+                                                    placeholder="e.g. Software Engineer, Manager, Director..."
+                                                    value="{{ request.session.user.professional_designation }}">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div id="normalUserMessage" class="mt-4 p-3 text-center"
+                                        style="display: {% if request.session.user.is_politician or request.session.user.is_professional %}none{% else %}block{% endif %}; background: #f8fafc; border-radius: 12px; border: 1px dashed #e2e8f0;">
+                                        <i class="bi bi-person-check text-muted mb-2" style="font-size: 24px;"></i>
+                                        <p class="text-muted small mb-0">You are currently listed as a <strong>Normal
+                                                Citizen</strong> with no special affiliations.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: Social Media -->
+                            <div class="pm-tab" id="pm-social">
+                                <div class="pm-section-title"><i class="bi bi-share me-2"></i>Social Media Profiles
+                                </div>
+                                <div class="pm-card">
+                                    <div class="pm-social-item">
+                                        <div class="pm-social-icon" style="background:#e1306c;"><i
+                                                class="bi bi-instagram"></i></div>
+                                        <input type="url" name="social_instagram" placeholder="Instagram profile URL"
+                                            value="{{ request.session.user.social_instagram }}">
+                                    </div>
+                                    <div class="pm-social-item">
+                                        <div class="pm-social-icon" style="background:#000;"><i
+                                                class="bi bi-twitter-x"></i></div>
+                                        <input type="url" name="social_x" placeholder="X (Twitter) profile URL"
+                                            value="{{ request.session.user.social_x }}">
+                                    </div>
+                                    <div class="pm-social-item">
+                                        <div class="pm-social-icon" style="background:#1877f2;"><i
+                                                class="bi bi-facebook"></i></div>
+                                        <input type="url" name="social_facebook" placeholder="Facebook profile URL"
+                                            value="{{ request.session.user.social_facebook }}">
+                                    </div>
+                                    <div class="pm-social-item">
+                                        <div class="pm-social-icon" style="background:#0a66c2;"><i
+                                                class="bi bi-linkedin"></i></div>
+                                        <input type="url" name="social_linkedin" placeholder="LinkedIn profile URL"
+                                            value="{{ request.session.user.social_linkedin }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- TAB: Badges & Rewards -->
+                            <div class="pm-tab" id="pm-badges">
+                                <div class="pm-section-title"><i class="bi bi-patch-check me-2"></i>Badges &
+                                    Verifications</div>
+                                <div class="row g-3">
+                                    <!-- Bronze Badge (Unlocked First) -->
+                                    <div class="col-md-6">
+                                        <div class="pm-card text-center py-4 h-100 position-relative"
+                                            style="border-color: #cd7f32; background: #fffdf5;">
+                                            <div class="position-absolute top-0 end-0 m-2">
+                                                <span class="badge bg-success rounded-pill"
+                                                    style="font-size: 8px;">UNLOCKED</span>
+                                            </div>
+                                            <img src="{% static 'images/bronze.png' %}"
+                                                style="width: 70px; margin-bottom: 1rem; filter: drop-shadow(0 4px 8px rgba(205, 127, 50, 0.3));"
+                                                alt="Bronze Badge">
+                                            <h6 class="fw-black text-slate-900 mb-1">Bronze Contributor</h6>
+                                            <p class="text-slate-500 small mb-3 px-3">Standard membership badge awarded
+                                                for joining the platform.</p>
+                                            <button type="button" class="btn btn-sm px-4 py-2 rounded-pill fw-bold"
+                                                onclick="selectBadge('{% static 'images/bronze.png' %}', this)"
+                                                style="background:#cd7f32; color:#fff; border:none; font-size: 11px;">
+                                                <i class="bi bi-check-circle-fill me-1"></i> Active Badge
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Silver Badge (Second) -->
+                                    <div class="col-md-6">
+                                        <div class="pm-card text-center py-4 h-100 position-relative grayscale-locked"
+                                            style="background: #fafafa; border-style: dashed;">
+                                            <div class="position-absolute top-0 end-0 m-2">
+                                                <i class="bi bi-lock-fill text-muted" style="font-size: 14px;"></i>
+                                            </div>
+                                            <img src="{% static 'images/silver.png' %}"
+                                                style="width: 70px; margin-bottom: 1rem;" alt="Silver Badge">
+                                            <h6 class="text-slate-900 fw-bold mb-1">Silver Shield</h6>
+                                            <p class="text-slate-500 small mb-3 px-3">Unlock by completing 10 official
+                                                appointments.</p>
+                                            <div class="px-4 w-100">
+                                                <div class="progress"
+                                                    style="height: 6px; border-radius: 10px; background: #e2e8f0;">
+                                                    <div class="progress-bar"
+                                                        style="width: 40%; background: #94a3b8; border-radius: 10px;">
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between mt-1"
+                                                    style="font-size: 9px; font-weight: 700;">
+                                                    <span class="text-slate-400">PROGRESS</span>
+                                                    <span class="text-slate-500">4/10</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Gold Badge (Third) -->
+                                    <div class="col-md-6">
+                                        <div class="pm-card text-center py-4 h-100 position-relative grayscale-locked"
+                                            style="background: #fafafa; border-style: dashed;">
+                                            <div class="position-absolute top-0 end-0 m-2">
+                                                <i class="bi bi-lock-fill text-muted" style="font-size: 14px;"></i>
+                                            </div>
+                                            <img src="{% static 'images/pure_gold.png' %}"
+                                                style="width: 70px; margin-bottom: 1rem;" alt="Gold Badge">
+                                            <h6 class="text-slate-900 fw-bold mb-1">Elite Gold Tier</h6>
+                                            <p class="text-slate-500 small mb-3 px-3">Submit 20 suggestions to reach the
+                                                highest executive tier.</p>
+                                            <div class="px-4 w-100">
+                                                <div class="progress"
+                                                    style="height: 6px; border-radius: 10px; background: #e2e8f0;">
+                                                    <div class="progress-bar"
+                                                        style="width: 15%; background: #94a3b8; border-radius: 10px;">
+                                                    </div>
+                                                </div>
+                                                <div class="d-flex justify-content-between mt-1"
+                                                    style="font-size: 9px; font-weight: 700;">
+                                                    <span class="text-slate-400">PROGRESS</span>
+                                                    <span class="text-slate-500">3/20</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Future Badge Placeholder -->
+                                    <div class="col-md-6">
+                                        <div class="pm-card text-center py-4 h-100 position-relative"
+                                            style="background: #fafafa; border-style: dashed;">
+                                            <div class="position-absolute top-0 end-0 m-2">
+                                                <i class="bi bi-stars text-gold opacity-50"
+                                                    style="font-size: 14px;"></i>
+                                            </div>
+                                            <div class="badge-icon-wrap mb-2 opacity-25">
+                                                <i class="bi bi-trophy text-slate-400" style="font-size: 40px;"></i>
+                                            </div>
+                                            <h6 class="text-slate-400 fw-bold mb-1">Legendary Tier</h6>
+                                            <p class="text-slate-400 small mb-0 px-3">Reserved for the top 1% of active
+                                                citizens.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- FOOTER -->
+                        <div class="pm-footer">
+                            <button type="button" class="btn btn-light px-4 rounded-3"
+                                data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn px-4 rounded-3 fw-semibold"
+                                style="background:var(--theme-primary);color:#fff;border:none;">
+                                <i class="bi bi-check2-circle me-1"></i> Save
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function pmTab(btn, tabId) {
+        document.querySelectorAll('#profileModal .pm-nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#profileModal .pm-tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(tabId).classList.add('active');
+        if (tabId === 'pm-address' && typeof initProfileAddressLookups === 'function') {
+            setTimeout(initProfileAddressLookups, 50);
+        }
+    }
+
+    function selectBadge(imgSrc, btn) {
+        // Update sidebar icon
+        const sidebarIcon = document.getElementById('selectedBadgeIcon');
+        if (sidebarIcon) {
+            sidebarIcon.src = imgSrc;
+            sidebarIcon.classList.add('animate__animated', 'animate__bounceIn');
+            setTimeout(() => sidebarIcon.classList.remove('animate__animated', 'animate__bounceIn'), 1000);
+        }
+
+        // Update button states in the tab
+        document.querySelectorAll('#pm-badges button').forEach(b => {
+            b.innerHTML = '<i class="bi bi-check-circle me-1"></i> Use This Badge';
+            b.style.opacity = '0.7';
+        });
+
+        btn.innerHTML = '<i class="bi bi-check-circle-fill me-1"></i> Active Badge';
+        btn.style.opacity = '1';
+    }
+
+    function syncAddresses() {
+        const checkbox = document.getElementById('sameAsPermanent');
+        const fields = ['address', 'state', 'pin_code'];
+
+        if (checkbox.checked) {
+            fields.forEach(f => {
+                const perm = document.getElementById('perm_' + f);
+                const temp = document.getElementById('temp_' + f);
+                if (perm && temp) {
+                    temp.value = perm.value;
+                    temp.readOnly = true;
+                    if (temp.tagName === 'SELECT') temp.disabled = true;
+                }
+            });
+            const permDistrict = document.getElementById('perm_district');
+            const tempDistrict = document.getElementById('temp_district');
+            if (permDistrict && tempDistrict) {
+                tempDistrict.setAttribute('data-selected', permDistrict.value);
+                if (typeof updateProfileDistricts === 'function') {
+                    updateProfileDistricts('temp');
+                }
+                tempDistrict.value = permDistrict.value;
+                tempDistrict.disabled = true;
+            }
+
+            const constTypes = ['parliamentary_constituency', 'assembly_constituency'];
+            constTypes.forEach(ct => {
+                const pSelect = document.getElementById('perm_' + ct);
+                const tSelect = document.getElementById('temp_' + ct);
+                if (pSelect && tSelect) {
+                    tSelect.setAttribute('data-selected', pSelect.value);
+                    tSelect.disabled = true;
+                }
+            });
+            if (typeof loadProfileConstituencies === 'function') {
+                loadProfileConstituencies('temp');
+            }
+            $('#profileModal select').trigger('updateCustom');
+
+        } else {
+            fields.forEach(f => {
+                const temp = document.getElementById('temp_' + f);
+                if (temp) {
+                    temp.readOnly = false;
+                    if (temp.tagName === 'SELECT') temp.disabled = false;
+                }
+            });
+            const tempDistrict = document.getElementById('temp_district');
+            if (tempDistrict) tempDistrict.disabled = false;
+
+            const constTypes = ['parliamentary_constituency', 'assembly_constituency'];
+            constTypes.forEach(ct => {
+                const tSelect = document.getElementById('temp_' + ct);
+                if (tSelect) tSelect.disabled = false;
+            });
+        }
+    }
+
+    function toggleAssociationFields(checked) {
+        const fields = document.getElementById('associationFields');
+        const message = document.getElementById('normalUserMessage');
+        if (checked) {
+            fields.style.display = 'block';
+            if (message) message.style.display = 'none';
+        } else {
+            fields.style.display = 'none';
+            if (message) message.style.display = 'block';
+        }
+    }
+
+    function enableDisabledFields(form) {
+        const disabledElements = form.querySelectorAll(':disabled');
+        disabledElements.forEach(el => el.disabled = false);
+        
+        // Ensure all custom-dropdown selects are enabled for submission
+        form.querySelectorAll('select.select-hidden').forEach(sel => {
+            sel.disabled = false;
+        });
+    }
+
+    function bindPremiumDropdownEvents(selectEl, triggerEl, menuEl) {
+        if (!selectEl || !triggerEl || !menuEl) return;
+        
+        $(triggerEl).off('click').on('click mousedown', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            
+            if (e.type === 'mousedown') {
+                const wasOpen = $(menuEl).hasClass('show');
+                $('.custom-select-menu').not(menuEl).removeClass('show');
+                $('.custom-select-trigger').not(triggerEl).removeClass('active');
+                
+                if (wasOpen) {
+                    $(menuEl).removeClass('show');
+                    $(triggerEl).removeClass('active');
+                } else {
+                    $(menuEl).addClass('show');
+                    $(triggerEl).addClass('active');
+                }
+            }
+        });
+
+        $(menuEl).off('click', '.custom-select-item').on('click mousedown', '.custom-select-item', function(e) {
+            e.stopPropagation();
+            e.preventDefault();
+            
+            if (e.type === 'mousedown') {
+                const val = $(this).attr('data-value');
+                const text = $(this).text();
+                $(selectEl).val(val).trigger('change');
+                if (selectEl[0] || selectEl) {
+                    const el = selectEl[0] || selectEl;
+                    el.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                $(triggerEl).find('.custom-select-selected-text').text(text);
+                $(menuEl).find('.custom-select-item').removeClass('selected');
+                $(this).addClass('selected');
+                $(menuEl).removeClass('show');
+                $(triggerEl).removeClass('active');
+            }
+        });
+    }
+
+    window.initFPMonthSelect = function(instance) {
+        if (typeof convertSelectToCustomDropdown !== 'function') return;
+        setTimeout(function() {
+            const oldMenus = instance.calendarContainer.querySelectorAll('.custom-select-menu');
+            oldMenus.forEach(m => m.remove());
+            const oldTriggers = instance.calendarContainer.querySelectorAll('.custom-select-trigger');
+            oldTriggers.forEach(t => t.remove());
+            const oldYearSelects = instance.calendarContainer.querySelectorAll('.flatpickr-yearDropdown-years');
+            oldYearSelects.forEach(s => s.remove());
+
+            const monthSelect = instance.calendarContainer.querySelector('.flatpickr-monthDropdown-months');
+            if (monthSelect) {
+                monthSelect.classList.remove('select-hidden');
+                if (!monthSelect.id) {
+                    monthSelect.id = 'fp-month-select-' + Math.random().toString(36).substr(2, 9);
+                }
+                convertSelectToCustomDropdown(monthSelect);
+                
+                const trigger = monthSelect.nextElementSibling;
+                const menu = instance.calendarContainer.querySelector('.custom-select-menu');
+                
+                if (trigger && menu) {
+                    if (menu.parentNode !== instance.calendarContainer) {
+                        instance.calendarContainer.appendChild(menu);
+                    }
+                    bindPremiumDropdownEvents(monthSelect, trigger, menu);
+                }
+            }
+
+            const yearInputWrapper = instance.calendarContainer.querySelector('.numInputWrapper');
+            if (yearInputWrapper) {
+                const yearSelect = document.createElement('select');
+                yearSelect.className = 'flatpickr-yearDropdown-years';
+                yearSelect.id = 'fp-year-select-' + Math.random().toString(36).substr(2, 9);
+
+                const currentYear = new Date().getFullYear();
+                let startYear = currentYear - 15;
+                let endYear = currentYear + 15;
+
+                if (instance.element) {
+                    const name = (instance.element.name || "").toLowerCase();
+                    const id = (instance.element.id || "").toLowerCase();
+                    if (name.includes('dob') || name.includes('birth') || name.includes('marriage') || 
+                        id.includes('dob') || id.includes('birth') || id.includes('marriage')) {
+                        startYear = currentYear - 80;
+                        endYear = currentYear + 5;
+                    }
+                }
+
+                for (let y = startYear; y <= endYear; y++) {
+                    const option = document.createElement('option');
+                    option.value = y;
+                    option.textContent = y;
+                    if (y === instance.currentYear) {
+                        option.selected = true;
+                    }
+                    yearSelect.appendChild(option);
+                }
+
+                yearInputWrapper.style.display = 'none';
+                yearInputWrapper.parentNode.insertBefore(yearSelect, yearInputWrapper.nextSibling);
+
+                yearSelect.addEventListener('change', function() {
+                    instance.changeYear(parseInt(this.value));
+                });
+                
+                convertSelectToCustomDropdown(yearSelect);
+                
+                setTimeout(() => {
+                    const trigger = yearSelect.nextElementSibling;
+                    const menus = instance.calendarContainer.querySelectorAll('.custom-select-menu');
+                    menus.forEach(m => {
+                        if (m.parentNode !== instance.calendarContainer) {
+                            instance.calendarContainer.appendChild(m);
+                        }
+                    });
+                    
+                    if (trigger) {
+                        const yearMenu = instance.calendarContainer.querySelectorAll('.custom-select-menu')[1] || 
+                                         instance.calendarContainer.querySelector('.custom-select-menu:last-of-type');
+                        if (yearMenu) {
+                            bindPremiumDropdownEvents(yearSelect, trigger, yearMenu);
+                        }
+                    }
+                }, 20);
+            }
+        }, 10);
+    };
+
+    function initFlatpickr() {
+        if (typeof flatpickr !== 'undefined') {
+            const dateOpts = {
+                dateFormat: 'Y-m-d',
+                altInput: true,
+                altFormat: 'd / m / Y',
+                allowInput: true,
+                disableMobile: true,
+                onReady: function (selectedDates, dateStr, instance) {
+                    if (typeof initFPMonthSelect === "function") initFPMonthSelect(instance);
+                },
+                onMonthChange: function (selectedDates, dateStr, instance) {
+                    if (typeof initFPMonthSelect === "function") initFPMonthSelect(instance);
+                },
+                onYearChange: function (selectedDates, dateStr, instance) {
+                    if (typeof initFPMonthSelect === "function") initFPMonthSelect(instance);
+                }
+            };
+            const dobEl = document.querySelector('#profileModal input[name="dob"]');
+            if (dobEl) flatpickr(dobEl, dateOpts);
+        }
+    }
+
+    function convertSelectToCustomDropdown(selectEl) {
+        const $select = $(selectEl);
+        if (!$select.length) return;
+        if ($select.next('.custom-select-trigger').length) return;
+
+        $select.addClass('select-hidden');
+
+        const $trigger = $('<div class="custom-select-trigger" tabindex="0"></div>');
+        const $selectedText = $('<span class="custom-select-selected-text"></span>');
+        const $arrow = $('<i class="bi bi-chevron-down custom-dropdown-arrow"></i>');
+
+        const $siblingIcon = $select.siblings('.input-icon-left');
+        if ($siblingIcon.length) {
+            $trigger.append($siblingIcon);
+        }
+
+        $trigger.append($selectedText).append($arrow);
+        const $menu = $('<div class="custom-select-menu"></div>');
+
+        function rebuildMenu() {
+            $menu.empty();
+            const currentValue = $select.val();
+            $select.find('option').each(function () {
+                const val = $(this).val();
+                const text = $(this).text();
+                if (!val && !text) return;
+                const isSelected = String(val) === String(currentValue);
+                const $item = $(`<div class="custom-select-item" data-value="${val}">${text}</div>`);
+                if (isSelected) {
+                    $item.addClass('selected');
+                    $selectedText.text(text);
+                }
+                $menu.append($item);
+            });
+            if (!$selectedText.text()) {
+                const $firstOpt = $select.find('option').first();
+                if ($firstOpt.length) $selectedText.text($firstOpt.text());
+            }
+        }
+
+        rebuildMenu();
+        $select.after($menu);
+        $select.after($trigger);
+
+        $trigger.on('click', function (e) {
+            e.stopPropagation();
+            $('.custom-select-menu').not($menu).removeClass('show');
+            $('.custom-select-trigger').not($trigger).removeClass('active');
+            $('.z-index-active').removeClass('z-index-active');
+
+            rebuildMenu();
+            $trigger.toggleClass('active');
+            $menu.toggleClass('show');
+
+            if ($menu.hasClass('show')) {
+                $select.parents().slice(0, 5).addClass('z-index-active');
+            }
+        });
+
+        $menu.on('click', '.custom-select-item', function (e) {
+            e.stopPropagation();
+            const val = $(this).attr('data-value');
+            const text = $(this).text();
+            $select.val(val).trigger('change');
+            if ($select[0]) {
+                $select[0].dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            $selectedText.text(text);
+            $menu.find('.custom-select-item').removeClass('selected');
+            $(this).addClass('selected');
+            $menu.removeClass('show');
+            $trigger.removeClass('active');
+            $('.z-index-active').removeClass('z-index-active');
+        });
+
+        $trigger.on('keydown', function (e) {
+            if (e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                $trigger.click();
+            } else if (e.key === 'Escape') {
+                $menu.removeClass('show');
+                $trigger.removeClass('active');
+                $('.z-index-active').removeClass('z-index-active');
+            }
+        });
+
+        $select.on('change updateCustom', function () {
+            const val = $(this).val();
+            const text = $(this).find('option:selected').text();
+            $selectedText.text(text);
+            $menu.find('.custom-select-item').removeClass('selected');
+            $menu.find(`.custom-select-item[data-value="${val}"]`).addClass('selected');
+        });
+    }
+
+    function initAllCustomDropdowns() {
+        $('#profileModal select.input-premium-new').each(function () {
+            convertSelectToCustomDropdown(this);
+        });
+    }
+
+    $(document).on('click', function (e) {
+        if (!$(e.target).closest('.custom-select-trigger, .custom-select-menu').length) {
+            $('.custom-select-menu').removeClass('show');
+            $('.custom-select-trigger').removeClass('active');
+            $('.z-index-active').removeClass('z-index-active');
+        }
+    });
+
+    document.addEventListener('mousedown', function (e) {
+        if (!e.target.closest('.custom-select-trigger') && !e.target.closest('.custom-select-menu')) {
+            document.querySelectorAll('.custom-select-menu.show').forEach(m => m.classList.remove('show'));
+            document.querySelectorAll('.custom-select-trigger.active').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.z-index-active').forEach(el => el.classList.remove('z-index-active'));
+        }
+    }, true);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+    let profileStateDistrictData = [];
+    let profileAddressLookupsReady = false;
+
+    let profilePartyData = [];
+    let profilePartyLookupReady = false;
+
+    async function initProfilePartyLookup() {
+        if (profilePartyLookupReady) {
+            populateProfilePartyDropdown();
+            return;
+        }
+        try {
+            const res = await fetch('/get_all_parties');
+            const data = await res.json();
+            if (data.status) {
+                profilePartyData = data.parties || [];
+            }
+            profilePartyLookupReady = true;
+            populateProfilePartyDropdown();
+        } catch (err) {
+            console.warn('Could not load party lookup data', err);
+        }
+    }
+
+    function populateProfilePartyDropdown() {
+        const select = document.getElementById('party_name');
+        if (!select) return;
+        const selected = select.getAttribute('data-selected') || '';
+        select.innerHTML = '<option value="">Select Party</option>';
+        profilePartyData.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.abbreviation || p.name;
+            opt.textContent = p.name + (p.abbreviation ? ' (' + p.abbreviation + ')' : '');
+            select.appendChild(opt);
+        });
+        
+        // Add "Other" option at the end
+        const otherOpt = document.createElement('option');
+        otherOpt.value = 'Other';
+        otherOpt.textContent = 'Other';
+        select.appendChild(otherOpt);
+
+        // Set the saved value and sync with custom dropdown
+        if (selected) {
+            select.value = selected;
+        }
+        // Notify the custom dropdown to update its displayed text
+        $(select).trigger('updateCustom');
+    }
+
+    async function initProfileAddressLookups() {
+        if (profileAddressLookupsReady) {
+            populateProfileStateDropdown('perm');
+            populateProfileStateDropdown('temp');
+            updateProfileDistricts('perm');
+            updateProfileDistricts('temp');
+            loadProfileConstituencies('perm');
+            loadProfileConstituencies('temp');
+            return;
+        }
+
+        try {
+            const res = await fetch('/get_all_states/');
+            const data = await res.json();
+            if (data.status) {
+                profileStateDistrictData = data.states || [];
+            }
+            profileAddressLookupsReady = true;
+            populateProfileStateDropdown('perm');
+            populateProfileStateDropdown('temp');
+            updateProfileDistricts('perm');
+            updateProfileDistricts('temp');
+            loadProfileConstituencies('perm');
+            loadProfileConstituencies('temp');
+        } catch (err) {
+            console.warn('Could not load address lookup data', err);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        initProfileAddressLookups();
+        await initProfilePartyLookup();
+
+        const profileModal = document.getElementById('profileModal');
+        if (profileModal) {
+            profileModal.addEventListener('shown.bs.modal', async () => {
+                initProfileAddressLookups();
+                await initProfilePartyLookup();
+                initAllCustomDropdowns();
+            });
+        }
+
+        // Initialize flatpickr and custom dropdowns
+        initFlatpickr();
+        initAllCustomDropdowns();
+    });
+
+    function populateProfileStateDropdown(prefix) {
+        const stateEl = document.getElementById(prefix + '_state');
+        if (!stateEl || !profileStateDistrictData.length) return;
+
+        const savedState = stateEl.getAttribute('data-selected') || stateEl.value || '';
+        stateEl.innerHTML = '<option value="">Select State</option>';
+
+        profileStateDistrictData.forEach(entry => {
+            const opt = document.createElement('option');
+            opt.value = entry.name;
+            opt.textContent = entry.name;
+            opt.setAttribute('data-id', entry.id);
+            if (savedState && entry.name.toLowerCase() === savedState.toLowerCase().trim()) {
+                opt.selected = true;
+            }
+            stateEl.appendChild(opt);
+        });
+
+        if (savedState && !stateEl.value) {
+            const fallback = document.createElement('option');
+            fallback.value = savedState;
+            fallback.textContent = savedState;
+            fallback.selected = true;
+            stateEl.appendChild(fallback);
+        }
+
+        $(stateEl).trigger('updateCustom');
+    }
+
+    async function updateProfileDistricts(prefix) {
+        const stateEl = document.getElementById(prefix + '_state');
+        const districtEl = document.getElementById(prefix + '_district');
+        if (!stateEl || !districtEl) return;
+
+        const selectedState = stateEl.value;
+        const selectedDistrict = districtEl.getAttribute('data-selected') || '';
+        const selectedOption = stateEl.options[stateEl.selectedIndex];
+        const stateId = selectedOption ? selectedOption.getAttribute('data-id') : null;
+
+        districtEl.innerHTML = '<option value="">Select District</option>';
+        if (!selectedState || !stateId) return;
+
+        try {
+            const res = await fetch(`/get_all_districts/?state_id=${encodeURIComponent(stateId)}`);
+            const data = await res.json();
+
+            if (data.status && data.districts) {
+                let districtFound = false;
+                data.districts.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.name;
+                    opt.textContent = d.name;
+                    if (selectedDistrict && d.name.toLowerCase() === selectedDistrict.toLowerCase().trim()) {
+                        opt.selected = true;
+                        districtFound = true;
+                    }
+                    districtEl.appendChild(opt);
+                });
+
+                if (selectedDistrict && !districtFound) {
+                    const fallback = document.createElement('option');
+                    fallback.value = selectedDistrict;
+                    fallback.textContent = selectedDistrict;
+                    fallback.selected = true;
+                    districtEl.appendChild(fallback);
+                }
+            }
+        } catch (e) {
+            console.warn('Error fetching districts:', e);
+        }
+
+        if (districtEl.value) {
+            districtEl.setAttribute('data-selected', districtEl.value);
+        }
+
+        $(districtEl).trigger('updateCustom');
+    }
+
+    function getProfileStateCode(stateName) {
+        if (!profileConstituenciesData || !stateName) return '';
+        const found = profileConstituenciesData.states.find(
+            s => s.name.toLowerCase() === stateName.toLowerCase().trim()
+        );
+        return found ? found.code : '';
+    }
+
+    async function loadProfileConstituencies(prefix) {
+        if (!prefix) prefix = 'perm'; // Fallback for backwards compatibility
+        const stateEl = document.getElementById(prefix + '_state');
+        const parlWrap = document.getElementById(prefix + 'ParliamentaryConstituencyWrap');
+        const parlSelect = document.getElementById(prefix + '_parliamentary_constituency');
+        const asmbWrap = document.getElementById(prefix + 'AssemblyConstituencyWrap');
+        const asmbSelect = document.getElementById(prefix + '_assembly_constituency');
+
+        if (!stateEl || !parlWrap || !asmbWrap) return;
+
+        const stateName = stateEl.value;
+        const selectedOption = stateEl.options[stateEl.selectedIndex];
+        const stateId = selectedOption ? selectedOption.getAttribute('data-id') : null;
+
+        if (!stateName || !stateId) {
+            parlWrap.classList.add('d-none');
+            asmbWrap.classList.add('d-none');
+            return;
+        }
+
+        const parlSaved = parlSelect.getAttribute('data-selected') || '';
+        const asmbSaved = asmbSelect.getAttribute('data-selected') || '';
+
+        parlSelect.innerHTML = '<option value="">Select Parliamentary Constituency</option>';
+        asmbSelect.innerHTML = '<option value="">Select Assembly Constituency</option>';
+
+        try {
+            const [resLS, resMLA] = await Promise.all([
+                fetch(`/get_all_constituencies/?state_id=${encodeURIComponent(stateId)}&type=LS`),
+                fetch(`/get_all_constituencies/?state_id=${encodeURIComponent(stateId)}&type=MLA`)
+            ]);
+            const dataLS = await resLS.json();
+            const dataMLA = await resMLA.json();
+
+            if (dataLS.status && dataLS.constituencies.length > 0) {
+                parlWrap.classList.remove('d-none');
+                dataLS.constituencies.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.name;
+                    opt.textContent = item.name;
+                    if (parlSaved && parlSaved.toLowerCase() === item.name.toLowerCase()) {
+                        opt.selected = true;
+                    }
+                    parlSelect.appendChild(opt);
+                });
+                if (parlSelect.value) parlSelect.setAttribute('data-selected', parlSelect.value);
+            } else {
+                parlWrap.classList.add('d-none');
+            }
+
+            if (dataMLA.status && dataMLA.constituencies.length > 0) {
+                asmbWrap.classList.remove('d-none');
+                dataMLA.constituencies.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = item.name;
+                    opt.textContent = item.name;
+                    if (asmbSaved && asmbSaved.toLowerCase() === item.name.toLowerCase()) {
+                        opt.selected = true;
+                    }
+                    asmbSelect.appendChild(opt);
+                });
+                if (asmbSelect.value) asmbSelect.setAttribute('data-selected', asmbSelect.value);
+            } else {
+                asmbWrap.classList.add('d-none');
+            }
+        } catch (e) {
+            console.error('Error fetching constituencies', e);
+            parlWrap.classList.add('d-none');
+            asmbWrap.classList.add('d-none');
+        }
+
+        $(parlSelect).trigger('updateCustom');
+        $(asmbSelect).trigger('updateCustom');
+    }
+
+    function handleProfileStateChange(prefix) {
+        const districtEl = document.getElementById(prefix + '_district');
+        if (districtEl) districtEl.setAttribute('data-selected', '');
+
+        const parlSelect = document.getElementById(prefix + '_parliamentary_constituency');
+        const asmbSelect = document.getElementById(prefix + '_assembly_constituency');
+        if (parlSelect) parlSelect.setAttribute('data-selected', '');
+        if (asmbSelect) asmbSelect.setAttribute('data-selected', '');
+        loadProfileConstituencies(prefix);
+
+        updateProfileDistricts(prefix);
+    }
+</script>
+
+<script>
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const preview = document.getElementById("profilePreview");
+        preview.src = URL.createObjectURL(file);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Drawer Toggle Logic
+        const drawerToggle = document.getElementById('drawerToggle');
+        const mainSidebar = document.getElementById('mainSidebar');
+        const sidebarBackdrop = document.querySelector('.sidebar-backdrop');
+        window.toggleSidebar = function () {
+            if (!mainSidebar) return;
+            if (window.innerWidth <= 991.98) {
+                mainSidebar.classList.toggle('show');
+                sidebarBackdrop?.classList.toggle('show');
+            } else {
+                document.body.classList.toggle('sidebar-collapsed');
+            }
+        };
+        window.closeSidebar = function () {
+            if (!mainSidebar) return;
+            if (window.innerWidth <= 991.98) {
+                mainSidebar.classList.remove('show');
+                sidebarBackdrop?.classList.remove('show');
+            } else {
+                document.body.classList.add('sidebar-collapsed');
+            }
+        };
+        if (drawerToggle && mainSidebar) {
+            drawerToggle.addEventListener('click', window.toggleSidebar);
+        }
+        sidebarBackdrop?.addEventListener('click', window.closeSidebar);
+
+        // Sidebar Animations and Content Loading
+        const { animate, stagger } = window.Motion || { animate: () => { }, stagger: () => { } };
+
+        if (window.Motion) {
+            animate("#sentimentBar", { width: "82%" }, { duration: 1.5, easing: "ease-out" });
+            animate(".sidebar-btn", { opacity: [0, 1], x: [-12, 0] }, { delay: stagger(0.06), duration: 0.6 });
+
+            document.querySelectorAll('.sidebar-btn').forEach(btn => {
+                btn.addEventListener('mouseenter', () => animate(btn, { x: 4 }, { duration: 0.3 }));
+                btn.addEventListener('mouseleave', () => {
+                    if (!btn.classList.contains('active')) animate(btn, { x: 0 }, { duration: 0.3 });
+                });
+                btn.addEventListener('mousedown', () => animate(btn, { scale: 0.98 }, { duration: 0.1 }));
+                btn.addEventListener('mouseup', () => animate(btn, { scale: 1 }, { duration: 0.1 }));
+            });
+
+            // Settings Rotation
+            const settingsLink = document.querySelector('.settings-link');
+            if (settingsLink) {
+                settingsLink.addEventListener('mouseenter', () => animate(settingsLink.querySelector('svg'), { rotate: 45 }, { duration: 0.5 }));
+                settingsLink.addEventListener('mouseleave', () => animate(settingsLink.querySelector('svg'), { rotate: 0 }, { duration: 0.5 }));
+            }
+        }
+
+        const contentContainer = document.querySelector('.main-content');
+
+        document.querySelectorAll('.sidebar-btn').forEach(link => {
+            link.addEventListener('click', function (e) {
+                const url = this.getAttribute('href');
+                if (url && url.startsWith('/') && !url.includes('#')) {
+                    // e.preventDefault(); // Uncomment if you want SPA-like loading
+                    // loadTabContent(url, this);
+                }
+            });
+        });
+
+        async function loadTabContent(url, activeBtn) {
+            document.querySelectorAll('.sidebar-btn').forEach(btn => {
+                btn.classList.remove('active');
+                const indicator = btn.querySelector('.active-indicator');
+                if (indicator) indicator.remove();
+            });
+
+            activeBtn.classList.add('active');
+            const newIndicator = document.createElement('div');
+            newIndicator.className = 'active-indicator';
+            activeBtn.appendChild(newIndicator);
+
+            if (contentContainer && window.Motion) {
+                await animate(contentContainer, { opacity: 0, y: 10 }, { duration: 0.2 }).finished;
+            }
+
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const newContent = doc.querySelector('.main-content');
+
+                if (newContent && contentContainer) {
+                    contentContainer.innerHTML = newContent.innerHTML;
+                    window.history.pushState({ path: url }, '', url);
+                    if (window.Motion) animate(contentContainer, { opacity: 1, y: 0 }, { duration: 0.3 });
+
+                    const scripts = contentContainer.querySelectorAll('script');
+                    scripts.forEach(oldScript => {
+                        const newScript = document.createElement('script');
+                        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+                        newScript.appendChild(document.createTextNode(oldScript.innerHTML));
+                        oldScript.parentNode.replaceChild(newScript, oldScript);
+                    });
+                    if (window.lucide) lucide.createIcons();
+                } else {
+                    window.location.href = url;
+                }
+            } catch (err) {
+                window.location.href = url;
+            }
+        }
+
+        window.addEventListener('popstate', () => {
+            window.location.reload();
+        });
+    });
+</script>

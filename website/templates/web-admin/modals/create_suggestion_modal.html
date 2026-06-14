@@ -1,0 +1,192 @@
+<div class="modal fade" id="complaintModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl modal-fullscreen-md-down">
+        <div class="modal-content modal-glass border-0 rounded-5 overflow-hidden">
+
+            <div class="modal-header border-0 bg-transparent py-3 px-4">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-back-gold" data-bs-dismiss="modal">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h4 class="modal-title mb-0 text-slate-900 fw-black" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">Lead with Excellence</h4>
+                        <p class="text-muted small mb-0">Investigate and resolve operational suggestions.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body py-3 px-4">
+                <form method="post" enctype="multipart/form-data" id="complaintForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="task_id" id="taskId">
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label-premium">Suggestion Subject</label>
+                            <div class="input-wrapper">
+                                <input type="text" class="input-premium-new" name="title" id="taskTitle"
+                                    placeholder="e.g. Traffic Light Installation at Sector 4 Intersection">
+                                <i class="bi bi-shield-exclamation input-icon-left"></i>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label-premium">Assigned Officer</label>
+                            <div class="input-wrapper">
+                                <select class="form-select input-premium-new" name="officer_incharge" id="taskOfficer">
+                                    {% for u in users %}
+                                    <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }}</option>
+                                    {% endfor %}
+                                </select>
+                                <i class="bi bi-person-badge input-icon-left"></i>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label-premium">Grievance Region</label>
+                            <div class="input-wrapper">
+                                <select class="form-select input-premium-new" name="region" id="taskRegion">
+                                    {% for r in regions %}
+                                    <option value="{{ r.id }}">{{ r.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <i class="bi bi-geo-alt input-icon-left"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4" id="complaintDateRow">
+                        <div class="col-md-4">
+                            <label class="form-label-premium">Filing Date</label>
+                            <div class="input-wrapper">
+                                <input type="date" class="input-premium-new" name="start_date" id="taskStart" placeholder="Select Filing Date">
+                                <i class="bi bi-calendar-plus input-icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-premium">Resolution Deadline</label>
+                            <div class="input-wrapper">
+                                <input type="date" class="input-premium-new" name="delivery_date" id="taskDelivery" placeholder="Select Resolution Deadline">
+                                <i class="bi bi-calendar-check input-icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-premium">Urgency Level</label>
+                            <div class="input-wrapper">
+                                <select class="form-select input-premium-new" name="priority" id="taskPriority">
+                                    <option value="low">Low Priority</option>
+                                    <option value="medium" selected>Medium Priority</option>
+                                    <option value="high">Critical Escalation</option>
+                                </select>
+                                <i class="bi bi-lightning-charge input-icon-left"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4" id="complaintProgressRow">
+                        <div class="col-md-4">
+                            <label class="form-label-premium">Investigation Progress (%)</label>
+                            <div class="input-wrapper">
+                                <input type="number" class="input-premium-new" name="progress" id="taskProgress" min="0"
+                                    max="100" value="0">
+                                <i class="bi bi-graph-up-arrow input-icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label-premium">Operational Status</label>
+                            <div class="input-wrapper">
+                                <select class="form-select input-premium-new" name="status" id="taskStatus">
+                                    <option value="1" selected>Active Command</option>
+                                    <option value="0">Archived / Closed</option>
+                                </select>
+                                <i class="bi bi-activity input-icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-4" id="complaintDocumentCol">
+                            <label class="form-label-premium d-flex justify-content-between">
+                                <span id="complaintDocumentLabel">Evidence / Documentation</span>
+                                <a href="{% url 'create_report' %}" target="_blank"
+                                    class="text-primary fw-bold text-decoration-none small">
+                                    <i class="bi bi-file-earmark-plus me-1"></i> Generate Report
+                                </a>
+                            </label>
+                            <div class="input-wrapper">
+                                <input type="file" class="form-control-premium" name="document" id="taskDocument">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 d-none" id="complaintCreateLetterWrap">
+                        <label class="form-label-premium">Protocol Letter</label>
+                        <div class="border border-slate-100 bg-slate-50 rounded-3 text-center"
+                            style="height: 120px; display: flex; align-items: center; justify-content: center;">
+                            <a href="#" id="complaintPreviewLink" class="text-gold fw-bold text-decoration-none"
+                                style="font-size: 13px;">
+                                <i class="bi bi-file-earmark-pdf me-1"></i>
+                                View & Edit Letter
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mb-4 d-none" id="complaintCreateImageWrap">
+                        <label class="form-label-premium">Supporting Attachments</label>
+                        <div class="input-wrapper">
+                            <input type="file" class="form-control-premium" id="complaintImageInput"
+                                accept="image/*" multiple>
+                        </div>
+                        <div id="complaintImagePreview" class="d-flex flex-wrap gap-2 mt-3"></div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label-premium" id="complaintDescriptionLabel">Investigation Brief / Description</label>
+                        <textarea class="input-premium-new" rows="4" name="description" id="taskDesc"
+                            placeholder="Detailed account of the suggestion and tactical implementation steps..."></textarea>
+                    </div>
+
+                    <div class="col-12 mb-4 d-none" id="complaintOriginalDocumentWrap">
+                        <label class="form-label-premium">Original Letter / Document</label>
+                        <div id="complaintOriginalDocument" class="text-muted small">No document found</div>
+                    </div>
+
+                    <div class="col-12 mb-4">
+                        <label class="form-label-premium">Existing Attachments</label>
+                        <div id="taskAttachments" class="d-flex flex-wrap gap-3 mt-2">
+                        </div>
+                    </div>
+
+                    <div class="mb-4 d-none" id="complaintReplyWrap">
+                        <label class="form-label-premium">Politician Reply Description</label>
+                        <textarea class="input-premium-new" rows="4" name="reply_description"
+                            id="complaintReplyDescription"
+                            placeholder="Write the action taken, resolution summary, and reply for the user..."></textarea>
+                    </div>
+
+                    <div class="mb-4 d-none" id="complaintReplyDocumentWrap">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label-premium mb-0">
+                                Reply Attachment
+                            </label>
+                            <a href="{% url 'create_report' %}" target="_blank" class="btn btn-gold-sm">
+                                <i class="bi bi-file-earmark-plus me-1"></i>
+                                Generate Letter
+                            </a>
+                        </div>
+                        <input type="file" class="form-control-premium" name="reply_document"
+                            id="complaintReplyDocument">
+                        <div
+                            id="complaintReplyDocumentPreview"
+                            class="d-flex flex-wrap gap-2 mt-3"
+                        ><span class="text-muted small">No attachment selected</span></div>
+                    </div>
+
+                    <div class="modal-footer border-0 p-3 d-flex justify-content-center">
+                        <button type="submit" class="btn btn-submit-gold" id="complaintSubmitBtn">
+                            <span>Submit</span>
+                            <i class="bi bi-check2-circle"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

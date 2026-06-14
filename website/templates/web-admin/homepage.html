@@ -1,0 +1,4221 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+    #customCalendarWidget {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+
+
+
+    .hero-banner-container {
+        position: relative;
+        width: 100%;
+        height: 280px;
+        border-radius: 1rem;
+        overflow: hidden;
+        background: #0f172a;
+        margin-bottom: 0 !important;
+    }
+
+    .hero-banner-main {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .hero-bg-wrapper {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .hero-bg-img,
+    .hero-bg-fallback {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 1;
+        animation: heroZoom 20s ease-out infinite alternate;
+    }
+
+    .hero-bg-fallback {
+        background: linear-gradient(45deg, #0f172a, #1e293b);
+    }
+
+    @keyframes heroZoom {
+        from {
+            transform: scale(1);
+        }
+
+        to {
+            transform: scale(1.1);
+        }
+    }
+
+    .hero-content {
+        position: relative;
+        width: 100%;
+        padding: 0.5rem 1.5rem 1.5rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .hero-identity-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(1rem);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .hero-profile-group {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .hero-avatar-container {
+        position: relative;
+        margin-top: -4.5rem;
+        margin-left: 0.5rem;
+        z-index: 10;
+    }
+
+    .hero-avatar-ring {
+        width: 10.5rem;
+        height: 10.5rem;
+        border-radius: 60%;
+        overflow: hidden;
+        border: 4px solid #C5A059;
+        padding: -4px;
+        background: white;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    }
+
+    .hero-avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .hero-avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1e293b;
+        color: #64748b;
+        font-size: 3rem;
+    }
+
+    .hero-title {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        font-size: 3rem;
+        font-weight: 900;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.5rem;
+        line-height: 1.1;
+    }
+
+    .hero-name-gradient {
+        color: #C5A059;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .hero-verified-badge {
+        flex-shrink: 0;
+        width: 2rem;
+        height: 2rem;
+        background: linear-gradient(135deg, #C5A059, #F5D18E);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid white;
+    }
+
+    .hero-verified-icon {
+        width: 1.25rem;
+        height: 1.25rem;
+        color: white;
+    }
+
+    .hero-badges-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.10rem;
+        margin-top: 1rem;
+    }
+
+    .hero-badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1.25rem;
+        border-radius: 1rem;
+        background: rgba(197, 160, 89, 0.05);
+        border: 1px solid rgba(197, 160, 89, 0.2);
+        color: #C5A059;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+    }
+
+    .hero-badge-icon {
+        width: 0.875rem;
+        height: 0.875rem;
+    }
+
+    .hero-stats-glass {
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        padding: 1rem 2.5rem;
+        border-radius: 99rem;
+        background: rgba(197, 160, 89, 0.05);
+        border: 1.5px solid rgba(197, 160, 89, 0.3);
+        box-shadow: none;
+        transition: all 0.3s ease;
+        max-width: 100%;
+        white-space: nowrap;
+    }
+
+    @media (min-width: 1201px) {
+        .hero-stats-glass {
+            z-index: 20;
+        }
+    }
+
+    .hero-stats-glass:hover {
+        box-shadow: 0 15px 35px rgba(197, 160, 89, 0.2);
+        border-color: rgba(197, 160, 89, 0.4);
+    }
+
+    .hero-stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .hero-stat-label {
+        font-size: 10px;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        margin-bottom: 0.25rem;
+    }
+
+    .hero-stat-value-group {
+        display: flex;
+        align-items: baseline;
+        gap: 0.375rem;
+    }
+
+    .hero-stat-value {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: #0f172a;
+        letter-spacing: -0.025em;
+        line-height: 1;
+    }
+
+    .hero-stat-trend {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--gold);
+    }
+
+    .hero-stat-divider {
+        width: 1px;
+        height: 2.5rem;
+        background: rgba(197, 160, 89, 0.2);
+    }
+
+    @media (max-width: 1200px) {
+        .hero-banner-container {
+            height: 180px;
+        }
+
+        .hero-content {
+            padding: 1.25rem;
+        }
+
+        .hero-identity-wrapper {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+        .hero-stats-glass {
+            width: 100%;
+            justify-content: space-around;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: 2.25rem;
+        }
+
+        .hero-avatar-ring {
+            width: 7rem;
+            height: 7rem;
+        }
+
+        .hero-avatar-container {
+            margin-top: -3.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 1.75rem;
+        }
+
+        .hero-avatar-ring {
+            width: 5.5rem;
+            height: 5.5rem;
+        }
+    }
+
+    .feed-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .reaction-btn {
+        text-decoration: none !important;
+        transition: all 0.3s ease;
+    }
+
+
+
+    /* PREMIUM CARDS */
+    .premium-card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 1.5rem;
+        padding: 1.25rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .premium-card:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        transform: translateY(-2px);
+    }
+
+
+
+    .section-label {
+        font-size: 10px;
+        font-weight: 800;
+        color: #94a3b8;
+        text-transform: uppercase;
+        letter-spacing: 0.3em;
+        margin-bottom: 1.5rem;
+        display: block;
+        opacity: 0.8;
+    }
+
+    .birthday-item {
+        background: #f8fafc;
+        border-radius: 1rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .birthday-item:hover {
+        background: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+
+
+    .feed-post-card {
+        background: #ffffff;
+        border-radius: 1.5rem;
+        padding: 1.25rem;
+        border: 1px solid #f1f5f9;
+        margin-bottom: 1.25rem;
+        transition: all 0.3s ease;
+    }
+
+    .feed-post-card:hover {
+        border-color: #e2e8f0;
+        box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.08);
+    }
+
+    .poll-option-btn {
+        background: #ffffff;
+        border: 1.5px solid #f1f5f9;
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s ease;
+    }
+
+    .poll-option-btn:hover:not(.disabled) {
+        border-color: var(--gold);
+        background: rgba(197, 160, 89, 0.03);
+    }
+
+    .poll-option-btn.disabled {
+        pointer-events: none;
+        opacity: 0.8;
+    }
+
+    /* Static / API-ready multi-image post gallery */
+    .post-gallery-mosaic {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 3px;
+        height: 320px;
+        width: 100%;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #fff;
+        border: 2px solid #fff;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+        cursor: pointer;
+    }
+
+    .post-gallery-mosaic:focus-visible {
+        outline: 2px solid var(--gold, #C5A059);
+        outline-offset: 2px;
+    }
+
+    .post-gallery-mosaic__col {
+        display: grid;
+        gap: 3px;
+        min-height: 0;
+    }
+
+    .post-gallery-mosaic__col--left {
+        grid-template-rows: 1fr 1fr;
+    }
+
+    .post-gallery-mosaic__col--right {
+        grid-template-rows: 1fr 1fr 1fr;
+    }
+
+    .post-gallery-mosaic__cell {
+        position: relative;
+        overflow: hidden;
+        min-height: 0;
+        background: #e2e8f0;
+    }
+
+    .post-gallery-mosaic__cell img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .post-gallery-mosaic__more {
+        position: absolute;
+        inset: 0;
+        background: rgba(217, 119, 6, 0.82);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.5rem;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        pointer-events: none;
+    }
+
+    .post-gallery-mosaic--upload {
+        cursor: default;
+    }
+
+    #filePreviewContainer .post-gallery-mosaic--upload {
+        height: 280px;
+    }
+
+    .post-gallery-mosaic--count-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .post-gallery-mosaic--count-2 .post-gallery-mosaic__col--left,
+    .post-gallery-mosaic--count-2 .post-gallery-mosaic__col--right {
+        grid-template-rows: 1fr;
+    }
+
+    .post-gallery-mosaic--count-3 .post-gallery-mosaic__col--left {
+        grid-template-rows: 1fr;
+    }
+
+    .post-gallery-mosaic--count-3 .post-gallery-mosaic__col--right {
+        grid-template-rows: 1fr 1fr;
+    }
+
+    .post-gallery-mosaic--count-4 .post-gallery-mosaic__col--left,
+    .post-gallery-mosaic--count-4 .post-gallery-mosaic__col--right {
+        grid-template-rows: 1fr 1fr;
+    }
+
+    #filePreviewContainer.file-preview-container--mosaic {
+        border: none;
+        box-shadow: none;
+        background: transparent;
+        padding: 0;
+    }
+
+    .post-image-grid__img {
+        height: 220px;
+        object-fit: cover;
+    }
+
+    #uploadImageGrid.post-image-grid--upload {
+        margin-top: 0;
+    }
+
+    .static-post-badge {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #b45309;
+        background: rgba(217, 119, 6, 0.12);
+        border: 1px solid rgba(217, 119, 6, 0.25);
+        border-radius: 999px;
+        padding: 2px 8px;
+    }
+
+    /* Fullscreen gallery lightbox + slider */
+    .gallery-lightbox {
+        --gallery-gold: #C5A059;
+        --gallery-gold-rgb: 197, 160, 89;
+        position: fixed;
+        inset: 0;
+        z-index: 2500;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 0;
+        background: rgba(var(--gallery-gold-rgb), 0.5);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        opacity: 0;
+        visibility: hidden;
+        cursor: pointer;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .gallery-lightbox.is-open {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .gallery-lightbox__shell {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 1.25rem 1.5rem 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        min-height: 100%;
+        cursor: default;
+    }
+
+    .gallery-lightbox__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-shrink: 0;
+        cursor: default;
+    }
+
+    .gallery-lightbox__counter {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #fff;
+        background: rgba(255, 255, 255, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        padding: 0.45rem 1rem;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .gallery-lightbox__counter i {
+        font-size: 0.85rem;
+        opacity: 0.9;
+    }
+
+    .gallery-lightbox__close {
+        width: 44px;
+        height: 44px;
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.95);
+        color: #78350f;
+        font-size: 1.15rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+        flex-shrink: 0;
+    }
+
+    .gallery-lightbox__close:hover {
+        background: #fff;
+        transform: scale(1.06);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+    }
+
+    .gallery-lightbox__stage {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        padding: 0.5rem 0;
+        cursor: pointer;
+    }
+
+    .gallery-lightbox__frame {
+        position: relative;
+        max-width: min(820px, 100%);
+        max-height: calc(100vh - 200px);
+        padding: 0.5rem;
+        background: #fff;
+        border-radius: 16px;
+        border: 3px solid rgba(255, 255, 255, 0.85);
+        box-shadow:
+            0 0 0 1px rgba(var(--gallery-gold-rgb), 0.35),
+            0 24px 60px rgba(0, 0, 0, 0.22);
+        cursor: default;
+        flex-shrink: 1;
+        min-width: 0;
+    }
+
+    .gallery-lightbox__frame.is-video {
+        background: #000;
+        border: 3px solid #C5A059;
+        padding: 0;
+        overflow: hidden;
+        border-radius: 16px;
+        box-shadow:
+            0 0 0 1px rgba(var(--gallery-gold-rgb), 0.5),
+            0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .gallery-lightbox__img {
+        display: block;
+        max-width: 100%;
+        max-height: calc(100vh - 220px);
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 10px;
+        user-select: none;
+        -webkit-user-drag: none;
+        opacity: 1;
+        transition: opacity 0.22s ease;
+    }
+
+    .gallery-lightbox__img.is-fading {
+        opacity: 0;
+    }
+
+    .gallery-lightbox__nav {
+        width: 48px;
+        height: 48px;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        color: #92400e;
+        font-size: 1.35rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .gallery-lightbox__nav:hover:not(:disabled) {
+        background: #fff;
+        transform: scale(1.08);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+    }
+
+    .gallery-lightbox__nav:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        box-shadow: none;
+    }
+
+    .gallery-lightbox__footer {
+        flex-shrink: 0;
+        display: flex;
+        justify-content: center;
+        padding-bottom: 0.25rem;
+        cursor: default;
+    }
+
+    .gallery-lightbox__dots {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        max-width: 100%;
+        padding: 0.65rem 1.25rem;
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 999px;
+        backdrop-filter: blur(4px);
+    }
+
+    .gallery-lightbox__dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        padding: 0;
+        background: rgba(255, 255, 255, 0.45);
+        transition: transform 0.2s ease, background 0.2s ease, width 0.2s ease;
+        cursor: pointer;
+    }
+
+    .gallery-lightbox__dot.is-active {
+        background: #fff;
+        border-color: #fff;
+        width: 22px;
+        border-radius: 999px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    @media (max-width: 768px) {
+        .gallery-lightbox__shell {
+            padding: 1rem 0.75rem 1.25rem;
+        }
+
+        .gallery-lightbox__stage {
+            gap: 0.35rem;
+        }
+
+        .gallery-lightbox__nav {
+            width: 40px;
+            height: 40px;
+            font-size: 1.1rem;
+        }
+
+        .gallery-lightbox__frame {
+            border-radius: 12px;
+            padding: 0.35rem;
+        }
+
+        .gallery-lightbox__img {
+            max-height: calc(100vh - 240px);
+        }
+
+        .gallery-lightbox__dots {
+            max-width: calc(100vw - 2rem);
+            gap: 6px;
+        }
+    }
+
+    .post-media-container {
+        border-radius: 1.5rem;
+        overflow: hidden;
+        border: 1px solid #f1f5f9;
+    }
+
+    .post-reaction-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 1rem;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+
+
+    .poll-item-card {
+        background: #f8fafc;
+        border-radius: 1.25rem;
+        padding: 1.25rem;
+        border: 1px solid transparent;
+        transition: all 0.3s ease;
+    }
+
+    .poll-item-card:hover {
+        background: #ffffff;
+        border-color: rgba(13, 110, 253, 0.1);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    }
+
+    .btn-wish {
+        background: rgba(197, 160, 89, 0.1);
+        color: var(--gold);
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 0.75rem;
+        font-weight: 700;
+        font-size: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-wish:hover {
+        background: var(--gold);
+        color: white;
+        transform: scale(1.05);
+    }
+
+    /* COMMON GOLD UTILITIES */
+    .bg-gold-gradient {
+        background: linear-gradient(135deg, var(--gold), #F5D18E) !important;
+    }
+
+    .btn-gold-premium {
+        background: linear-gradient(135deg, var(--gold), #F5D18E);
+        color: white !important;
+        border: none;
+        box-shadow: 0 10px 20px rgba(197, 160, 89, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .btn-gold-premium:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(197, 160, 89, 0.3);
+        filter: brightness(1.1);
+    }
+
+    /* PREMIUM UPLOADER & PREVIEW */
+    .upload-zone-premium {
+        position: relative;
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(10px);
+        border: 2px dashed rgba(197, 160, 89, 0.3);
+        border-radius: 1.5rem;
+        padding: 2.5rem 1.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .upload-zone-premium:hover {
+        border-color: var(--gold);
+        background: rgba(197, 160, 89, 0.05);
+        transform: translateY(-2px);
+    }
+
+    .upload-icon-wrapper {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--gold), #F5D18E);
+        border-radius: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        box-shadow: 0 10px 20px rgba(197, 160, 89, 0.2);
+        color: white;
+        font-size: 1.75rem;
+    }
+
+    .preview-container-gold {
+        position: relative;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        border: 3px solid #ffffff;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), 0 0 0 2px var(--gold);
+        margin-top: 1rem;
+        display: none;
+    }
+
+    .preview-media-el {
+        width: 100%;
+        max-height: 400px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .remove-media-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+        z-index: 10;
+    }
+
+    .remove-media-btn:hover {
+        background: #ef4444;
+        color: white;
+        transform: rotate(90deg);
+    }
+
+    .post-media-container {
+        border-radius: 1.5rem;
+        overflow: hidden;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.03);
+        transition: all 0.3s ease;
+    }
+
+    .feed-post-card:hover .post-media-container {
+        box-shadow: 0 15px 35px rgba(197, 160, 89, 0.1);
+        border-color: rgba(197, 160, 89, 0.2);
+    }
+
+    .edit-banner-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #C5A059;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        z-index: 100;
+        border: 1.5px solid rgba(197, 160, 89, 0.2);
+    }
+
+    .edit-banner-btn:hover {
+        background: #C5A059;
+        color: white;
+        transform: scale(1.05) translateY(-2px);
+        box-shadow: 0 12px 25px rgba(197, 160, 89, 0.3);
+    }
+
+    .edit-banner-btn i {
+        font-size: 1.1rem;
+    }
+
+    .dropdown-toggle-nocaret::after {
+        display: none !important;
+    }
+
+    /* FACEBOOK-LIKE REACTION EFFECTS */
+    .reaction-btn {
+        transition: all 0.2s ease;
+        position: relative;
+    }
+
+    .reaction-btn i {
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        display: inline-block;
+    }
+
+    .reaction-btn:hover i {
+        transform: scale(1.2);
+    }
+
+    .reaction-btn:active i {
+        transform: scale(0.9);
+    }
+
+    .reaction-btn.active i {
+        animation: reactPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes reactPop {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.4);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .reaction-btn.active.sehmat-btn i {
+        color: #3b82f6 !important;
+        /* Facebook Blue */
+    }
+
+    .reaction-btn.active.ashymat-btn i {
+        color: #ef4444 !important;
+        /* Disagree Red */
+    }
+
+    /* ─── RESPONSIVE: ≤ 1200px (Tablet landscape) ─── */
+    @media (max-width: 1200px) {
+        .hero-banner-container {
+            height: 180px;
+        }
+
+        .hero-content {
+            padding: 1.25rem;
+        }
+
+        .hero-identity-wrapper {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 1.5rem;
+        }
+
+        .hero-stats-glass {
+            width: 100%;
+            justify-content: space-around;
+            gap: 1rem;
+            padding: 1rem;
+            border-radius: 1.5rem;
+        }
+
+        .hero-title {
+            font-size: 2.25rem;
+        }
+
+        .hero-avatar-ring {
+            width: 7rem;
+            height: 7rem;
+        }
+
+        .hero-avatar-container {
+            margin-top: -3.5rem;
+        }
+    }
+
+    /* ─── RESPONSIVE: ≤ 768px (Tablet portrait) ─── */
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 1.75rem;
+        }
+
+        .hero-avatar-ring {
+            width: 5.5rem;
+            height: 5.5rem;
+        }
+
+        /* Columns stack */
+        .col-lg-8,
+        .col-lg-4 {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+    }
+
+    /* ─── HOMEPAGE RESPONSIVE: ≤ 767px (Mobile) ─── */
+    @media (max-width: 767.98px) {
+
+        /* Hero banner */
+        .hero-banner-container {
+            height: 140px;
+        }
+
+        .hero-content {
+            padding: 0 0.75rem 0.75rem;
+        }
+
+        /* Center the entire profile group on mobile */
+        .hero-identity-wrapper {
+            flex-direction: column !important;
+            align-items: center !important;
+            text-align: center;
+            gap: 0.75rem;
+        }
+
+        /* Profile group: avatar above, info below, centered */
+        .hero-profile-group {
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 0.5rem;
+            width: 100%;
+        }
+
+        .hero-avatar-container {
+            margin-top: -3rem;
+            margin-left: 0 !important;
+        }
+
+        .hero-avatar-ring {
+            width: 5rem;
+            height: 5rem;
+        }
+
+        /* Name + badge row */
+        .hero-info .d-flex.align-items-center.gap-3 {
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .hero-title {
+            font-size: 1.35rem;
+            text-align: center;
+        }
+
+        .hero-name-gradient {
+            white-space: normal;
+        }
+
+        /* Badge pills center */
+        .hero-badges-list {
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .hero-badge-pill {
+            padding: 0.3rem 0.65rem;
+            font-size: 10px;
+        }
+
+        /* Stats glass full width, dividers hidden */
+        .hero-stats-glass {
+            width: 100%;
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            gap: 0;
+            justify-content: space-around;
+            flex-wrap: nowrap;
+        }
+
+        .hero-stat-divider {
+            width: 1px;
+            height: 2rem;
+            flex-shrink: 0;
+        }
+
+        .hero-stat-value {
+            font-size: 1.2rem;
+        }
+
+        .hero-stat-label {
+            font-size: 9px;
+        }
+
+        /* Feed header stacks */
+        .feed-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .feed-header .btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Post card tighter */
+        .feed-post-card {
+            padding: 1rem;
+            border-radius: 1rem;
+        }
+
+        /* Post media constrained */
+        .post-media img,
+        .post-media video {
+            max-height: 280px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        /* Post gallery mosaic on mobile */
+        .post-gallery-mosaic {
+            height: 200px;
+        }
+
+        /* Reaction bar */
+        .feed-post-card .d-flex.align-items-center.justify-content-between.pt-2.border-top {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* Reaction buttons bigger tap target */
+        .reaction-btn {
+            padding: 0.4rem;
+        }
+
+        /* Columns stack */
+        .col-lg-8,
+        .col-lg-4 {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+
+        /* Main sections padding */
+        .m-0.p-2 {
+            padding: 0.5rem !important;
+        }
+
+        .premium-card {
+            padding: 1rem;
+        }
+    }
+
+    /* ─── HOMEPAGE RESPONSIVE: ≤ 575px (Very small phones) ─── */
+    @media (max-width: 575.98px) {
+        .hero-banner-container {
+            height: 110px;
+        }
+
+        .hero-avatar-container {
+            margin-top: -2.5rem;
+        }
+
+        .hero-avatar-ring {
+            width: 7.25rem;
+            height: 7.25rem;
+        }
+
+        .hero-title {
+            font-size: 1.15rem;
+        }
+
+        /* Stats: even tighter */
+        .hero-stats-glass {
+            padding: 0.6rem 0.5rem;
+            gap: 0;
+        }
+
+        .hero-stat-value {
+            font-size: 1rem;
+        }
+
+        .hero-stat-trend {
+            font-size: 10px;
+        }
+
+        .hero-stat-divider {
+            display: none;
+        }
+
+        /* Feed section full bleed */
+        .premium-card {
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+        }
+
+        .feed-post-card {
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+        }
+
+        /* Post mosaic collapses */
+        .post-gallery-mosaic {
+            grid-template-columns: 1fr;
+            height: 180px;
+        }
+
+        .post-gallery-mosaic__col--right {
+            display: none;
+        }
+    }
+
+    @media (min-width: 576px) and (max-width: 767.98px) {
+        .hero-avatar-ring {
+            width: 5rem;
+            height: 5rem;
+        }
+
+        .hero-avatar-container {
+            margin-top: -3rem;
+        }
+
+        .hero-title {
+            font-size: 1.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block navbar %}
+{% include "header.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="bg-light">
+    <!-- PREMIUM HERO BANNER -->
+    <div class="hero-banner-container">
+        <div class="hero-banner-main">
+            <!-- Edit Button -->
+            <label for="banner_upload_input" class="edit-banner-btn" title="Update Banner Image">
+                <i class="bi bi-pencil-fill"></i>
+                <input type="file" id="banner_upload_input" hidden accept="image/*" onchange="uploadBanner(this)">
+            </label>
+
+            <!-- Background Layer -->
+            <div class="hero-bg-wrapper">
+                {% if user.cover_photo %}
+                <img src="{{ user.cover_photo.url }}" class="hero-bg-img" alt="Cover" id="hero-banner-img">
+                {% else %}
+                <div class="hero-bg-fallback" id="hero-banner-fallback"></div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Layer -->
+    <div class="hero-content">
+        <div class="hero-identity-wrapper d-flex align-items-center justify-content-between">
+            <!-- Profile Section -->
+            <div class="hero-profile-group d-flex align-items-center gap-4">
+                <div class="hero-avatar-container">
+                    <div class="hero-avatar-ring">
+                        {% if user.profile_photo %}
+                        <img src="{{ user.profile_photo.url }}" alt="Profile" class="hero-avatar-img">
+                        {% else %}
+                        <div class="hero-avatar-placeholder">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div
+                    class="hero-info d-flex flex-column justify-content-center align-items-center align-items-md-start">
+                    <div class="d-flex align-items-center gap-3">
+                        <h1 class="hero-title mb-0">
+                            <span class="hero-name-gradient">{{ user.first_name }} {{ user.last_name }}</span>
+                        </h1>
+                        <div class="hero-verified-badge">
+                            <i class="bi bi-check-lg text-white"
+                                style="font-size: 1.1rem; -webkit-text-stroke: 1px;"></i>
+                        </div>
+                    </div>
+                    <div class="hero-badges-list d-flex flex-wrap align-items-center">
+                        {% if user.ministry %}
+                        <span class="hero-badge-pill">
+                            <i class="bi bi-bank2 me-2"></i>
+                            {{ user.office_display }}
+                        </span>
+                        {% endif %}
+                        {% if user.position_location_display %}
+                        <span class="hero-badge-pill">
+                            <i class="bi bi-geo-alt-fill me-2"></i>
+                            {{ user.position_location_display }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Card Section -->
+            <div class="hero-stats-glass d-flex align-items-center">
+                <div class="hero-stat-item">
+                    <span class="hero-stat-label">Followers</span>
+                    <div class="hero-stat-value-group">
+                        <span class="hero-stat-value">{{ followers_count }}</span>
+                        <span class="hero-stat-trend">Live</span>
+                    </div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat-item">
+                    <span class="hero-stat-label">Agenda</span>
+                    <div class="hero-stat-value-group">
+                        <span class="hero-stat-value">{{ agenda_count }}</span>
+                        <span class="hero-stat-trend">Active</span>
+                    </div>
+                </div>
+                <div class="hero-stat-divider"></div>
+                <div class="hero-stat-item">
+                    <span class="hero-stat-label">Development</span>
+                    <div class="hero-stat-value-group">
+                        <span class="hero-stat-value">{{ development_count }}</span>
+                        <span class="hero-stat-trend">Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="height:20px;"></div>
+
+    <!-- MAIN SECTIONS -->
+    <div class="m-0 p-2">
+        <div class="row g-3">
+
+            <!-- SECTION A : LEFT (66%) - Intelligence Stream -->
+            <div class="col-lg-8">
+                <div class="premium-card" style="min-height: calc(100vh - 450px);">
+                    <div class="feed-header border-bottom pb-3 mb-4 d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="p-2 rounded-3 bg-gold-gradient text-white d-flex align-items-center justify-content-center shadow-sm"
+                                style="width: 42px; height: 42px; border-radius: 12px !important;">
+                                <i class="bi bi-rss" style="font-size: 18px;"></i>
+                            </div>
+                            <div>
+                                <h5 class=" text-dark mb-0"
+                                    style="font-size: 16px; letter-spacing: 0.05em; text-transform: uppercase;">
+                                    INTELLIGENCE STREAM
+                                </h5>
+                                <div
+                                    style="height: 2px; width: 40px; background: var(--gold); border-radius: 2px; margin-top: 4px;">
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-gold-premium rounded-pill px-4 py-2 d-flex align-items-center gap-2"
+                            data-bs-toggle="modal" data-bs-target="#createPostModal" style="font-size: 13px;">
+                            <i class="bi bi-plus-lg"></i> Create Post
+                        </button>
+                    </div>
+
+                    <!-- FEED POSTS -->
+                    <div id="feedPosts" data-next-page="{% if posts.has_next %}{{ posts.next_page_number }}{% endif %}">
+
+
+                        {% for post in posts %}
+                        <div class="feed-post-card">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <a href="/leader/{{ post.user.id }}/"
+                                    class="text-decoration-none d-flex align-items-center gap-2">
+                                    <img src="{{ post.user.profile_photo.url }}" class="rounded-circle"
+                                        style="width:42px;height:42px;object-fit:cover; border: 2px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                                    <div>
+                                        <div class="text-dark fw-semibold"
+                                            style="font-size: 15px; font-family: 'Outfit', sans-serif;">
+                                            {{ post.user.first_name }} {{ post.user.last_name }}
+                                        </div>
+                                        <small class="text-muted d-block"
+                                            style="font-size: 11px; font-family: 'Outfit', sans-serif;">
+                                            {{ post.user.designation|default:"Official Dispatch" }}
+                                        </small>
+                                    </div>
+                                </a>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-white text-dark text-uppercase"
+                                        style="font-size: 10px; font-weight: 500; letter-spacing: 0.1em; padding: 0.45rem 0.75rem; border: 1px solid #ede9e3; border-radius: 6px; font-family: 'Outfit', sans-serif;">
+                                        {{ post.content_type|default:"Text" }}
+                                    </span>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-muted p-0 dropdown-toggle-nocaret"
+                                            type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="bi bi-three-dots"></i>
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end rounded-4 shadow-lg border-0">
+                                            <li><a class="dropdown-item px-3 py-2 text-danger small " href="#"
+                                                    onclick="deletePost('{{post.id}}')">
+                                                    <i class="bi bi-trash3 me-2"></i> Delete Post
+                                                </a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                {% if post.title %}
+                                <h6 class="text-dark mb-2"
+                                    style="font-size: 15px; overflow-wrap: anywhere; word-break: break-word;">
+                                    {{ post.title }}
+                                </h6>
+                                {% endif %}
+                                {% if post.content_text %}
+                                <p class="text-secondary mb-0"
+                                    style="font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; word-break: break-word;">
+                                    {{ post.content_text|linebreaksbr }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="post-media mb-3">
+                                {% if post.media_files.all %}
+                                {% include "web-admin/partials/post_image_gallery.html" with media_list=post.media_files.all %}
+                                {% elif post.content_file %}
+                                {% if post.content_type == 'Image' %}
+                                <img src="{{ post.content_file.url }}" alt="Post Image"
+                                    class="img-fluid rounded-4 shadow-sm w-100">
+                                {% elif post.content_type == 'Video' %}
+                                <div class="ratio ratio-16x9">
+                                    <video controls controlslist="nodownload"
+                                        class="rounded-4 shadow-sm autoplay muted loop playsinline">
+                                        <source src="{{ post.content_file.url }}" type="video/mp4">
+                                    </video>
+                                </div>
+                                {% endif %}
+                                {% elif post.content_type == 'Poll' and post.poll %}
+                                <div class="options-list p-3 bg-light rounded-4 border">
+                                    {% for option in post.poll.options.all %}
+                                    <div class="mb-2 poll-option-btn cursor-pointer {% if post.poll.user_voted %}disabled{% endif %}" data-poll="{{ post.poll.id }}"
+                                        data-option="{{ option.id }}">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <small class="text-dark fw-semibold" style="font-size: 12px;">{{ option.option_text }}</small>
+                                            <small class="text-muted" style="font-size: 11px;"><span>{{ option.votes }}</span> votes</small>
+                                        </div>
+                                        <div class="progress"
+                                            style="height: 8px; border-radius: 99px; background: #e2e8f0; cursor: pointer;">
+                                            <div class="progress-bar rounded-pill" role="progressbar"
+                                                style="width: {{ option.percentage }}%; background: var(--gold);"
+                                                aria-valuenow="{{ option.percentage }}" aria-valuemin="0"
+                                                aria-valuemax="100">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                                <div class="d-flex align-items-center gap-4">
+                                    <button
+                                        class="btn btn-link p-0 reaction-btn sehmat-btn {% if post.user_reaction == 'sehmat' %}active{% endif %} d-flex align-items-center gap-2 text-decoration-none"
+                                        data-post="{{ post.id }}" data-reaction="sehmat">
+                                        <i class="bi bi-hand-thumbs-up{% if post.user_reaction == 'sehmat' %}-fill{% endif %} text-primary"
+                                            style="font-size: 1.1rem;"></i>
+                                        <span class="sehmat-count  text-dark" style="font-size: 13px;">
+                                            {{ post.sehmat_count }}
+                                        </span>
+                                    </button>
+                                    <button
+                                        class="btn btn-link p-0 reaction-btn ashymat-btn {% if post.user_reaction == 'ashymat' %}active{% endif %} d-flex align-items-center gap-2 text-decoration-none"
+                                        data-post="{{ post.id }}" data-reaction="ashymat">
+                                        <i class="bi bi-hand-thumbs-down{% if post.user_reaction == 'ashymat' %}-fill{% endif %} text-secondary"
+                                            style="font-size: 1.1rem;"></i>
+                                        <span class="ashymat-count  text-dark" style="font-size: 13px;">
+                                            {{ post.ashymat_count }}
+                                        </span>
+                                    </button>
+                                </div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="text-muted  text-uppercase instagram-time" style="font-size: 10px;"
+                                        data-full-date="{{ post.created_at|date:'d M | h:i A' }}">
+                                        {{ post.created_at|timesince }}
+                                    </span>
+                                    <button class="btn btn-link p-0 text-muted transition-all share-post-btn"
+                                        data-id="{{ post.id }}" data-title="{{ post.title }}"
+                                        data-text="{{ post.content_text|truncatechars:100 }}">
+                                        <i class="bi bi-share" style="font-size: 15px;"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div id="loading" class="text-center my-3 d-none">
+                        <span class="spinner-border spinner-border-sm"></span> Loading...
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION B : RIGHT SIDEBAR (33%) - Birthdays & Public Opinion -->
+            <div class="col-lg-4">
+                <div class="d-flex flex-column gap-3">
+
+                    <div class="premium-card"
+                        style="background: linear-gradient(135deg, rgba(197, 160, 89, 0.06) 0%, rgba(255, 255, 255, 0.5) 100%); border: 1.5px solid rgba(197, 160, 89, 0.2); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05); border-radius: 20px; padding: 1.25rem;">
+
+                        <div id="customCalendarWidget"></div>
+                        <div class="mt-3 text-end">
+                            <a href="/calendar/" class="text-decoration-none"
+                                style="font-size: 0.83rem; color: var(--gold); font-weight: 700; transition: all 0.2s; display: inline-flex; align-items: center; gap: 4px;">Open
+                                full calendar <i class="bi bi-arrow-right-short"></i></a>
+                        </div>
+                    </div>
+
+                    <!-- BIRTHDAYS CARD -->
+                    <div class="premium-card">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <span style="font-size: 1.25rem;">🎂</span>
+                            <span class="section-label mb-0"
+                                style="font-size: 12px; letter-spacing: 0.2em; color: #64748b;">BIRTHDAYS</span>
+                        </div>
+
+                        <!-- TODAY -->
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span
+                                    style="font-size: 13px; font-weight: 800; color: #10b981; text-transform: uppercase; letter-spacing: 0.05em;">Today</span>
+                                <div
+                                    style="height: 1px; flex-grow: 1; background: linear-gradient(to right, #10b981, transparent); margin-left: 1rem; opacity: 0.2;">
+                                </div>
+                            </div>
+
+                            {% if birthdays_today %}
+                            {% for b in birthdays_today %}
+                            <div class="birthday-item position-relative">
+                                <button class="btn-wish position-absolute top-0 end-0 m-2 wish-btn"
+                                    data-user="{{ b.id }}">🎉 Wish</button>
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if b.profile_photo %}
+                                    <img src="{{ b.profile_photo.url }}" class="rounded-circle"
+                                        style="width:45px;height:45px;object-fit:cover; border: 2px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                                    {% else %}
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                        style="width:45px;height:45px;"><i class="bi bi-person-fill text-muted"></i>
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class=" text-dark" style="font-size:14px;">{{ b.first_name }} {{ b.last_name }}</div>
+                                        <small class="text-muted d-block" style="font-size: 11px;">{{ b.designation }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="text-center py-4 bg-light rounded-4">
+                                <small class="text-muted " style="font-size: 12px;">No birthdays today</small>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- UPCOMING -->
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span
+                                    style="font-size: 13px; font-weight: 800; color: #3b82f6; text-transform: uppercase; letter-spacing: 0.05em;">Upcoming</span>
+                                <div
+                                    style="height: 1px; flex-grow: 1; background: linear-gradient(to right, #3b82f6, transparent); margin-left: 1rem; opacity: 0.2;">
+                                </div>
+                            </div>
+
+                            {% for b in upcoming_birthdays %}
+                            <div class="birthday-item position-relative">
+                                <button class="btn-wish position-absolute top-0 end-0 m-2 wish-btn"
+                                    data-user="{{ b.id }}">🎉 Wish</button>
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if b.profile_photo %}
+                                    <img src="{{ b.profile_photo.url }}" class="rounded-circle"
+                                        style="width:45px;height:45px;object-fit:cover; border: 2px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                                    {% else %}
+                                    <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                                        style="width:45px;height:45px;"><i class="bi bi-person-fill text-muted"></i>
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <div class=" text-dark" style="font-size:14px;">{{ b.first_name }} {{ b.last_name }}</div>
+                                        <small class="text-muted d-block" style="font-size: 11px;">🎂 {{ b.dob|date:"M d" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center py-4 bg-light rounded-4">
+                                <small class="text-muted " style="font-size: 12px;">No upcoming events</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</div>
+
+</div>
+<!-- Post Creation Modal (Moved to top-level for stability) -->
+<style>
+    /* Styling for Premium Create Post Modal */
+    #createPostModal .modal-content,
+    #previewPostModal .modal-content {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08) !important;
+        border-radius: 28px !important;
+        overflow: hidden !important;
+    }
+
+    #createPostModal .modal-header,
+    #previewPostModal .modal-header {
+        border-bottom: none !important;
+        padding: 2rem 2.25rem 0.5rem !important;
+    }
+
+    #createPostModal .modal-body,
+    #previewPostModal .modal-body {
+        padding: 0.5rem 2.25rem 2.25rem !important;
+    }
+
+    #createPostModal .modal-title,
+    #previewPostModal .modal-title {
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 22px !important;
+        font-weight: 600 !important;
+        color: #1e293b !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 12px !important;
+    }
+
+    #createPostModal .modal-title::before,
+    #previewPostModal .modal-title::before {
+        content: "" !important;
+        display: inline-block !important;
+        width: 4px !important;
+        height: 24px !important;
+        background: #c5a059 !important;
+        border-radius: 4px !important;
+    }
+
+    #createPostModal .btn-close-custom,
+    #previewPostModal .btn-close-custom {
+        background: none !important;
+        border: none !important;
+        color: #64748b !important;
+        font-size: 1.5rem !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+        transition: all 0.2s ease !important;
+        cursor: pointer !important;
+        opacity: 0.6 !important;
+        padding: 0 !important;
+    }
+
+    #createPostModal .btn-close-custom:hover,
+    #previewPostModal .btn-close-custom:hover {
+        opacity: 1 !important;
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+
+    #postTitleInput {
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 16px !important;
+        font-weight: 500 !important;
+        color: #0f172a !important;
+        background: transparent !important;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin-top: 6px !important;
+        margin-bottom: 8px !important;
+    }
+    #postTitleInput::placeholder {
+        color: #94a3b8 !important;
+        font-weight: 400 !important;
+    }
+
+    #contentTextArea {
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 14px !important;
+        font-weight: 400 !important;
+        color: #475569 !important;
+        background: transparent !important;
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        resize: none !important;
+        min-height: 140px !important;
+    }
+    #contentTextArea::placeholder {
+        color: #94a3b8 !important;
+        font-weight: 400 !important;
+    }
+
+    /* Action Row & Buttons */
+    #createPostModal .divider-line {
+        border-top: 1px solid #f1f5f9 !important;
+        margin-top: 1.5rem !important;
+        padding-top: 1.5rem !important;
+    }
+
+    .modal-icon-btn {
+        background: none !important;
+        border: none !important;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 50% !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: #64748b !important;
+        font-size: 1.25rem !important;
+        transition: all 0.2s ease !important;
+        cursor: pointer !important;
+    }
+
+    .modal-icon-btn:hover {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+    }
+
+    .modal-icon-btn.active {
+        color: var(--gold, #C5A059) !important;
+        background: rgba(197, 160, 89, 0.1) !important;
+    }
+
+    #previewPostBtn {
+        border: 1.5px solid #1e293b !important;
+        color: #1e293b !important;
+        background: transparent !important;
+        border-radius: 100px !important;
+        padding: 8px 24px !important;
+        font-size: 13.5px !important;
+        font-weight: 600 !important;
+        font-family: 'Outfit', sans-serif !important;
+        transition: all 0.25s ease !important;
+    }
+
+    #previewPostBtn:hover {
+        background: #1e293b !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(30, 41, 59, 0.15) !important;
+    }
+
+    #charCounter {
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 13px !important;
+        color: #64748b !important;
+    }
+
+    #createPostModal .btn-gold-premium {
+        background: linear-gradient(135deg, #dfc187 0%, #bca16c 100%) !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 100px !important;
+        padding: 12px 52px !important;
+        font-size: 14.5px !important;
+        font-weight: 600 !important;
+        font-family: 'Outfit', sans-serif !important;
+        box-shadow: 0 10px 20px rgba(197, 160, 89, 0.3) !important;
+        transition: all 0.25s ease !important;
+    }
+
+    #createPostModal .btn-gold-premium:hover {
+        transform: translateY(-1px) !important;
+        box-shadow: 0 14px 28px rgba(197, 160, 89, 0.42) !important;
+        filter: brightness(1.05) !important;
+    }
+
+    #createPostModal .divider-line {
+        border-top: 1px solid #f1f5f9 !important;
+        margin-top: 1.5rem !important;
+        padding-top: 1.5rem !important;
+    }
+
+    .emoji-dropdown-panel {
+        position: absolute;
+        bottom: 50px;
+        left: 0;
+        z-index: 1050;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border-radius: 12px;
+        padding: 8px;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 6px;
+        width: 220px;
+    }
+
+    .emoji-btn {
+        border: none;
+        background: transparent;
+        font-size: 20px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.2s ease;
+        padding: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .emoji-btn:hover {
+        background: #f1f5f9;
+    }
+
+    /* Collapsible Poll Box Styles */
+    #inlinePollBox {
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 20px !important;
+        padding: 1.5rem !important;
+        margin-bottom: 1.5rem !important;
+        transition: all 0.3s ease !important;
+    }
+
+    #inlinePollBox .text-uppercase {
+        /* font-family: 'Outfit', sans-serif !important; */
+        font-size: 13px !important;
+        color: #64748b !important;
+    }
+
+    #removePollBtn {
+        border: 1.5px solid #fecaca !important;
+        color: #ef4444 !important;
+        background: #ffffff !important;
+        font-size: 11.5px !important;
+        font-weight: 600 !important;
+        font-family: 'Outfit', sans-serif !important;
+        padding: 6px 16px !important;
+        border-radius: 100px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 2px 4px rgba(239, 68, 68, 0.05) !important;
+        cursor: pointer !important;
+    }
+
+    #removePollBtn:hover {
+        background: #ef4444 !important;
+        border-color: #ef4444 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2) !important;
+    }
+
+    #removePollBtn i {
+        font-size: 12px !important;
+    }
+
+    .poll-option-input {
+        border-radius: 14px !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 0.75rem 1.25rem !important;
+        font-family: 'Outfit', sans-serif !important;
+        font-size: 13.5px !important;
+        font-weight: 400 !important;
+        color: #334155 !important;
+        background: #ffffff !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+        transition: all 0.25s ease !important;
+    }
+
+    .poll-option-input::placeholder {
+        color: #94a3b8 !important;
+        font-weight: 400 !important;
+    }
+
+    .poll-option-input:focus {
+        border-color: #c5a059 !important;
+        background: #ffffff !important;
+        outline: none !important;
+        box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.12) !important;
+    }
+
+    .preview-item-remove {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        background: rgba(15, 23, 42, 0.7);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        z-index: 10;
+        padding: 0;
+        line-height: 1;
+    }
+
+    .preview-item-remove:hover {
+        background: rgba(239, 68, 68, 0.9);
+        transform: scale(1.1);
+    }
+
+    /* Premium Custom Video Player Console CSS */
+    .custom-video-player {
+        position: relative;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #000;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        max-height: calc(100vh - 200px);
+        transition: box-shadow 0.3s ease;
+    }
+
+    .custom-video-player video {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: calc(100vh - 200px);
+        object-fit: contain;
+    }
+
+    .custom-video-controls {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.4) 65%, rgba(0, 0, 0, 0) 100%);
+        padding: 30px 20px 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        z-index: 10;
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(10px);
+        transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .custom-video-player.controls-visible .custom-video-controls {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateY(0);
+    }
+
+    .video-play-center-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0;
+        background: rgba(197, 160, 89, 0.9);
+        color: #fff;
+        width: 68px;
+        height: 68px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        pointer-events: none;
+        box-shadow: 0 0 20px rgba(197, 160, 89, 0.5);
+        z-index: 12;
+    }
+
+    @keyframes playPulse {
+        0% {
+            transform: translate(-50%, -50%) scale(0.85);
+            opacity: 0;
+        }
+
+        50% {
+            transform: translate(-50%, -50%) scale(1.15);
+            opacity: 1;
+        }
+
+        100% {
+            transform: translate(-50%, -50%) scale(1.3);
+            opacity: 0;
+        }
+    }
+
+    .video-play-center-btn.animate-play {
+        animation: playPulse 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    .video-progress-container {
+        position: relative;
+        width: 100%;
+        height: 5px;
+        background: rgba(255, 255, 255, 0.22);
+        border-radius: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition: height 0.2s ease;
+    }
+
+    .video-progress-container:hover {
+        height: 8px;
+    }
+
+    .video-progress-buffered {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.18);
+        border-radius: 4px;
+        pointer-events: none;
+    }
+
+    .video-progress-filled {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        background: linear-gradient(90deg, #C5A059, #F5D089);
+        border-radius: 4px;
+        pointer-events: none;
+    }
+
+    .video-progress-handle {
+        position: absolute;
+        right: -6px;
+        top: 50%;
+        transform: translateY(-50%) scale(0);
+        width: 12px;
+        height: 12px;
+        background: #fff;
+        border-radius: 50%;
+        box-shadow: 0 0 10px rgba(197, 160, 89, 0.9);
+        pointer-events: none;
+        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .video-progress-container:hover .video-progress-handle {
+        transform: translateY(-50%) scale(1.3);
+    }
+
+    .video-control-btn {
+        background: none;
+        border: none;
+        color: rgba(255, 255, 255, 0.85);
+        padding: 4px;
+        cursor: pointer;
+        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.2s ease, opacity 0.2s ease;
+        outline: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .video-control-btn:hover {
+        color: #C5A059;
+        transform: scale(1.2);
+        opacity: 1;
+    }
+
+    .video-volume-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .volume-slider-container {
+        width: 0;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.25);
+        border-radius: 2px;
+        position: relative;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        overflow: visible;
+        opacity: 0;
+        transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+    }
+
+    .video-volume-wrapper:hover .volume-slider-container,
+    .volume-slider-container.dragging {
+        width: 70px;
+        opacity: 1;
+    }
+
+    .volume-slider-filled {
+        height: 100%;
+        background: #C5A059;
+        border-radius: 2px;
+        pointer-events: none;
+        width: 100%;
+        position: relative;
+    }
+
+    .volume-slider-handle {
+        position: absolute;
+        right: -4px;
+        top: 50%;
+        transform: translateY(-50%) scale(0);
+        width: 8px;
+        height: 8px;
+        background: #fff;
+        border-radius: 50%;
+        pointer-events: none;
+        transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .video-volume-wrapper:hover .volume-slider-handle,
+    .volume-slider-container.dragging .volume-slider-handle {
+        transform: translateY(-50%) scale(1.25);
+    }
+
+    .video-speed-wrapper {
+        position: relative;
+    }
+
+    .video-speed-btn {
+        background: rgba(255, 255, 255, 0.12);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 11px;
+        font-weight: 700;
+        font-family: 'Inter', system-ui, sans-serif;
+        padding: 3px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        outline: none;
+    }
+
+    .video-speed-btn:hover {
+        background: rgba(197, 160, 89, 0.2);
+        border-color: #C5A059;
+        color: #C5A059;
+    }
+
+    .video-speed-menu {
+        position: absolute;
+        bottom: 36px;
+        right: 50%;
+        transform: translateX(50%);
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(197, 160, 89, 0.45);
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        z-index: 25;
+        min-width: 76px;
+        opacity: 0;
+        transform: translateX(50%) translateY(10px);
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .video-speed-menu.show {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translateX(50%) translateY(0);
+    }
+
+    .speed-opt {
+        background: none;
+        border: none;
+        color: #fff;
+        padding: 8px 12px;
+        font-size: 11px;
+        font-weight: 500;
+        font-family: 'Inter', system-ui, sans-serif;
+        cursor: pointer;
+        text-align: center;
+        transition: background 0.15s, color 0.15s;
+        width: 100%;
+    }
+
+    .speed-opt:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #C5A059;
+    }
+
+    .speed-opt.active {
+        background: rgba(197, 160, 89, 0.25);
+        color: #C5A059;
+        font-weight: 700;
+    }
+
+    /* Custom Video controls responsiveness */
+    @media (max-width: 768px) {
+        .custom-video-controls {
+            padding: 20px 12px 10px !important;
+            gap: 8px !important;
+        }
+
+        .video-control-btn i {
+            font-size: 1.15rem !important;
+        }
+
+        #lightboxVideoPlayPauseBtn i {
+            font-size: 1.35rem !important;
+        }
+
+        .video-time-counter {
+            font-size: 11px !important;
+            min-width: 65px !important;
+        }
+
+        .video-speed-btn {
+            padding: 2px 5px !important;
+            font-size: 9px !important;
+            border-radius: 4px !important;
+        }
+
+        .video-volume-wrapper:hover .volume-slider-container,
+        .volume-slider-container.dragging {
+            width: 45px !important;
+        }
+
+        .video-play-center-btn {
+            width: 52px !important;
+            height: 52px !important;
+            font-size: 1.6rem !important;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .post-gallery-mosaic {
+            height: 240px !important;
+        }
+    }
+
+    @media (max-width: 480px) {
+        #lightboxVideoPipBtn {
+            display: none !important;
+        }
+
+        .video-time-counter {
+            min-width: 55px !important;
+            letter-spacing: 0 !important;
+        }
+    }
+</style>
+
+<div class="modal fade" id="createPostModal" tabindex="-1" aria-hidden="true" style="z-index: 2000;">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" action="{% url 'create_post' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="content_type" id="postContentType" value="Text">
+
+                <div class="modal-header d-flex justify-content-between align-items-center border-bottom-0 pb-0">
+                    <h5 class="modal-title text-dark">
+                        Create Post
+                    </h5>
+                    <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="bi bi-x-lg" style="font-size: 1rem;"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body py-3">
+                    <!-- Side-by-side Avatar + Text Fields -->
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        {% if user.profile_photo %}
+                        <img src="{{ user.profile_photo.url }}" class="rounded-circle shadow-sm"
+                            style="width:48px;height:48px;object-fit:cover; border: 2px solid white;">
+                        {% else %}
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center shadow-sm"
+                            style="width:48px;height:48px; border: 2px solid white;"><i class="bi bi-person text-muted"
+                                style="font-size: 24px;"></i></div>
+                        {% endif %}
+                        <div class="flex-grow-1">
+                            <!-- Optional Title Input (borderless) -->
+                            <input type="text" name="title" id="postTitleInput" class="form-control"
+                                placeholder="Title of your post... (optional)">
+
+                            <!-- Content Textarea (borderless, resize-none) -->
+                            <textarea name="content_text" id="contentTextArea" class="form-control"
+                                placeholder="Share some what you are thinking?"
+                                maxlength="2000"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible location box -->
+                    <div id="inlineLocationWrapper" class="mb-3 d-none">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0 rounded-start-4"><i
+                                    class="bi bi-geo-alt-fill text-warning"></i></span>
+                            <input type="text" name="location" id="locationInput"
+                                class="form-control bg-light border-0 rounded-end-4"
+                                placeholder="Add location (e.g. New Delhi)">
+                        </div>
+                    </div>
+
+                    <!-- Collapsible privacy select -->
+                    <div id="inlinePrivacyWrapper" class="mb-3 d-none">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-0 rounded-start-4"><i
+                                    class="bi bi-globe text-primary"></i></span>
+                            <select name="post_type" class="form-select bg-light border-0 rounded-end-4">
+                                <option value="Public">Public (Anyone can see)</option>
+                                <option value="Private">Private (Followers only)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Media Upload Zone -->
+                    <div id="inlineUploadZone" class="mb-3 d-none">
+                        <div class="upload-zone-premium" onclick="document.getElementById('fileInput').click()">
+                            <div class="upload-icon-wrapper text-center">
+                                <i class="bi bi-cloud-arrow-up"></i>
+                            </div>
+                            <h6 class=" text-dark text-center mb-1">Click or drag media file to upload</h6>
+                            <p class="text-muted small text-center mb-0">Images or Videos (Max 100MB)</p>
+                        </div>
+                    </div>
+                    <input type="file" name="content_files" id="fileInput" class="d-none" accept="image/*,video/*"
+                        multiple>
+
+                    <!-- Selected File Preview -->
+                    <div id="filePreviewContainer"
+                        class="file-preview-container preview-container-gold mb-3 position-relative"
+                        style="display: none;">
+                        <button type="button" class="remove-media-btn" id="removeMediaBtn" title="Remove attachment">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                        <img id="imagePreview" class="preview-media-el d-none" alt="Selected image preview">
+                        <div id="uploadImageGrid" class="post-image-grid--upload d-none"></div>
+                        <div id="uploadGalleryMosaic" class="post-gallery-mosaic post-gallery-mosaic--upload d-none"
+                            aria-label="Uploaded images preview"></div>
+                        <video id="videoPreview" class="preview-media-el d-none" controls
+                            controlslist="nodownload"></video>
+                        <div id="mediaCountBadge" class="small text-muted mt-2 d-none"></div>
+                    </div>
+
+                    <!-- Collapsible Poll box -->
+                    <div id="inlinePollBox" class="d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <span class="text-uppercase">Poll Choices</span>
+                            <button type="button" id="removePollBtn">
+                                <i class="bi bi-trash"></i> Cancel Poll
+                            </button>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6"><input name="poll_options[]"
+                                    class="form-control poll-option-input" placeholder="Choice 1"></div>
+                            <div class="col-md-6"><input name="poll_options[]"
+                                    class="form-control poll-option-input" placeholder="Choice 2"></div>
+                            <div class="col-md-6"><input name="poll_options[]"
+                                    class="form-control poll-option-input" placeholder="Choice 3 (Optional)">
+                            </div>
+                            <div class="col-md-6"><input name="poll_options[]"
+                                    class="form-control poll-option-input" placeholder="Choice 4 (Optional)">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Row: Icons on Left, Preview Button on Right -->
+                    <div class="d-flex justify-content-between align-items-center divider-line">
+                        <!-- Icons list -->
+                        <div class="d-flex align-items-center gap-2">
+                            <button type="button" id="modalLocBtn" class="modal-icon-btn" title="Add Location">
+                                <i class="bi bi-geo-alt"></i>
+                            </button>
+                            <button type="button" id="modalPrivacyBtn" class="modal-icon-btn" title="Audience Options">
+                                <i class="bi bi-globe"></i>
+                            </button>
+                            <button type="button" id="modalImageBtn" class="modal-icon-btn" title="Add Image">
+                                <i class="bi bi-image"></i>
+                            </button>
+                            <button type="button" id="modalVideoBtn" class="modal-icon-btn" title="Add Video">
+                                <i class="bi bi-camera-video"></i>
+                            </button>
+                            <button type="button" id="modalPollBtn" class="modal-icon-btn" title="Create Poll">
+                                <i class="bi bi-bar-chart"></i>
+                            </button>
+
+                           
+                        </div>
+
+                        <!-- Character counter and Preview button -->
+                        <div class="d-flex align-items-center gap-3">
+                            <span id="charCounter" class="text-muted small" style="font-size: 11px;">0/2000</span>
+                            <button type="button" id="previewPostBtn" class="btn rounded-pill px-4">
+                                Preview
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right-aligned Post button -->
+                    <div class="mt-4 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-gold-premium rounded-pill px-5 py-2">
+                            Post
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Preview Modal Dialog -->
+<div class="modal fade" id="previewPostModal" tabindex="-1" aria-hidden="true" style="z-index: 2100;">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title text-dark">Post Preview</h5>
+                <button type="button" class="btn-close-custom" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="bi bi-x-lg" style="font-size: 1rem;"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Preview Feed Card design -->
+                <div class="p-3 border rounded-4 bg-white" style="border-color: #f1f5f9 !important;">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        {% if user.profile_photo %}
+                        <img src="{{ user.profile_photo.url }}" class="rounded-circle"
+                            style="width:40px;height:40px;object-fit:cover;">
+                        {% else %}
+                        <div class="rounded-circle bg-light d-flex align-items-center justify-content-center"
+                            style="width:40px;height:40px;"><i class="bi bi-person"></i></div>
+                        {% endif %}
+                        <div>
+                            <div class="" style="font-size: 14px;">{{ user.first_name }} {{ user.last_name }}</div>
+                            <div class="d-flex align-items-center gap-1">
+                                <small class="text-muted" style="font-size: 11px;">{{ user.designation|default:"Public Representative" }}</small>
+                                <span class="text-muted" style="font-size: 11px;">•</span>
+                                <small class="text-muted" style="font-size: 11px;">Just Now</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 id="previewTitle" class=" mb-2 text-dark d-none" style="font-size: 15px;"></h6>
+                    <p id="previewText" class="text-secondary mb-3 d-none"
+                        style="font-size: 13.5px; white-space: pre-wrap; line-height: 1.5;"></p>
+
+                    <!-- Preview Location Inline -->
+                    <div id="previewLocationWrapper" class="d-none align-items-center gap-1 mb-3 text-muted">
+                        <i class="bi bi-geo-alt-fill text-danger" style="font-size: 12px;"></i>
+                        <span id="previewLocationText" style="font-size: 12px; font-weight: 500;"></span>
+                    </div>
+
+                    <!-- Preview media wrapper -->
+                    <div id="previewMediaWrapper" class="d-none mb-3">
+                        <img id="previewImageEl" class="w-100 rounded-4 shadow-sm d-none"
+                            style="max-height: 250px; object-fit: cover;">
+                        <div id="previewImageGrid" class="d-none"></div>
+                        <div id="previewGalleryMosaic" class="post-gallery-mosaic post-gallery-mosaic--upload d-none"
+                            style="height: 240px;" aria-label="Uploaded images preview"></div>
+                        <div id="previewVideoContainer"
+                            class="position-relative d-none border rounded-4 overflow-hidden bg-light">
+                            <video id="previewVideoEl" class="w-100" style="max-height: 250px; object-fit: contain;"
+                                controls controlslist="nodownload"></video>
+                        </div>
+                    </div>
+
+                    <!-- Preview Poll wrapper -->
+                    <div id="previewPollWrapper" class="d-none mb-3">
+                        <div class="text-muted small  text-uppercase mb-2" style="font-size: 10px;">Poll</div>
+                        <div id="previewPollOptionsList" class="d-flex flex-column gap-1"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 pt-0">
+                <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal"
+                    style="font-size: 13px;">Close Preview</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gallery lightbox (static demo — hook same markup when API is ready) -->
+<div id="galleryLightbox" class="gallery-lightbox" aria-hidden="true" role="dialog" aria-modal="true"
+    aria-labelledby="galleryLightboxTitle" title="Click outside the image to close">
+    <div class="gallery-lightbox__shell">
+        <div class="gallery-lightbox__header" data-gallery-interactive>
+            <span id="galleryLightboxTitle" class="gallery-lightbox__counter">
+                <i class="bi bi-images"></i> 1 / 20
+            </span>
+            <button type="button" class="gallery-lightbox__close" id="galleryLightboxClose" aria-label="Close gallery">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="gallery-lightbox__stage" id="galleryLightboxStage">
+            <button type="button" class="gallery-lightbox__nav gallery-lightbox__nav--prev" id="galleryLightboxPrev"
+                data-gallery-interactive aria-label="Previous image">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+            <div class="gallery-lightbox__frame" data-gallery-interactive>
+                <img id="galleryLightboxImg" class="gallery-lightbox__img" src="" alt="Gallery image">
+
+                <!-- Premium Custom HTML5 Video Player Wrapper -->
+                <div id="lightboxVideoWrapper" class="custom-video-player d-none">
+                    <!-- HTML5 Video element (without default controls) -->
+                    <video id="galleryLightboxVideo" class="gallery-lightbox__video" style="outline: none;"
+                        playsinline></video>
+
+                    <!-- Center Pulse Play/Pause Overlay Animation Badge -->
+                    <div class="video-play-center-btn" id="lightboxVideoCenterPlayBtn">
+                        <i class="bi bi-play-fill"></i>
+                    </div>
+
+                    <!-- Custom Glassmorphic Controls Console -->
+                    <div class="custom-video-controls" id="lightboxVideoControls">
+
+                        <!-- Progress Track and Scrub Bar -->
+                        <div class="video-progress-container" id="lightboxVideoProgressContainer">
+                            <div class="video-progress-buffered" id="lightboxVideoProgressBuffered"></div>
+                            <div class="video-progress-filled" id="lightboxVideoProgressFilled">
+                                <div class="video-progress-handle"></div>
+                            </div>
+                        </div>
+
+                        <!-- Controls Bar Layout -->
+                        <div
+                            style="display: flex; align-items: center; justify-content: space-between; gap: 15px; width: 100%;">
+
+                            <!-- Left: Play/Pause, Volume, Mute, Time display -->
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <button type="button" class="video-control-btn" id="lightboxVideoPlayPauseBtn"
+                                    aria-label="Play or Pause">
+                                    <i class="bi bi-play-fill" style="font-size: 1.55rem; line-height: 1;"></i>
+                                </button>
+
+                                <div class="video-volume-wrapper">
+                                    <button type="button" class="video-control-btn" id="lightboxVideoMuteBtn"
+                                        aria-label="Mute volume">
+                                        <i class="bi bi-volume-up-fill" style="font-size: 1.25rem; line-height: 1;"></i>
+                                    </button>
+                                    <div class="volume-slider-container" id="lightboxVideoVolumeContainer">
+                                        <div class="volume-slider-filled" id="lightboxVideoVolumeFilled">
+                                            <div class="volume-slider-handle"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="video-time-counter">
+                                    <span id="lightboxVideoTimeCurrent">0:00</span>
+                                    <span style="color: rgba(255, 255, 255, 0.35); margin: 0 4px;">/</span>
+                                    <span id="lightboxVideoTimeDuration">0:00</span>
+                                </div>
+                            </div>
+
+                            <!-- Right: Speed, Picture-in-Picture, Fullscreen toggler -->
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <div class="video-speed-wrapper">
+                                    <button type="button" class="video-speed-btn" id="lightboxVideoSpeedBtn"
+                                        aria-haspopup="true" aria-expanded="false">
+                                        1.0x
+                                    </button>
+                                    <!-- Playback Rate Select Dropdown -->
+                                    <div class="video-speed-menu" id="lightboxVideoSpeedMenu">
+                                        <button type="button" class="speed-opt" data-speed="0.5">0.5x</button>
+                                        <button type="button" class="speed-opt active" data-speed="1.0">1.0x</button>
+                                        <button type="button" class="speed-opt" data-speed="1.5">1.5x</button>
+                                        <button type="button" class="speed-opt" data-speed="2.0">2.0x</button>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="video-control-btn" id="lightboxVideoPipBtn"
+                                    title="Picture in Picture" aria-label="Picture in Picture">
+                                    <i class="bi bi-pip" style="font-size: 1.15rem; line-height: 1;"></i>
+                                </button>
+
+                                <button type="button" class="video-control-btn" id="lightboxVideoFullscreenBtn"
+                                    aria-label="Toggle Fullscreen">
+                                    <i class="bi bi-fullscreen" style="font-size: 1.15rem; line-height: 1;"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="gallery-lightbox__nav gallery-lightbox__nav--next" id="galleryLightboxNext"
+                data-gallery-interactive aria-label="Next image">
+                <i class="bi bi-chevron-right"></i>
+            </button>
+        </div>
+        <div class="gallery-lightbox__footer" data-gallery-interactive>
+            <div id="galleryLightboxDots" class="gallery-lightbox__dots" aria-hidden="true"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const postContentType = document.getElementById('postContentType');
+        const fileInput = document.getElementById('fileInput');
+        const filePreviewContainer = document.getElementById('filePreviewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const uploadImageGrid = document.getElementById('uploadImageGrid');
+        const uploadGalleryMosaic = document.getElementById('uploadGalleryMosaic');
+        const videoPreview = document.getElementById('videoPreview');
+        const mediaCountBadge = document.getElementById('mediaCountBadge');
+        const removeMediaBtn = document.getElementById('removeMediaBtn');
+        const inlineUploadZone = document.getElementById('inlineUploadZone');
+        let uploadedImageUrls = [];
+        let selectedMediaFiles = [];
+        const inlinePollBox = document.getElementById('inlinePollBox');
+        const removePollBtn = document.getElementById('removePollBtn');
+
+        const modalLocBtn = document.getElementById('modalLocBtn');
+        const inlineLocationWrapper = document.getElementById('inlineLocationWrapper');
+        const modalPrivacyBtn = document.getElementById('modalPrivacyBtn');
+        const inlinePrivacyWrapper = document.getElementById('inlinePrivacyWrapper');
+        const modalImageBtn = document.getElementById('modalImageBtn');
+        const modalVideoBtn = document.getElementById('modalVideoBtn');
+        const modalPollBtn = document.getElementById('modalPollBtn');
+
+        const emojiPickerBtn = document.getElementById('emojiPickerBtn');
+        const emojiDropdownPanel = document.querySelector('.emoji-dropdown-panel');
+        const charCounter = document.getElementById('charCounter');
+        const contentTextArea = document.getElementById('contentTextArea');
+
+        // Toggle Location Input
+        modalLocBtn.addEventListener('click', function () {
+            inlineLocationWrapper.classList.toggle('d-none');
+            this.classList.toggle('active');
+        });
+
+        // Toggle Privacy Options Input
+        modalPrivacyBtn.addEventListener('click', function () {
+            inlinePrivacyWrapper.classList.toggle('d-none');
+            this.classList.toggle('active');
+        });
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function getMosaicLayout(count) {
+            if (count <= 1) return null;
+            if (count === 2) return { left: [0], right: [1], countClass: 'post-gallery-mosaic--count-2' };
+            if (count === 3) return { left: [0], right: [1, 2], countClass: 'post-gallery-mosaic--count-3' };
+            if (count === 4) return { left: [0, 1], right: [2, 3], countClass: 'post-gallery-mosaic--count-4' };
+            return { left: [0, 1], right: [2, 3, 4], countClass: '' };
+        }
+
+        function buildPostGalleryMosaic(container, urls) {
+            container.innerHTML = '';
+            if (!urls.length) return;
+
+            const total = urls.length;
+            const layout = getMosaicLayout(Math.min(total, 5));
+            if (!layout) return;
+
+            const countClass = layout.countClass || '';
+            const extraCount = total > 5 ? total - 5 : 0;
+            const countModifier = total <= 4 ? countClass : '';
+
+            container.className = 'post-gallery-mosaic post-gallery-mosaic--upload' +
+                (countModifier ? ' ' + countModifier : '');
+
+            function createCell(url, index, showMore) {
+                const cell = document.createElement('div');
+                cell.className = 'post-gallery-mosaic__cell';
+                cell.dataset.galleryIndex = String(index);
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'Uploaded image ' + (index + 1);
+                img.draggable = false;
+                cell.appendChild(img);
+                if (showMore) {
+                    const more = document.createElement('div');
+                    more.className = 'post-gallery-mosaic__more';
+                    more.setAttribute('aria-hidden', 'true');
+                    more.textContent = '+' + extraCount;
+                    cell.appendChild(more);
+                }
+                return cell;
+            }
+
+            const leftCol = document.createElement('div');
+            leftCol.className = 'post-gallery-mosaic__col post-gallery-mosaic__col--left';
+            layout.left.forEach((idx) => {
+                leftCol.appendChild(createCell(urls[idx], idx, false));
+            });
+
+            const rightCol = document.createElement('div');
+            rightCol.className = 'post-gallery-mosaic__col post-gallery-mosaic__col--right';
+            layout.right.forEach((idx, i) => {
+                const isLast = i === layout.right.length - 1;
+                rightCol.appendChild(createCell(urls[idx], idx, extraCount > 0 && isLast));
+            });
+
+            container.appendChild(leftCol);
+            container.appendChild(rightCol);
+        }
+
+        function buildUploadImageGrid(container, urls) {
+            container.innerHTML = '';
+            const row = document.createElement('div');
+            row.className = 'row g-2 post-image-grid';
+            urls.forEach(function (url, i) {
+                const col = document.createElement('div');
+                col.className = 'col-6';
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = 'Uploaded image ' + (i + 1);
+                img.className = 'img-fluid rounded-4 shadow-sm w-100 post-image-grid__img';
+                col.appendChild(img);
+                row.appendChild(col);
+            });
+            container.appendChild(row);
+        }
+
+        function hideUploadImageGrid() {
+            uploadImageGrid.classList.add('d-none');
+            uploadImageGrid.innerHTML = '';
+        }
+
+        function hideUploadMosaic() {
+            uploadGalleryMosaic.classList.add('d-none');
+            uploadGalleryMosaic.innerHTML = '';
+            filePreviewContainer.classList.remove('file-preview-container--mosaic');
+        }
+
+        function hideAllImagePreviews() {
+            hideUploadMosaic();
+            hideUploadImageGrid();
+            imagePreview.classList.add('d-none');
+            uploadedImageUrls = [];
+        }
+
+        // Clear all media and poll state
+        function clearAttachmentState() {
+            modalImageBtn.classList.remove('active');
+            modalVideoBtn.classList.remove('active');
+            modalPollBtn.classList.remove('active');
+
+            inlineUploadZone.classList.add('d-none');
+            inlinePollBox.classList.add('d-none');
+
+            // Reset values
+            fileInput.value = '';
+            filePreviewContainer.style.display = 'none';
+            imagePreview.src = '';
+            videoPreview.src = '';
+            hideAllImagePreviews();
+            mediaCountBadge.innerText = '';
+            mediaCountBadge.classList.add('d-none');
+
+            selectedMediaFiles = [];
+            postContentType.value = 'Text';
+        }
+
+        // Image Trigger Click
+        modalImageBtn.addEventListener('click', function () {
+            if (modalPollBtn.classList.contains('active')) {
+                clearAttachmentState();
+            }
+            postContentType.value = 'Image';
+            fileInput.accept = 'image/*,video/*';
+            inlineUploadZone.classList.remove('d-none');
+            fileInput.click();
+        });
+
+        // Video Trigger Click
+        modalVideoBtn.addEventListener('click', function () {
+            if (modalPollBtn.classList.contains('active')) {
+                clearAttachmentState();
+            }
+            postContentType.value = 'Video';
+            fileInput.accept = 'image/*,video/*';
+            inlineUploadZone.classList.remove('d-none');
+            fileInput.click();
+        });
+
+        // Poll Trigger Click
+        modalPollBtn.addEventListener('click', function () {
+            const wasActive = this.classList.contains('active');
+            clearAttachmentState();
+
+            if (!wasActive) {
+                this.classList.add('active');
+                postContentType.value = 'Poll';
+                inlinePollBox.classList.remove('d-none');
+            }
+        });
+
+        // Cancel Poll Button Click
+        removePollBtn.addEventListener('click', function () {
+            clearAttachmentState();
+            inlinePollBox.querySelectorAll('input').forEach(input => input.value = '');
+        });
+
+        // Emoji Selector Logic (guarded – elements may not exist in DOM)
+        if (emojiPickerBtn && emojiDropdownPanel) {
+            emojiPickerBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                emojiDropdownPanel.classList.toggle('d-none');
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!emojiDropdownPanel.contains(e.target) && e.target !== emojiPickerBtn) {
+                    emojiDropdownPanel.classList.add('d-none');
+                }
+            });
+
+            emojiDropdownPanel.querySelectorAll('.emoji-btn').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const pos = contentTextArea.selectionStart;
+                    const textVal = contentTextArea.value;
+                    contentTextArea.value = textVal.substring(0, pos) + this.innerText + textVal.substring(pos);
+                    contentTextArea.focus();
+
+                    // Trigger character counter update
+                    const event = new Event('input');
+                    contentTextArea.dispatchEvent(event);
+                });
+            });
+        }
+
+        // Live Character Counter
+        contentTextArea.addEventListener('input', function () {
+            const count = this.value.length;
+            charCounter.innerText = `${count}/2000`;
+        });
+
+        function syncFileInput() {
+            const dt = new DataTransfer();
+            selectedMediaFiles.forEach(item => {
+                dt.items.add(item.file);
+            });
+            fileInput.files = dt.files;
+        }
+
+        function updateMediaPreview() {
+            imagePreview.classList.add('d-none');
+            videoPreview.classList.add('d-none');
+            uploadImageGrid.classList.add('d-none');
+            uploadGalleryMosaic.classList.add('d-none');
+            mediaCountBadge.classList.add('d-none');
+
+            if (selectedMediaFiles.length === 0) {
+                filePreviewContainer.style.display = 'none';
+                modalImageBtn.classList.remove('active');
+                modalVideoBtn.classList.remove('active');
+                postContentType.value = 'Text';
+                return;
+            }
+
+            filePreviewContainer.style.display = 'block';
+
+            let hasImage = selectedMediaFiles.some(item => item.type === 'image');
+            let hasVideo = selectedMediaFiles.some(item => item.type === 'video');
+
+            if (hasImage) {
+                modalImageBtn.classList.add('active');
+                postContentType.value = 'Image';
+            } else {
+                modalImageBtn.classList.remove('active');
+            }
+
+            if (hasVideo) {
+                modalVideoBtn.classList.add('active');
+                if (!hasImage) {
+                    postContentType.value = 'Video';
+                }
+            } else {
+                modalVideoBtn.classList.remove('active');
+            }
+
+            uploadImageGrid.innerHTML = '';
+            const row = document.createElement('div');
+            row.className = 'row g-2 post-image-grid';
+
+            selectedMediaFiles.forEach((item, index) => {
+                const col = document.createElement('div');
+                if (selectedMediaFiles.length === 1) {
+                    col.className = 'col-12 position-relative';
+                } else if (selectedMediaFiles.length === 2) {
+                    col.className = 'col-6 position-relative';
+                } else {
+                    col.className = 'col-4 position-relative';
+                }
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'position-relative rounded-4 overflow-hidden shadow-sm bg-light';
+                wrapper.style.height = selectedMediaFiles.length === 1 ? '240px' : '120px';
+
+                if (item.type === 'image') {
+                    const img = document.createElement('img');
+                    img.src = item.url;
+                    img.alt = 'Preview';
+                    img.className = 'w-100 h-100';
+                    img.style.objectFit = 'cover';
+                    wrapper.appendChild(img);
+                } else {
+                    const video = document.createElement('video');
+                    video.src = item.url;
+                    video.className = 'w-100 h-100';
+                    video.style.objectFit = 'cover';
+                    video.controls = true;
+                    wrapper.appendChild(video);
+                }
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'preview-item-remove';
+                removeBtn.innerHTML = '<i class="bi bi-x"></i>';
+                removeBtn.title = 'Remove item';
+                removeBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectedMediaFiles.splice(index, 1);
+                    syncFileInput();
+                    updateMediaPreview();
+                });
+
+                wrapper.appendChild(removeBtn);
+                col.appendChild(wrapper);
+                row.appendChild(col);
+            });
+
+            uploadImageGrid.appendChild(row);
+            uploadImageGrid.classList.remove('d-none');
+
+            mediaCountBadge.innerText = `${selectedMediaFiles.length} file(s) selected`;
+            mediaCountBadge.classList.remove('d-none');
+        }
+
+        // File Selection Preview
+        fileInput.addEventListener('change', async function () {
+            const files = Array.from(this.files || []);
+            if (!files.length) return;
+
+            const newMediaPromises = files.map(async file => {
+                const url = await readFileAsDataUrl(file);
+                return {
+                    file: file,
+                    type: file.type.startsWith('image/') ? 'image' : 'video',
+                    url: url
+                };
+            });
+            const newMedia = await Promise.all(newMediaPromises);
+
+            selectedMediaFiles = selectedMediaFiles.concat(newMedia);
+            syncFileInput();
+            updateMediaPreview();
+
+            filePreviewContainer.style.display = 'block';
+            inlineUploadZone.classList.add('d-none');
+        });
+
+        // Remove Media Click
+        removeMediaBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            clearAttachmentState();
+        });
+
+        // LIVE PREVIEW DIALOG LAUNCH
+        const previewPostBtn = document.getElementById('previewPostBtn');
+        const titleInput = document.getElementById('postTitleInput');
+        const locationInput = document.getElementById('locationInput');
+
+        const previewTitle = document.getElementById('previewTitle');
+        const previewText = document.getElementById('previewText');
+        const previewLocationWrapper = document.getElementById('previewLocationWrapper');
+        const previewLocationText = document.getElementById('previewLocationText');
+        const previewMediaWrapper = document.getElementById('previewMediaWrapper');
+        const previewImageEl = document.getElementById('previewImageEl');
+        const previewImageGrid = document.getElementById('previewImageGrid');
+        const previewGalleryMosaic = document.getElementById('previewGalleryMosaic');
+        const previewVideoEl = document.getElementById('previewVideoEl');
+
+        previewPostBtn.addEventListener('click', function () {
+            const titleVal = titleInput.value.trim();
+            const textVal = contentTextArea.value.trim();
+
+            if (titleVal) {
+                previewTitle.innerText = titleVal;
+                previewTitle.classList.remove('d-none');
+            } else if (textVal) {
+                previewTitle.innerText = textVal.substring(0, 40) + (textVal.length > 40 ? '...' : '');
+                previewTitle.classList.remove('d-none');
+            } else {
+                previewTitle.innerText = '';
+                previewTitle.classList.add('d-none');
+            }
+
+            if (textVal) {
+                previewText.innerText = textVal;
+                previewText.classList.remove('d-none');
+            } else {
+                previewText.innerText = '';
+                previewText.classList.add('d-none');
+            }
+
+            if (locationInput.value.trim() && !inlineLocationWrapper.classList.contains('d-none')) {
+                previewLocationText.innerText = locationInput.value.trim();
+                previewLocationWrapper.classList.remove('d-none');
+            } else {
+                previewLocationWrapper.classList.add('d-none');
+            }
+
+            const previewVideoContainer = document.getElementById('previewVideoContainer');
+            previewGalleryMosaic.classList.add('d-none');
+            previewGalleryMosaic.innerHTML = '';
+            previewImageGrid.classList.add('d-none');
+            previewImageGrid.innerHTML = '';
+
+            if (selectedMediaFiles.length > 0) {
+                previewImageGrid.innerHTML = '';
+                const row = document.createElement('div');
+                row.className = 'row g-2 post-image-grid';
+
+                selectedMediaFiles.forEach((item, i) => {
+                    const col = document.createElement('div');
+                    if (selectedMediaFiles.length === 1) {
+                        col.className = 'col-12';
+                    } else if (selectedMediaFiles.length === 2) {
+                        col.className = 'col-6';
+                    } else {
+                        col.className = 'col-4';
+                    }
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'position-relative rounded-4 overflow-hidden shadow-sm bg-light';
+                    wrapper.style.height = selectedMediaFiles.length === 1 ? '200px' : '100px';
+
+                    if (item.type === 'image') {
+                        const img = document.createElement('img');
+                        img.src = item.url;
+                        img.className = 'w-100 h-100';
+                        img.style.objectFit = 'cover';
+                        wrapper.appendChild(img);
+                    } else {
+                        const video = document.createElement('video');
+                        video.src = item.url;
+                        video.className = 'w-100 h-100';
+                        video.style.objectFit = 'cover';
+                        video.controls = true;
+                        wrapper.appendChild(video);
+                    }
+                    col.appendChild(wrapper);
+                    row.appendChild(col);
+                });
+
+                previewImageGrid.appendChild(row);
+                previewImageGrid.classList.remove('d-none');
+                previewImageEl.classList.add('d-none');
+                previewVideoEl.classList.add('d-none');
+                previewVideoContainer.classList.add('d-none');
+                previewMediaWrapper.classList.remove('d-none');
+            } else {
+                previewMediaWrapper.classList.add('d-none');
+                previewImageEl.classList.add('d-none');
+                previewVideoEl.classList.add('d-none');
+                previewVideoContainer.classList.add('d-none');
+            }
+
+            // Poll Preview
+            const isPoll = postContentType.value === 'Poll';
+            const previewPollWrapper = document.getElementById('previewPollWrapper');
+            const previewPollOptionsList = document.getElementById('previewPollOptionsList');
+            if (isPoll) {
+                previewPollOptionsList.innerHTML = '';
+                let optionCount = 0;
+                inlinePollBox.querySelectorAll('input').forEach(input => {
+                    const val = input.value.trim();
+                    if (val) {
+                        optionCount++;
+                        const optDiv = document.createElement('div');
+                        optDiv.className = 'p-2 bg-white rounded-3 border d-flex justify-content-between align-items-center mb-1';
+                        optDiv.style.borderColor = '#e2e8f0';
+                        optDiv.innerHTML = `<span style="font-size: 13px; color: #334155; font-weight: 500;">${val}</span> <span class="badge bg-light text-muted" style="font-size: 10px; font-weight: 600;">0%</span>`;
+                        previewPollOptionsList.appendChild(optDiv);
+                    }
+                });
+                previewPollWrapper.classList.toggle('d-none', optionCount === 0);
+            } else {
+                previewPollWrapper.classList.add('d-none');
+            }
+
+            // Launch Bootstrap Dialog Modal
+            const previewModalEl = document.getElementById('previewPostModal');
+            const previewModal = new bootstrap.Modal(previewModalEl);
+            previewModal.show();
+        });
+
+        // Form Submit Validation Handler
+        const postForm = document.querySelector('#createPostModal form');
+        postForm.addEventListener('submit', function (e) {
+            const titleVal = titleInput.value.trim();
+            const textVal = contentTextArea.value.trim();
+            const fileVal = fileInput.files.length;
+            const isPoll = postContentType.value === 'Poll';
+
+            if (isPoll) {
+                if (!titleVal && !textVal) {
+                    e.preventDefault();
+                    alert("Please enter a question or description for your poll.");
+                    return;
+                }
+                let choiceCount = 0;
+                inlinePollBox.querySelectorAll('.poll-option-input').forEach(input => {
+                    if (input.value.trim()) {
+                        choiceCount++;
+                    }
+                });
+                if (choiceCount < 2) {
+                    e.preventDefault();
+                    alert("Please provide at least two choices for the poll.");
+                    return;
+                }
+            }
+
+            if (!titleVal && !textVal && !fileVal && !isPoll) {
+                e.preventDefault();
+                alert("Please add some text, media, or poll options to post.");
+                return;
+            }
+        });
+
+        // Infinite scroll with Debounce
+        let loading = false;
+        const feed = document.getElementById('feedPosts');
+        const loader = document.getElementById('loading');
+
+        function debounce(func, wait) {
+            let timeout;
+            return function () {
+                const context = this, args = arguments;
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(context, args), wait);
+            };
+        }
+
+        function loadMorePosts() {
+            const nextPage = feed.dataset.nextPage;
+            if (!nextPage || loading) return;
+
+            loading = true;
+            if (loader) loader.classList.remove('d-none');
+
+            fetch(`?page=${nextPage}`)
+                .then(response => response.text())
+                .then(data => {
+                    const parser = new DOMParser();
+                    const htmlDoc = parser.parseFromString(data, 'text/html');
+                    const newPosts = htmlDoc.querySelectorAll('#feedPosts > div.feed-post-card');
+
+                    if (newPosts.length > 0) {
+                        newPosts.forEach(post => feed.appendChild(post));
+                        const newNextPageContainer = htmlDoc.querySelector('#feedPosts');
+                        feed.dataset.nextPage = newNextPageContainer ? (newNextPageContainer.dataset.nextPage || '') : '';
+                    } else {
+                        feed.dataset.nextPage = '';
+                    }
+
+                    loading = false;
+                    if (loader) loader.classList.add('d-none');
+                })
+                .catch(err => {
+                    console.error("Feed Error:", err);
+                    loading = false;
+                    if (loader) loader.classList.add('d-none');
+                });
+        }
+
+        const debouncedLoadPosts = debounce(loadMorePosts, 200);
+
+        window.addEventListener('scroll', function () {
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 500) {
+                debouncedLoadPosts();
+            }
+        });
+    });
+</script>
+<script>
+    document.addEventListener("click", function (e) {
+
+        const btn = e.target.closest(".poll-option-btn");
+        if (!btn) return;
+
+        e.preventDefault();
+
+        const pollId = btn.dataset.poll;
+        const optionId = btn.dataset.option;
+
+        fetch("{% url 'vote_poll' %}", {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "X-Requested-With": "XMLHttpRequest"
+            },
+            body: new URLSearchParams({
+                poll_id: pollId,
+                option_id: optionId
+            })
+        })
+            .then(res => res.json())
+            .then(data => {
+
+                if (data.status !== "success") {
+                    alert(data.message);
+                    return;
+                }
+
+                // Update ALL options of that poll
+                const optionBtns = document.querySelectorAll(`.poll-option-btn[data-poll="${pollId}"]`);
+                let totalVotes = 0;
+                optionBtns.forEach(optionBtn => {
+                    const optId = optionBtn.dataset.option;
+                    if (data.results[optId] !== undefined) {
+                        totalVotes += data.results[optId];
+                    }
+                });
+
+                optionBtns.forEach(optionBtn => {
+                    const optId = optionBtn.dataset.option;
+                    const countSpan = optionBtn.querySelector("span");
+                    const progressBar = optionBtn.querySelector(".progress-bar");
+
+                    if (data.results[optId] !== undefined) {
+                        countSpan.innerText = data.results[optId];
+                        const pct = totalVotes > 0 ? Math.round((data.results[optId] / totalVotes) * 100) : 0;
+                        if (progressBar) {
+                            progressBar.style.width = pct + "%";
+                            progressBar.setAttribute("aria-valuenow", pct);
+                        }
+                    }
+
+                    optionBtn.classList.add("disabled");
+                });
+
+            })
+            .catch(err => console.error(err));
+    });
+</script>
+<script>
+    document.addEventListener("click", function (e) {
+
+        const btn = e.target.closest(".reaction-btn");
+        if (!btn) return;
+
+        e.preventDefault();
+
+        const postId = btn.dataset.post;
+        const reaction = btn.dataset.reaction;
+
+        // Optimistic UI Update
+        const icon = btn.querySelector('i');
+        const countEl = btn.querySelector('span');
+        const isCurrentlyActive = btn.classList.contains('active');
+
+        // Add pop animation class
+        btn.classList.add('reacting');
+        setTimeout(() => btn.classList.remove('reacting'), 400);
+
+        fetch(`/react_post/${postId}/${reaction}/`, {
+            method: "POST",
+            headers: {
+                "X-CSRFToken": "{{ csrf_token }}",
+                "X-Requested-With": "XMLHttpRequest"
+            }
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status !== "success") {
+                    console.error(data.message);
+                    return;
+                }
+
+                // Update ALL counters and states for same post (feed + polls)
+                const allPostBtns = document.querySelectorAll(`.reaction-btn[data-post="${postId}"]`);
+                allPostBtns.forEach(pBtn => {
+                    const pReaction = pBtn.dataset.reaction;
+                    const pIcon = pBtn.querySelector('i');
+                    const pCount = pBtn.querySelector('span');
+
+                    if (pReaction === 'sehmat') {
+                        pCount.innerText = data.sehmat_count;
+                        if (data.action === 'added' && reaction === 'sehmat' || (data.action === 'switched' && reaction === 'sehmat')) {
+                            pBtn.classList.add('active');
+                            pIcon.className = 'bi bi-hand-thumbs-up-fill text-primary';
+                        } else if (data.action === 'removed' && reaction === 'sehmat' || (data.action === 'switched' && reaction === 'ashymat')) {
+                            pBtn.classList.remove('active');
+                            pIcon.className = 'bi bi-hand-thumbs-up text-primary';
+                        }
+                    } else {
+                        pCount.innerText = data.ashymat_count;
+                        if (data.action === 'added' && reaction === 'ashymat' || (data.action === 'switched' && reaction === 'ashymat')) {
+                            pBtn.classList.add('active');
+                            pIcon.className = 'bi bi-hand-thumbs-down-fill text-secondary';
+                        } else if (data.action === 'removed' && reaction === 'ashymat' || (data.action === 'switched' && reaction === 'sehmat')) {
+                            pBtn.classList.remove('active');
+                            pIcon.className = 'bi bi-hand-thumbs-down text-secondary';
+                        }
+                    }
+                });
+            })
+            .catch(err => console.error(err));
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        // Instagram-style time formatting
+        function formatInstagramTime() {
+            document.querySelectorAll('.instagram-time').forEach(el => {
+                let text = el.innerText.trim().toLowerCase();
+                let fullDate = el.dataset.fullDate;
+
+                // If post is older than a week, show the full date
+                if (text.includes('week') || text.includes('month') || text.includes('year')) {
+                    if (fullDate) el.innerText = fullDate.toUpperCase();
+                    return;
+                }
+
+                let parts = text.split(',');
+                let primary = parts[0].trim();
+
+                primary = primary.replace(' hour', 'h').replace(' hours', 'h');
+                primary = primary.replace(' minute', 'm').replace(' minutes', 'm');
+                primary = primary.replace(' day', 'd').replace(' days', 'd');
+                primary = primary.replace(' second', 's').replace(' seconds', 's');
+                primary = primary.replace(' ago', '');
+
+                el.innerText = primary.toUpperCase();
+            });
+        }
+        formatInstagramTime();
+
+        const nameElement = document.querySelector('.hero-name-gradient');
+        const statsElement = document.querySelector('.hero-stats-glass');
+        const heroContent = document.querySelector('.hero-content');
+
+        if (nameElement && statsElement && heroContent) {
+            function adjustHeroNameFontSize() {
+                // Initial font size based on screen width
+                const isMobile = window.innerWidth <= 768;
+                const isTablet = window.innerWidth <= 1200;
+                let fontSize = isMobile ? 24 : (isTablet ? 32 : 48);
+
+                nameElement.style.fontSize = fontSize + 'px';
+
+                // Allow layout to settle before measuring
+                requestAnimationFrame(() => {
+                    function shrink() {
+                        const statsRect = statsElement.getBoundingClientRect();
+                        const heroRect = heroContent.getBoundingClientRect();
+                        const infoGroup = nameElement.closest('.d-flex.align-items-center.gap-3');
+                        const infoRect = infoGroup.getBoundingClientRect();
+
+                        // Check if stats are absolutely positioned on the right
+                        const isDesktopStats = window.getComputedStyle(statsElement).position === 'absolute';
+
+                        let availableWidth;
+                        if (isDesktopStats && statsRect.left > infoRect.left) {
+                            availableWidth = statsRect.left - infoRect.left - 20;
+                        } else {
+                            availableWidth = heroRect.width - (infoRect.left - heroRect.left) - 20;
+                        }
+
+                        if (infoGroup.offsetWidth > availableWidth && fontSize > 12) {
+                            fontSize -= 1;
+                            nameElement.style.fontSize = fontSize + 'px';
+                            shrink();
+                        }
+                    }
+                    shrink();
+                });
+            }
+
+            // Run on load and resize
+            adjustHeroNameFontSize();
+            window.addEventListener('resize', adjustHeroNameFontSize);
+
+            // Observer to catch text changes
+            const observer = new MutationObserver(adjustHeroNameFontSize);
+            observer.observe(nameElement, { childList: true, characterData: true, subtree: true });
+
+            // Also observe elements that might affect layout
+            const resizeObserver = new ResizeObserver(adjustHeroNameFontSize);
+            resizeObserver.observe(statsElement);
+            resizeObserver.observe(heroContent);
+        }
+    });
+</script>
+
+<script>
+    async function uploadBanner(input) {
+        if (!input.files || !input.files[0]) return;
+
+        const file = input.files[0];
+        const formData = new FormData();
+        formData.append('cover_photo', file);
+        formData.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+
+        // Show loading state
+        const btn = input.closest('.edit-banner-btn');
+        const icon = btn.querySelector('i');
+        const originalIcon = icon.className;
+        icon.className = 'spinner-border spinner-border-sm';
+
+        try {
+            const response = await fetch('/update-profile/', {
+                method: 'POST',
+                body: formData
+            });
+
+            if (response.ok) {
+                // Update preview
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const imgEl = document.getElementById('hero-banner-img');
+                    const fallbackEl = document.getElementById('hero-banner-fallback');
+
+                    if (imgEl) {
+                        imgEl.src = e.target.result;
+                    } else if (fallbackEl) {
+                        // If there was no image, create one
+                        const wrapper = fallbackEl.parentElement;
+                        wrapper.innerHTML = `<img src="${e.target.result}" class="hero-bg-img" alt="Cover" id="hero-banner-img">`;
+                    }
+
+                    // Success toast or notification could go here
+                }
+                reader.readAsDataURL(file);
+            } else {
+                alert('Failed to update banner. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error uploading banner:', error);
+            alert('An error occurred during upload.');
+        } finally {
+            icon.className = originalIcon;
+        }
+    }
+
+    function deletePost(postId) {
+        if (!confirm('Are you sure you want to delete this post?')) return;
+
+        fetch(`/delete_post/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ post_id: postId })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                } else {
+                    alert(data.message || 'Failed to delete post');
+                }
+            })
+            .catch(err => console.error('Error deleting post:', err));
+    }
+
+    document.addEventListener("click", function (e) {
+        const btn = e.target.closest(".share-post-btn");
+        if (!btn) return;
+
+        e.preventDefault();
+
+        const id = btn.dataset.id;
+        const title = btn.dataset.title;
+        const text = btn.dataset.text;
+        const shareUrl = window.location.origin + '/?post=' + id;
+
+        if (navigator.share) {
+            navigator.share({
+                title: title || 'POI Portal Dispatch',
+                text: text || 'Check out this post on the POI Portal',
+                url: shareUrl
+            }).catch(err => console.log('Share canceled:', err));
+        } else {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    showShareToast();
+                }).catch(() => fallbackCopy(shareUrl));
+            } else {
+                fallbackCopy(shareUrl);
+            }
+        }
+    });
+
+    function fallbackCopy(text) {
+        const el = document.createElement('textarea');
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        document.execCommand('copy');
+        document.body.removeChild(el);
+        showShareToast();
+    }
+
+    function showShareToast() {
+        let toast = document.getElementById('share-success-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'share-success-toast';
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100px);
+                background: rgba(15, 23, 42, 0.85);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                color: #ffffff;
+                padding: 12px 24px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+                font-size: 14px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                z-index: 99999;
+                transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                opacity: 0;
+                pointer-events: none;
+            `;
+            toast.innerHTML = `<i class="bi bi-check-circle-fill text-warning" style="font-size: 16px;"></i> Link copied to clipboard!`;
+            document.body.appendChild(toast);
+        }
+
+        setTimeout(() => {
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+        }, 50);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(-50%) translateY(100px)';
+        }, 2500);
+    }
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const lightbox = document.getElementById('galleryLightbox');
+        const lightboxImg = document.getElementById('galleryLightboxImg');
+        const lightboxVideo = document.getElementById('galleryLightboxVideo');
+        const lightboxVideoWrapper = document.getElementById('lightboxVideoWrapper');
+        const lightboxCounter = document.getElementById('galleryLightboxTitle');
+        const lightboxPrev = document.getElementById('galleryLightboxPrev');
+        const lightboxNext = document.getElementById('galleryLightboxNext');
+        const lightboxDots = document.getElementById('galleryLightboxDots');
+        const feedPostsEl = document.getElementById('feedPosts');
+
+        // Custom Player Buttons & Elements
+        const playPauseBtn = document.getElementById('lightboxVideoPlayPauseBtn');
+        const centerPlayBtn = document.getElementById('lightboxVideoCenterPlayBtn');
+        const progressContainer = document.getElementById('lightboxVideoProgressContainer');
+        const progressBuffered = document.getElementById('lightboxVideoProgressBuffered');
+        const progressFilled = document.getElementById('lightboxVideoProgressFilled');
+        const muteBtn = document.getElementById('lightboxVideoMuteBtn');
+        const volumeContainer = document.getElementById('lightboxVideoVolumeContainer');
+        const volumeFilled = document.getElementById('lightboxVideoVolumeFilled');
+        const timeCurrent = document.getElementById('lightboxVideoTimeCurrent');
+        const timeDuration = document.getElementById('lightboxVideoTimeDuration');
+        const speedBtn = document.getElementById('lightboxVideoSpeedBtn');
+        const speedMenu = document.getElementById('lightboxVideoSpeedMenu');
+        const pipBtn = document.getElementById('lightboxVideoPipBtn');
+        const fullscreenBtn = document.getElementById('lightboxVideoFullscreenBtn');
+
+        if (!lightbox || !feedPostsEl) return;
+
+        let galleryImages = [];
+        let currentIndex = 0;
+        let touchStartX = 0;
+
+        function isVideoFile(url) {
+            if (!url) return false;
+            const ext = url.split('.').pop().split(/[?#]/)[0].toLowerCase();
+            return ['mp4', 'webm', 'ogg', 'mov', 'quicktime'].indexOf(ext) !== -1;
+        }
+
+        function parseGalleryImages(el) {
+            try {
+                const raw = el.getAttribute('data-gallery-images');
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        // Custom video controls event handlers
+        function formatTime(seconds) {
+            if (isNaN(seconds) || seconds === Infinity) return '0:00';
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return m + ':' + (s < 10 ? '0' : '') + s;
+        }
+
+        function togglePlay() {
+            if (!lightboxVideo) return;
+            if (lightboxVideo.paused) {
+                lightboxVideo.play().catch(e => console.log('Autoplay blocked:', e));
+            } else {
+                lightboxVideo.pause();
+            }
+        }
+
+        function updatePlayPauseUI() {
+            if (!lightboxVideo || !playPauseBtn) return;
+            const icon = playPauseBtn.querySelector('i');
+            if (lightboxVideo.paused) {
+                icon.className = 'bi bi-play-fill';
+                playPauseBtn.setAttribute('aria-label', 'Play');
+            } else {
+                icon.className = 'bi bi-pause-fill';
+                playPauseBtn.setAttribute('aria-label', 'Pause');
+            }
+        }
+
+        function triggerCenterPlayAnimation() {
+            if (!centerPlayBtn || !lightboxVideo) return;
+            const icon = centerPlayBtn.querySelector('i');
+            icon.className = lightboxVideo.paused ? 'bi bi-pause-fill' : 'bi bi-play-fill';
+            centerPlayBtn.classList.remove('animate-play');
+            void centerPlayBtn.offsetWidth; // trigger reflow
+            centerPlayBtn.classList.add('animate-play');
+        }
+
+        function updateProgress() {
+            if (!lightboxVideo || !progressFilled || !timeCurrent) return;
+            const pct = (lightboxVideo.currentTime / lightboxVideo.duration) * 100;
+            progressFilled.style.width = (pct || 0) + '%';
+            timeCurrent.textContent = formatTime(lightboxVideo.currentTime);
+
+            if (lightboxVideo.buffered.length > 0 && progressBuffered) {
+                const bufferedEnd = lightboxVideo.buffered.end(lightboxVideo.buffered.length - 1);
+                const buffPct = (bufferedEnd / lightboxVideo.duration) * 100;
+                progressBuffered.style.width = (buffPct || 0) + '%';
+            }
+        }
+
+        function scrubProgress(e) {
+            if (!lightboxVideo || !progressContainer || !lightboxVideo.duration) return;
+            const rect = progressContainer.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            let pct = clickX / width;
+            pct = Math.max(0, Math.min(1, pct));
+            lightboxVideo.currentTime = pct * lightboxVideo.duration;
+            updateProgress();
+        }
+
+        let isScrubbing = false;
+        if (progressContainer) {
+            progressContainer.addEventListener('mousedown', function (e) {
+                isScrubbing = true;
+                scrubProgress(e);
+            });
+            document.addEventListener('mousemove', function (e) {
+                if (isScrubbing) scrubProgress(e);
+            });
+            document.addEventListener('mouseup', function () {
+                isScrubbing = false;
+            });
+        }
+
+        function toggleMute() {
+            if (!lightboxVideo || !muteBtn) return;
+            lightboxVideo.muted = !lightboxVideo.muted;
+            updateVolumeUI();
+        }
+
+        function updateVolumeUI() {
+            if (!lightboxVideo || !muteBtn || !volumeFilled) return;
+            const icon = muteBtn.querySelector('i');
+            if (lightboxVideo.muted || lightboxVideo.volume === 0) {
+                icon.className = 'bi bi-volume-mute-fill';
+                volumeFilled.style.width = '0%';
+            } else {
+                icon.className = lightboxVideo.volume < 0.5 ? 'bi bi-volume-down-fill' : 'bi bi-volume-up-fill';
+                volumeFilled.style.width = (lightboxVideo.volume * 100) + '%';
+            }
+        }
+
+        function scrubVolume(e) {
+            if (!lightboxVideo || !volumeContainer) return;
+            const rect = volumeContainer.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const width = rect.width;
+            let vol = clickX / width;
+            vol = Math.max(0, Math.min(1, vol));
+            lightboxVideo.volume = vol;
+            lightboxVideo.muted = (vol === 0);
+            updateVolumeUI();
+        }
+
+        let isDraggingVolume = false;
+        if (volumeContainer) {
+            volumeContainer.addEventListener('mousedown', function (e) {
+                isDraggingVolume = true;
+                volumeContainer.classList.add('dragging');
+                scrubVolume(e);
+            });
+            document.addEventListener('mousemove', function (e) {
+                if (isDraggingVolume) scrubVolume(e);
+            });
+            document.addEventListener('mouseup', function () {
+                if (isDraggingVolume) {
+                    isDraggingVolume = false;
+                    volumeContainer.classList.remove('dragging');
+                }
+            });
+        }
+
+        if (speedBtn) {
+            speedBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                speedMenu.classList.toggle('show');
+                const isExpanded = speedMenu.classList.contains('show');
+                speedBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+            });
+        }
+
+        document.addEventListener('click', function () {
+            if (speedMenu) {
+                speedMenu.classList.remove('show');
+                speedBtn.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        if (speedMenu) {
+            speedMenu.querySelectorAll('.speed-opt').forEach(function (opt) {
+                opt.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    const speed = parseFloat(this.getAttribute('data-speed'));
+                    if (!isNaN(speed) && lightboxVideo) {
+                        lightboxVideo.playbackRate = speed;
+                        speedBtn.textContent = speed + 'x';
+                        speedMenu.querySelectorAll('.speed-opt').forEach(b => b.classList.remove('active'));
+                        this.classList.add('active');
+                        speedMenu.classList.remove('show');
+                        speedBtn.setAttribute('aria-expanded', 'false');
+                    }
+                });
+            });
+        }
+
+        if (pipBtn) {
+            if (document.pictureInPictureEnabled) {
+                pipBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    if (document.pictureInPictureElement) {
+                        document.exitPictureInPicture().catch(err => console.log('PiP exit err:', err));
+                    } else if (lightboxVideo) {
+                        lightboxVideo.requestPictureInPicture().catch(err => console.log('PiP request err:', err));
+                    }
+                });
+            } else {
+                pipBtn.style.display = 'none';
+            }
+        }
+
+        function toggleFullscreen() {
+            if (!lightboxVideoWrapper) return;
+            if (!document.fullscreenElement) {
+                lightboxVideoWrapper.requestFullscreen().catch(err => console.log('Fullscreen err:', err));
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        if (fullscreenBtn) {
+            fullscreenBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                toggleFullscreen();
+            });
+        }
+
+        document.addEventListener('fullscreenchange', function () {
+            if (!fullscreenBtn) return;
+            const icon = fullscreenBtn.querySelector('i');
+            if (document.fullscreenElement) {
+                icon.className = 'bi bi-fullscreen-exit';
+            } else {
+                icon.className = 'bi bi-fullscreen';
+            }
+        });
+
+        let controlsTimeout = null;
+
+        function showControls() {
+            if (!lightboxVideoWrapper) return;
+            lightboxVideoWrapper.classList.add('controls-visible');
+            clearTimeout(controlsTimeout);
+            if (lightboxVideo && !lightboxVideo.paused) {
+                controlsTimeout = setTimeout(hideControls, 2200);
+            }
+        }
+
+        function showControlsInstant() {
+            if (!lightboxVideoWrapper) return;
+            lightboxVideoWrapper.classList.add('controls-visible');
+            clearTimeout(controlsTimeout);
+        }
+
+        function hideControls() {
+            if (!lightboxVideoWrapper || (lightboxVideo && lightboxVideo.paused)) return;
+            lightboxVideoWrapper.classList.remove('controls-visible');
+        }
+
+        if (lightboxVideoWrapper) {
+            lightboxVideoWrapper.addEventListener('mousemove', showControls);
+            lightboxVideoWrapper.addEventListener('mouseenter', showControls);
+            lightboxVideoWrapper.addEventListener('mouseleave', function () {
+                if (lightboxVideo && !lightboxVideo.paused) {
+                    hideControls();
+                }
+            });
+            lightboxVideoWrapper.addEventListener('dblclick', function (e) {
+                e.preventDefault();
+                toggleFullscreen();
+            });
+        }
+
+        if (lightboxVideo) {
+            lightboxVideo.addEventListener('click', function (e) {
+                e.stopPropagation();
+                togglePlay();
+                triggerCenterPlayAnimation();
+            });
+
+            lightboxVideo.addEventListener('play', function () {
+                updatePlayPauseUI();
+                showControls();
+            });
+
+            lightboxVideo.addEventListener('pause', function () {
+                updatePlayPauseUI();
+                showControlsInstant();
+            });
+
+            lightboxVideo.addEventListener('timeupdate', updateProgress);
+
+            lightboxVideo.addEventListener('loadedmetadata', function () {
+                if (timeDuration) timeDuration.textContent = formatTime(lightboxVideo.duration);
+                updateProgress();
+            });
+        }
+
+        if (playPauseBtn) {
+            playPauseBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                togglePlay();
+                triggerCenterPlayAnimation();
+            });
+        }
+
+        if (muteBtn) {
+            muteBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                toggleMute();
+            });
+        }
+
+        function resetCustomVideoControls() {
+            if (!lightboxVideo) return;
+            lightboxVideo.playbackRate = 1.0;
+            if (speedBtn) speedBtn.textContent = '1.0x';
+            if (speedMenu) {
+                speedMenu.querySelectorAll('.speed-opt').forEach(opt => {
+                    opt.classList.toggle('active', opt.getAttribute('data-speed') === '1.0');
+                });
+            }
+            if (progressFilled) progressFilled.style.width = '0%';
+            if (progressBuffered) progressBuffered.style.width = '0%';
+            if (timeCurrent) timeCurrent.textContent = '0:00';
+            if (timeDuration) timeDuration.textContent = '0:00';
+            updateVolumeUI();
+            updatePlayPauseUI();
+            showControlsInstant();
+        }
+
+        function renderDots() {
+            lightboxDots.innerHTML = '';
+            lightboxDots.setAttribute('aria-hidden', galleryImages.length <= 1 ? 'true' : 'false');
+            for (let i = 0; i < galleryImages.length; i++) {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'gallery-lightbox__dot' + (i === currentIndex ? ' is-active' : '');
+                dot.setAttribute('aria-label', 'Go to image ' + (i + 1));
+                dot.addEventListener('click', function () {
+                    showSlide(i);
+                });
+                lightboxDots.appendChild(dot);
+            }
+        }
+
+        function showSlide(index, skipFade) {
+            if (!galleryImages.length) return;
+            currentIndex = (index + galleryImages.length) % galleryImages.length;
+            const nextSrc = galleryImages[currentIndex];
+
+            // Stop any playing video
+            if (lightboxVideo) {
+                lightboxVideo.pause();
+                lightboxVideo.removeAttribute('src');
+            }
+            if (lightboxVideoWrapper) {
+                lightboxVideoWrapper.classList.add('d-none');
+            }
+
+            const isVid = isVideoFile(nextSrc);
+
+            function applySlide() {
+                const frame = document.querySelector('.gallery-lightbox__frame');
+                if (isVid) {
+                    if (frame) frame.classList.add('is-video');
+                    if (lightboxImg) lightboxImg.classList.add('d-none');
+                    if (lightboxVideoWrapper && lightboxVideo) {
+                        lightboxVideo.src = nextSrc;
+                        lightboxVideoWrapper.classList.remove('d-none');
+                        resetCustomVideoControls();
+                        lightboxVideo.play().catch(e => console.log('Video autoplay blocked:', e));
+                    }
+                } else {
+                    if (frame) frame.classList.remove('is-video');
+                    if (lightboxImg) {
+                        lightboxImg.src = nextSrc;
+                        lightboxImg.alt = 'Gallery image ' + (currentIndex + 1) + ' of ' + galleryImages.length;
+                        lightboxImg.classList.remove('d-none');
+                    }
+                }
+                if (lightboxImg) lightboxImg.classList.remove('is-fading');
+            }
+
+            if (skipFade) {
+                applySlide();
+            } else {
+                if (lightboxImg) lightboxImg.classList.add('is-fading');
+                window.setTimeout(applySlide, 120);
+            }
+
+            lightboxCounter.innerHTML =
+                '<i class="bi bi-images"></i> ' + (currentIndex + 1) + ' / ' + galleryImages.length;
+            lightboxPrev.disabled = galleryImages.length <= 1;
+            lightboxNext.disabled = galleryImages.length <= 1;
+            lightboxDots.querySelectorAll('.gallery-lightbox__dot').forEach(function (dot, i) {
+                dot.classList.toggle('is-active', i === currentIndex);
+            });
+        }
+
+        function openGallery(images, startIndex) {
+            galleryImages = images;
+            if (!galleryImages.length) return;
+            currentIndex = Math.max(0, Math.min(startIndex, galleryImages.length - 1));
+            renderDots();
+            showSlide(currentIndex, true);
+            lightbox.classList.add('is-open');
+            lightbox.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeGallery() {
+            lightbox.classList.remove('is-open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            const frame = document.querySelector('.gallery-lightbox__frame');
+            if (frame) frame.classList.remove('is-video');
+            if (lightboxImg) {
+                lightboxImg.classList.remove('is-fading');
+                lightboxImg.removeAttribute('src');
+            }
+            if (lightboxVideo) {
+                lightboxVideo.pause();
+                lightboxVideo.removeAttribute('src');
+            }
+            if (lightboxVideoWrapper) {
+                lightboxVideoWrapper.classList.add('d-none');
+            }
+        }
+
+        feedPostsEl.addEventListener('click', function (e) {
+            const mosaic = e.target.closest('.js-post-gallery-mosaic');
+            if (!mosaic || !feedPostsEl.contains(mosaic)) return;
+            const images = parseGalleryImages(mosaic);
+            if (!images.length) return;
+            const cell = e.target.closest('[data-gallery-index]');
+            const startIndex = cell ? parseInt(cell.getAttribute('data-gallery-index'), 10) : 0;
+            openGallery(images, isNaN(startIndex) ? 0 : startIndex);
+        });
+
+        feedPostsEl.addEventListener('keydown', function (e) {
+            const mosaic = e.target.closest('.js-post-gallery-mosaic');
+            if (!mosaic || !feedPostsEl.contains(mosaic)) return;
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                const images = parseGalleryImages(mosaic);
+                openGallery(images, 0);
+            }
+        });
+
+        lightboxPrev.addEventListener('click', function (e) {
+            e.stopPropagation();
+            showSlide(currentIndex - 1);
+        });
+
+        lightboxNext.addEventListener('click', function (e) {
+            e.stopPropagation();
+            showSlide(currentIndex + 1);
+        });
+
+        document.getElementById('galleryLightboxClose').addEventListener('click', function (e) {
+            e.stopPropagation();
+            closeGallery();
+        });
+
+        lightbox.querySelectorAll('[data-gallery-interactive]').forEach(function (el) {
+            el.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        });
+
+        lightbox.addEventListener('click', function () {
+            if (!lightbox.classList.contains('is-open')) return;
+            closeGallery();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (!lightbox.classList.contains('is-open')) return;
+            if (e.key === 'Escape') closeGallery();
+            if (e.key === 'ArrowLeft') showSlide(currentIndex - 1);
+            if (e.key === 'ArrowRight') showSlide(currentIndex + 1);
+        });
+
+        const stage = lightbox.querySelector('.gallery-lightbox__stage');
+        stage.addEventListener('touchstart', function (e) {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        stage.addEventListener('touchend', function (e) {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) < 40) return;
+            if (diff > 0) showSlide(currentIndex + 1);
+            else showSlide(currentIndex - 1);
+        }, { passive: true });
+    });
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const widget = document.getElementById('customCalendarWidget');
+        if (!widget) return;
+
+        let currentDate = new Date();
+
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const daysInMonth = lastDay.getDate();
+            const startingDayOfWeek = firstDay.getDay();
+
+            // Fetch approved appointments
+            fetch('/web-dashboard/appointment-events/?status=approved')
+                .then(r => r.json())
+                .catch(() => [])
+                .then(events => {
+                    const appointedDates = new Set();
+                    events.forEach(e => {
+                        if (e.start) {
+                            const d = new Date(e.start);
+                            appointedDates.add(d.getDate());
+                        }
+                    });
+
+                    // Build calendar
+                    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+                    const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+                    const today = new Date();
+
+                    let html = `
+                        <div style="margin-bottom: 1rem;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+                                <button onclick="changeMonth(-1)" style="background: var(--gold); color: #fff; border: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 18px; transition: all 0.2s;">‹</button>
+                                <h5 style="margin: 0; font-weight: 800; color: #0f172a; text-transform: uppercase; letter-spacing: 0.05em; font-size: 14px;">${monthNames[month]} ${year}</h5>
+                                <button onclick="changeMonth(1)" style="background: var(--gold); color: #fff; border: none; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 18px; transition: all 0.2s;">›</button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;">
+                    `;
+
+                    // Day headers
+                    dayNames.forEach(d => {
+                        html += `<div style="text-align: center; font-weight: 800; color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding: 8px 0;">${d}</div>`;
+                    });
+
+                    // Empty cells for days before month starts
+                    for (let i = 0; i < startingDayOfWeek; i++) {
+                        html += `<div style="min-height: 48px;"></div>`;
+                    }
+
+                    // Days of month
+                    for (let day = 1; day <= daysInMonth; day++) {
+                        const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                        const hasEvent = appointedDates.has(day);
+                        const bgColor = isToday ? 'var(--gold)' : hasEvent ? 'rgba(197, 160, 89, 0.1)' : 'transparent';
+                        const textColor = isToday ? '#fff' : '#0f172a';
+                        const dotColor = !isToday && hasEvent ? 'var(--gold)' : 'transparent';
+
+                        html += `
+                            <div style="
+                                min-height: 48px;
+                                display: flex;
+                                flex-direction: column;
+                                align-items: center;
+                                justify-content: center;
+                                border-radius: 8px;
+                                background: ${bgColor};
+                                border: 1px solid ${isToday || hasEvent ? 'rgba(197, 160, 89, 0.2)' : 'transparent'};
+                                font-weight: ${isToday ? '900' : '800'};
+                                color: ${textColor};
+                                font-size: 13px;
+                                position: relative;
+                                transition: all 0.2s;
+                            ">
+                                ${day}
+                                ${hasEvent && !isToday ? `<div style="width: 4px; height: 4px; background: var(--gold); border-radius: 50%; margin-top: 2px;"></div>` : ''}
+                            </div>
+                        `;
+                    }
+
+                    html += `
+                            </div>
+                        </div>
+                        <div style="font-size: 11px; color: #64748b; margin-top: 1rem; display: flex; align-items: center; gap: 8px;">
+                            <div style="width: 6px; height: 6px; background: var(--gold); border-radius: 50%;"></div>
+                            <span>Has approved appointment</span>
+                        </div>
+                    `;
+
+                    widget.innerHTML = html;
+                });
+        }
+
+        window.changeMonth = function (offset) {
+            currentDate.setMonth(currentDate.getMonth() + offset);
+            renderCalendar();
+        };
+
+        renderCalendar();
+    });
+</script>
+{% endblock %}

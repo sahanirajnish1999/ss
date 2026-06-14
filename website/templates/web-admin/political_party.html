@@ -1,0 +1,162 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Political Parties{% endblock %}
+{% block content %}
+<section>
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h5 class="mb-0">Political Parties <span style="color: var(--theme-primary); font-size: small;">All</span>
+            </h5>
+            <small class="text-muted fw-semibold">Party Management</small>
+        </div>
+
+        <div class="d-flex align-items-center gap-4">
+
+            <button class="btn btn-link text-secondary p-0 action-link" id="bulkDeleteBtn" disabled>
+                <i class="fas fa-trash"></i> Delete
+            </button>
+
+            <button class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-cloud-arrow-down"></i> Export
+            </button>
+
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#partyModal">
+                <i class="fas fa-plus"></i> Create New
+            </button>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-responsive datatable-wrapper">
+        <table class="table bday-table table-hover align-middle datatable">
+            <thead>
+                <tr>
+                    <th class="no-export" style="width:40px;"><input type="checkbox" id="selectAll"></th>
+                    <th>Name</th>
+                    <th>Abbreviation</th>
+                    <th>Founded</th>
+                    <th>Headquarters</th>
+                    <th>Icon</th>
+                    <th>Date Created</th>
+                    <th class="no-export" style="width:120px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for party in parties %}
+                <tr>
+                    <td class="no-export"><input type="checkbox" class="row-check" value="{{ party.id }}"></td>
+                    <td>{{ party.name }}</td>
+                    <td>{{ party.abbreviation }}</td>
+                    <td>{{ party.founded_date }}</td>
+                    <td>{{ party.headquarters }}</td>
+                    <td>
+                        {% if party.party_icon %}
+                        <img src="{{ party.party_icon.url }}"
+                            style="width:40px;height:40px;object-fit:cover;border-radius:6px;">
+                        {% else %}
+                        <span class="text-muted">No Icon</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ party.created_at|date:"d M Y" }}</td>
+                    <td class="no-export">
+                        <button class="btn btn-sm btn-outline-primary"
+                            onclick="openEditModal('{{ party.id }}','{{ party.name|escapejs }}','{{ party.abbreviation|escapejs }}','{{ party.founded_date }}','{{ party.headquarters|escapejs }}','{% if party.party_icon %}{{ party.party_icon.url }}{% endif %}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+
+                        <a href="{% url 'party_delete' party.id %}" class="btn btn-sm btn-outline-danger"
+                            onclick="return confirm('Delete this party?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No parties found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal fade" id="partyModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-md-down">
+        <div class="modal-content border-0">
+            <div class="modal-header">
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-sm btn-light text-white" data-bs-dismiss="modal"
+                        style="background-color: var(--theme-primary);">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <h5 class="modal-title fw-bold mb-0">Create Political Party</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <div class="mt-4 p-4 border border-2 border-dashed rounded">
+                    <form method="post" action="{% url 'party_management' %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Party Name</label>
+                                <input type="text" class="form-control" name="name" id="partyName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Abbreviation</label>
+                                <input type="text" class="form-control" name="abbreviation" id="partyAbbr" required>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Founded Date</label>
+                                <input type="date" class="form-control" name="founded_date" id="partyFounded" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Headquarters</label>
+                                <input type="text" class="form-control" name="headquarters" id="partyHQ" required>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Party Icon </label>
+                                <input type="file" class="form-control" name="party_icon" id="partyIcon">
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary px-5">Submit</button>
+                        </div>
+
+                        <input type="hidden" name="party_id" id="partyId">
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function openEditModal(id, name, abbr, founded, hq, icon = null) {
+        partyId.value = id;
+        partyName.value = name;
+        partyAbbr.value = abbr;
+        partyFounded.value = founded;
+        partyHQ.value = hq;
+
+        document.querySelector("#partyModal .modal-title").innerText = "Update Political Party";
+
+        new bootstrap.Modal(document.getElementById("partyModal")).show();
+    }
+</script>
+{% endblock %}

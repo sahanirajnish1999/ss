@@ -1,0 +1,3794 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block extra_head %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+<style>
+    :root {
+        --gold: #ca8a04;
+        --gold-glow: rgba(202, 138, 4, 0.15);
+        --slate-900: #0f172a;
+        --slate-800: #1e293b;
+        --slate-700: #334155;
+        --slate-600: #475569;
+        --slate-500: #64748b;
+        --slate-100: #f1f5f9;
+        --glass-bg: rgba(255, 255, 255, 0.85);
+        --glass-border: rgba(226, 232, 240, 0.8);
+        --radius-premium: 1.5rem;
+    }
+
+    body {
+        background-color: #f8fafc;
+        color: var(--slate-900);
+        font-family: 'Inter', sans-serif;
+    }
+
+    .profile-wrapper {
+        padding: 2rem 1.5rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* PREMIUM HERO PROFILE BANNER */
+    .profile-hero {
+        background: #ffffff;
+        border-radius: 2rem;
+        padding: 3rem 2.5rem;
+        color: var(--slate-900);
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 2.5rem;
+        border: 2px solid var(--gold);
+        box-shadow: 0 15px 35px rgba(202, 138, 4, 0.05);
+    }
+
+    .avatar-wrapper {
+        position: relative;
+        width: 140px;
+        height: 140px;
+        flex-shrink: 0;
+    }
+
+    .avatar-ring {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        padding: 5px;
+        background: var(--gold);
+        box-shadow: 0 10px 25px rgba(202, 138, 4, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.4s ease;
+    }
+
+    .avatar-ring img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 4px solid #ffffff;
+        background: #ffffff;
+    }
+
+    .edit-avatar-trigger {
+        position: absolute;
+        bottom: 5px;
+        right: 5px;
+        background: #ffffff;
+        color: var(--gold);
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: 2px solid var(--gold);
+        box-shadow: 0 4px 12px rgba(202, 138, 4, 0.2);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .edit-avatar-trigger:hover {
+        background: var(--gold);
+        color: #ffffff;
+        transform: scale(1.1) rotate(15deg);
+    }
+
+    .hero-info-section h2 {
+        font-size: 2.25rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        color: var(--slate-900);
+        margin-bottom: 0.5rem;
+    }
+
+    .role-badge {
+        background: rgba(202, 138, 4, 0.1);
+        color: var(--gold);
+        border: 2px solid var(--gold);
+        padding: 0.35rem 1rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        box-shadow: 0 4px 12px rgba(202, 138, 4, 0.02);
+    }
+
+    .hero-metadata-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-top: 1.25rem;
+    }
+
+    .hero-metadata-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: var(--slate-900);
+        font-weight: 300;
+    }
+
+    .hero-metadata-item i {
+        color: var(--gold);
+    }
+
+    /* PREMIUM TABS NAVIGATION */
+    .profile-tabs-nav {
+        background: #ffffff;
+        border: 2px solid var(--gold);
+        border-radius: 1.25rem;
+        padding: 0.5rem;
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.01), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+    }
+
+    .profile-tab-btn {
+        flex: 1;
+        background: transparent;
+        border: none;
+        padding: 0.85rem 1.25rem;
+        border-radius: 0.9rem;
+        font-size: 0.9rem;
+        font-weight: 300;
+        color: var(--slate-600);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+    }
+
+    .profile-tab-btn i {
+        font-size: 1.1rem;
+        transition: transform 0.3s ease;
+    }
+
+    .profile-tab-btn:hover {
+        background: var(--slate-100);
+        color: var(--slate-900);
+    }
+
+    .profile-tab-btn:hover i {
+        transform: translateY(-1px);
+    }
+
+    .profile-tab-btn.active {
+        background: var(--gold);
+        color: #ffffff;
+        box-shadow: 0 10px 20px rgba(202, 138, 4, 0.2);
+    }
+
+    .profile-tab-btn.active i {
+        color: #ffffff;
+    }
+
+    /* GLASSMORPHIC CONTAINER CARDS */
+    .profile-tab-pane {
+        display: none;
+        animation: fadeIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .profile-tab-pane.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .glass-card {
+        background: #ffffff;
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 2.25rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.02);
+        margin-bottom: 2rem;
+    }
+
+    .glass-card .row {
+        --bs-gutter-y: 0.75rem;
+    }
+
+    .glass-card-title {
+        font-size: 1.2rem;
+        font-weight: 300;
+        color: var(--slate-900);
+        margin-bottom: 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .glass-card-title i {
+        color: var(--gold);
+        font-size: 1.25rem;
+    }
+
+    /* INPUT CONTROLS */
+    .form-group-premium {
+        margin-bottom: 0.85rem;
+        position: relative;
+    }
+
+    .form-label-premium {
+        font-size: 0.75rem;
+        font-weight: 300;
+        color: var(--slate-500);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+    .input-wrapper {
+        position: relative;
+    }
+
+    .input-icon-left {
+        position: absolute;
+        left: 0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        font-size: 1rem;
+        pointer-events: none;
+        transition: color 0.3s ease;
+    }
+
+    .input-premium-new {
+        width: 100%;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 2.25rem;
+        font-size: 0.88rem;
+        font-weight: 300;
+        color: var(--slate-800);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .input-premium-new:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px var(--gold-glow);
+        outline: none;
+    }
+
+    .input-premium-new:focus~.input-icon-left {
+        color: var(--gold);
+    }
+
+    select.input-premium-new {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.85rem center;
+        background-size: 1.25em;
+        padding-right: 2.25rem;
+    }
+
+    /* RECORD CARDS */
+    .record-card {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 1.25rem;
+        padding: 1.75rem;
+        margin-bottom: 1.5rem;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .record-card:hover {
+        border-color: var(--gold);
+        background: #ffffff;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.02);
+    }
+
+    .btn-remove-record {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.08);
+        border: none;
+        color: #ef4444;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+
+    .btn-remove-record:hover {
+        background: #ef4444;
+        color: #ffffff;
+        transform: scale(1.1);
+    }
+
+    .btn-add-record {
+        width: 100%;
+        background: rgba(202, 138, 4, 0.05);
+        color: var(--gold);
+        border: 2px dashed rgba(202, 138, 4, 0.3);
+        padding: 1rem;
+        border-radius: 1.25rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-add-record:hover {
+        background: rgba(202, 138, 4, 0.08);
+        border-color: var(--gold);
+        transform: translateY(-2px);
+    }
+
+    /* SWITCH TOGGLE */
+    .form-switch-premium {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        padding: 1.25rem 1.75rem;
+        border-radius: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-switch-label {
+        font-weight: 700;
+        color: var(--slate-800);
+        font-size: 0.95rem;
+    }
+
+    /* BOTTOM CONTROLS */
+    .action-bar-premium {
+        background: #ffffff;
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 1.5rem 2.25rem;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.02);
+        margin-top: 2rem;
+    }
+
+    .btn-save-premium {
+        background: var(--gold);
+        color: #ffffff;
+        border: none;
+        padding: 1rem 3rem;
+        border-radius: 1.1rem;
+        font-weight: 800;
+        font-size: 1rem;
+        box-shadow: 0 10px 20px rgba(202, 138, 4, 0.25);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+    }
+
+    .btn-save-premium:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(202, 138, 4, 0.35);
+        filter: brightness(1.05);
+    }
+
+    /* Premium Chip Checkbox Styling */
+    .pm-chip-checkbox {
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .pm-chip-checkbox input[type="checkbox"] {
+        display: none;
+    }
+
+    .pm-chip-checkbox span {
+        padding: 0.6rem 1.2rem;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 9999px;
+        color: #475569;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-block;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .pm-chip-checkbox input[type="checkbox"]:checked+span {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(202, 138, 4, 0.25);
+        transform: translateY(-1px);
+    }
+
+    .pm-chip-checkbox:hover span {
+        border-color: var(--gold);
+        color: var(--gold);
+        background: rgba(202, 138, 4, 0.02);
+    }
+
+    /* Structured subtitle classes for designation similar to leader_profile */
+    .lp-subtitle-line {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        line-height: 1.45;
+    }
+
+    .lp-subtitle-line+.lp-subtitle-line {
+        margin-top: 0.15rem;
+    }
+
+    .lp-subtitle-ministry {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #ca8a04;
+    }
+
+    .lp-subtitle-ministry-name {
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .lp-subtitle-pos {
+        font-size: 0.83rem;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .lp-subtitle-dot {
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #94a3b8;
+        display: inline-flex;
+        align-self: center;
+        flex-shrink: 0;
+        margin: 0 0.25rem;
+    }
+
+    .lp-subtitle-geo {
+        font-size: 0.83rem;
+        color: #64748b;
+        font-weight: 400;
+    }
+
+    /* Custom premium dropdown styles matching uploaded design */
+    .select-hidden {
+        display: none !important;
+    }
+
+    .custom-select-trigger {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 2.25rem;
+        /* left padding is 2.25rem (matching input-premium-new) */
+        font-size: 0.88rem;
+        color: var(--slate-800, #334155);
+        width: 100%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        min-height: 38px;
+        /* matching standard input height */
+        user-select: none;
+    }
+
+    .custom-select-trigger:focus,
+    .custom-select-trigger.active {
+        border-color: var(--gold, #c5a059);
+        outline: none;
+        box-shadow: 0 0 0 4px var(--gold-glow, rgba(197, 160, 89, 0.15));
+    }
+
+    .custom-select-selected-text {
+        font-weight: 300;
+    }
+
+    .custom-dropdown-arrow {
+        font-size: 11px;
+        color: #94a3b8;
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .custom-select-trigger.active .custom-dropdown-arrow {
+        transform: rotate(180deg);
+        color: var(--gold, #c5a059);
+    }
+
+    .custom-select-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(10px);
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        z-index: 1060;
+        opacity: 0;
+        transform: translateY(-10px) scale(0.98);
+        pointer-events: none;
+        transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        padding: 0.5rem 0;
+        max-height: 250px;
+        overflow-y: auto;
+    }
+
+    .custom-select-menu.show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        pointer-events: auto;
+    }
+
+    .custom-select-item {
+        padding: 0.7rem 1.25rem;
+        font-size: 0.88rem;
+        color: #475569;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .custom-select-item:hover {
+        background-color: var(--gold, #C5A059);
+        color: #ffffff !important;
+    }
+
+    .custom-select-item.selected {
+        background-color: var(--gold-glow, rgba(197, 160, 89, 0.08));
+        color: var(--gold, #C5A059);
+        font-weight: 600;
+    }
+
+    .custom-select-item.selected:hover {
+        background-color: var(--gold, #C5A059);
+        color: #ffffff !important;
+    }
+
+    .z-index-active {
+        z-index: 10 !important;
+        position: relative !important;
+    }
+
+    /* Force Union Ministry Portfolio dropdown triggers to match exactly */
+    #ministerContainer .custom-select-trigger {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        border: 1.5px solid #e2e8f0 !important;
+        border-radius: 0.75rem !important;
+        font-size: 0.88rem !important;
+        color: var(--slate-800, #334155) !important;
+        min-height: 38px !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+
+    #ministerContainer .custom-select-selected-text {
+        font-weight: 300 !important;
+        font-size: 0.88rem !important;
+        color: var(--slate-800, #334155) !important;
+    }
+
+    /* ── PROFILE VIEW VS EDIT MODES ── */
+    .profile-wrapper:not(.edit-mode) .profile-edit-only {
+        display: none !important;
+    }
+
+    .profile-wrapper.edit-mode .profile-view-only {
+        display: none !important;
+    }
+
+    /* Convert input fields to static read-only text elements */
+    .profile-wrapper:not(.edit-mode) input.input-premium-new,
+    .profile-wrapper:not(.edit-mode) textarea.input-premium-new,
+    .profile-wrapper:not(.edit-mode) select.input-premium-new,
+    .profile-wrapper:not(.edit-mode) .custom-select-trigger,
+    .profile-wrapper:not(.edit-mode) #ministerContainer .custom-select-trigger,
+    .profile-wrapper:not(.edit-mode) .chips-input-container {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        pointer-events: none !important;
+        color: var(--slate-800) !important;
+        font-weight: 400 !important;
+        padding-left: 2.25rem !important;
+        padding-right: 0 !important;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+
+    /* Specifically for custom select triggers, hide down chevron */
+    .profile-wrapper:not(.edit-mode) .custom-dropdown-arrow {
+        display: none !important;
+    }
+
+    /* Hide tags removal buttons and show chips as static badges */
+    .profile-wrapper:not(.edit-mode) .chip-input {
+        display: none !important;
+    }
+    .profile-wrapper:not(.edit-mode) .chip-remove {
+        display: none !important;
+    }
+    .profile-wrapper:not(.edit-mode) .chips-input-container {
+        border: none !important;
+        background: transparent !important;
+        padding: 0.25rem 0 !important;
+        gap: 6px !important;
+    }
+    .profile-wrapper:not(.edit-mode) .chip-tag {
+        background: var(--slate-100) !important;
+        color: var(--slate-800) !important;
+        padding: 0.4rem 0.85rem !important;
+        border-radius: 9999px !important;
+        font-size: 0.85rem !important;
+        border: 1px solid var(--slate-200) !important;
+    }
+
+    /* Hide unchecked checkbox badges and style checked checkboxes */
+    .profile-wrapper:not(.edit-mode) .pm-chip-checkbox:not(:has(input:checked)) {
+        display: none !important;
+    }
+    .profile-wrapper:not(.edit-mode) .pm-chip-checkbox:has(input:checked) {
+        pointer-events: none !important;
+    }
+    .profile-wrapper:not(.edit-mode) .pm-chip-checkbox:has(input:checked) span {
+        background: rgba(197, 160, 89, 0.08) !important;
+        border-color: var(--gold) !important;
+        color: var(--gold) !important;
+        box-shadow: none !important;
+        transform: none !important;
+        padding: 0.45rem 1rem !important;
+    }
+
+    /* Positions held timeline styles in view mode */
+    .profile-wrapper:not(.edit-mode) .ph-txt-date,
+    .profile-wrapper:not(.edit-mode) .ph-txt-desc {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        pointer-events: none !important;
+        color: var(--slate-800) !important;
+        font-weight: 400 !important;
+        padding: 0.25rem 0 !important;
+        height: auto !important;
+    }
+    .profile-wrapper:not(.edit-mode) .ph-del,
+    .profile-wrapper:not(.edit-mode) .ph-add-row {
+        display: none !important;
+    }
+
+    /* Secondary/dynamic inputs (emails, phones, PA list) */
+    .profile-wrapper:not(.edit-mode) .mobile-row button,
+    .profile-wrapper:not(.edit-mode) .pa-contact-row button,
+    .profile-wrapper:not(.edit-mode) .landline-row button,
+    .profile-wrapper:not(.edit-mode) .email-row button {
+        display: none !important;
+    }
+
+    /* Hide add/remove buttons and switches */
+    .profile-wrapper:not(.edit-mode) .btn-gold-sm,
+    .profile-wrapper:not(.edit-mode) .edit-avatar-trigger,
+    .profile-wrapper:not(.edit-mode) .form-check-input[role="switch"],
+    .profile-wrapper:not(.edit-mode) .form-switch-premium,
+    .profile-wrapper:not(.edit-mode) .action-bar-premium {
+        display: none !important;
+    }
+
+    /* Make sure container cards in profile-tab-pane look premium */
+    .profile-wrapper:not(.edit-mode) .glass-card {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.01) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-wrapper">
+    <form id="profileForm" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" id="corePosition" name="position" value="{{ user.position }}">
+        <input type="hidden" id="coreDesignation" name="designation" value="{{ user.designation }}">
+        <input type="hidden" id="coreMinistry" name="ministry" value="{{ user.ministry_id|default:'' }}">
+
+        <!-- IDENTITY HERO HEADER -->
+        <div class="profile-hero d-flex flex-column flex-md-row align-items-center gap-4">
+            <div class="avatar-wrapper">
+                <div class="avatar-ring">
+                    <img src="{{ user.profile_photo.url|default:'/static/images/user.png' }}" id="avatarPreview"
+                        alt="Profile Avatar">
+                </div>
+                <label class="edit-avatar-trigger profile-edit-only" for="profile_photo">
+                    <i class="bi bi-camera-fill"></i>
+                </label>
+                <input type="file" name="profile_photo" id="profile_photo" style="display:none"
+                    onchange="previewImage(this)">
+            </div>
+            <div class="hero-info-section text-center text-md-start">
+                <div class="d-flex flex-column flex-md-row align-items-center gap-3 mb-2">
+                    <h2 class="mb-0">{{ user.first_name }} {{ user.last_name }}</h2>
+                    <span class="role-badge">{{ user.role }}</span>
+                </div>
+
+                {% comment %}Line 1: Minister rank + Ministry name (only if minister){% endcomment %}
+                {% if user.ministry %}
+                <div class="lp-subtitle-line" style="margin-top:0.25rem;">
+                    <span class="lp-subtitle-ministry">{% if user.ministry.rank == 'cabinet' %}Cabinet Minister{% elif user.ministry.rank == 'mos_ic' %}Minister of State (IC){% elif user.ministry.rank == 'mos' %}Minister of State{% else %}Minister{% endif %}</span>
+                    <span class="lp-subtitle-dot"></span>
+                    <span class="lp-subtitle-ministry-name">{{ user.ministry.name }}</span>
+                </div>
+                {% endif %}
+
+                {% comment %}Line 2: Leader Type · Constituency · State — always shown{% endcomment %}
+                {% if user.leader_type or user.resolved_constituency or user.resolved_state or user.position == 'Nominated' %}
+                <div class="lp-subtitle-line" style="margin-top:0.15rem;">
+                    {% if user.leader_type %}
+                    <span class="lp-subtitle-pos">{{ user.leader_type }}</span>
+                    {% if user.resolved_constituency or user.resolved_state or user.position == 'Nominated' %}<span
+                        class="lp-subtitle-dot"></span>{% endif %}
+                    {% endif %}
+                    {% if user.position == 'Nominated' %}
+                    <span class="lp-subtitle-geo"><i class="bi bi-patch-check-fill"
+                            style="font-size:10px;color:#ca8a04;"></i> Nominated</span>
+                    {% else %}
+                    {% if user.resolved_constituency %}
+                    <span class="lp-subtitle-geo"><i class="bi bi-building-fill"
+                            style="font-size:10px;color:#ca8a04;"></i> {{ user.resolved_constituency }}</span>
+                    {% if user.resolved_state %}<span class="lp-subtitle-dot"></span>{% endif %}
+                    {% endif %}
+                    {% if user.resolved_state %}
+                    <span class="lp-subtitle-geo"><i class="bi bi-geo-alt-fill"
+                            style="font-size:10px;color:#94a3b8;"></i> {{ user.resolved_state }}</span>
+                    {% endif %}
+                    {% endif %}
+                </div>
+                {% endif %}
+
+            </div>
+
+            <!-- HERO ACTIONS -->
+            <div class="ms-md-auto align-self-md-center">
+                <!-- VIEW MODE BUTTONS -->
+                <button type="button" class="btn btn-gold-premium profile-view-only d-flex align-items-center gap-2" id="editProfileBtn"
+                    style="background: var(--gold, #C5A059); color: white; border: none; padding: 0.65rem 1.6rem; border-radius: 0.85rem; font-weight: 600; box-shadow: 0 4px 15px rgba(202,138,4,0.25); transition: all 0.3s ease; font-size: 0.9rem;">
+                    <i class="bi bi-pencil-square"></i> Edit Profile
+                </button>
+
+                <!-- EDIT MODE BUTTONS -->
+                <div class="profile-edit-only d-flex gap-2">
+                    <button type="button" class="btn btn-outline-secondary d-flex align-items-center gap-2" id="cancelProfileBtn"
+                        style="padding: 0.65rem 1.6rem; border-radius: 0.85rem; font-weight: 600; border: 1.5px solid #cbd5e1; background: white; color: #475569; font-size: 0.9rem;">
+                        <i class="bi bi-x-circle"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS NAVIGATION -->
+        <div class="profile-tabs-nav" id="profileTabsNav" role="tablist">
+            <button type="button" class="profile-tab-btn active" data-tab="core" role="tab" aria-selected="true"
+                aria-controls="tab-core">
+                <i class="bi bi-person-circle"></i> Core Profile
+            </button>
+            <button type="button" class="profile-tab-btn" data-tab="affiliation" role="tab" aria-selected="false"
+                aria-controls="tab-affiliation">
+                <i class="bi bi-briefcase-fill"></i> Portfolio
+            </button>
+            <button type="button" class="profile-tab-btn" data-tab="contact" role="tab" aria-selected="false"
+                aria-controls="tab-contact">
+                <i class="bi bi-envelope-at-fill"></i> Address / Contact
+            </button>
+        </div>
+
+        <script>
+            (function () {
+                const nav = document.getElementById('profileTabsNav');
+                if (!nav) return;
+                nav.addEventListener('click', function (e) {
+                    const btn = e.target.closest('.profile-tab-btn[data-tab]');
+                    if (!btn) return;
+                    const tabId = btn.dataset.tab;
+                    nav.querySelectorAll('.profile-tab-btn').forEach(function (b) {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-selected', 'false');
+                    });
+                    document.querySelectorAll('.profile-tab-pane').forEach(function (p) {
+                        p.classList.remove('active');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-selected', 'true');
+                    const pane = document.getElementById('tab-' + tabId);
+                    if (pane) pane.classList.add('active');
+                });
+            })();
+        </script>
+
+        <!-- TAB CONTENT PANES -->
+        <div>
+            <!-- TAB 1: CORE PROFILE -->
+            <div id="tab-core" class="profile-tab-pane active">
+                <div class="glass-card">
+                    <div class="glass-card-title">
+                        <i class="bi bi-person-badge"></i> Core Information
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">First Name</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-person input-icon-left"></i>
+                                    <input type="text" name="first_name" value="{{ user.first_name }}"
+                                        class="input-premium-new" placeholder="First Name">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Last Name</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-person input-icon-left"></i>
+                                    <input type="text" name="last_name" value="{{ user.last_name }}"
+                                        class="input-premium-new" placeholder="Last Name">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Email Address</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-envelope input-icon-left"></i>
+                                    <input type="email" name="email" value="{{ user.email }}" class="input-premium-new"
+                                        placeholder="Email Address">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Date of Birth</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-calendar3 input-icon-left"></i>
+                                    <input type="date" name="dob" value="{{ user.dob|date:'Y-m-d' }}"
+                                        class="input-premium-new">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Marital Status</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-heart-fill input-icon-left"></i>
+                                    <select id="maritalStatusSelect" name="marital_status" class="input-premium-new"
+                                        onchange="toggleMarriedFields(this.value)">
+                                        <option value="married" {% if user.marital_status == 'married' %}selected{% endif %}>Married</option>
+                                        <option value="unmarried" {% if user.marital_status == 'unmarried' %}selected{% endif %}>Unmarried</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="marriedDetailsSection" class="col-12"
+                            style="display: {% if user.marital_status == 'married' %}block{% else %}none{% endif %};">
+                            <div class="row g-4 pt-1">
+                                <div class="col-md-6">
+                                    <div class="form-group-premium mb-0">
+                                        <label class="form-label-premium">Date of Marriage</label>
+                                        <div class="input-wrapper">
+                                            <i class="bi bi-calendar-heart input-icon-left"></i>
+                                            <input type="date" name="date_of_marriage"
+                                                value="{{ user.date_of_marriage|date:'Y-m-d'|default:'' }}"
+                                                class="input-premium-new">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group-premium mb-0">
+                                        <label class="form-label-premium">Spouse's Name</label>
+                                        <div class="input-wrapper">
+                                            <i class="bi bi-person-heart input-icon-left"></i>
+                                            <input type="text" name="spouse_name"
+                                                value="{{ user.spouse_name|default:'' }}" class="input-premium-new"
+                                                placeholder="Spouse's Full Name">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6" id="sonsContainer">
+                                    <div class="form-group-premium mb-0">
+                                        <label class="form-label-premium">Sons</label>
+                                        <div class="input-wrapper">
+                                            <i class="bi bi-gender-male input-icon-left"></i>
+                                            <select name="sons_count" class="input-premium-new">
+                                                <option value="0" {% if user.sons_count == 0 %}selected{% endif %}>0
+                                                </option>
+                                                <option value="1" {% if user.sons_count == 1 %}selected{% endif %}>1
+                                                </option>
+                                                <option value="2" {% if user.sons_count == 2 %}selected{% endif %}>2
+                                                </option>
+                                                <option value="3" {% if user.sons_count == 3 %}selected{% endif %}>3
+                                                </option>
+                                                <option value="4" {% if user.sons_count == 4 %}selected{% endif %}>4
+                                                </option>
+                                                <option value="5" {% if user.sons_count == 5 %}selected{% endif %}>5
+                                                </option>
+                                                <option value="6" {% if user.sons_count == 6 %}selected{% endif %}>6
+                                                </option>
+                                                <option value="7" {% if user.sons_count == 7 %}selected{% endif %}>7
+                                                </option>
+                                                <option value="8" {% if user.sons_count == 8 %}selected{% endif %}>8
+                                                </option>
+                                                <option value="9" {% if user.sons_count == 9 %}selected{% endif %}>9
+                                                </option>
+                                                <option value="10" {% if user.sons_count == 10 %}selected{% endif %}>10
+                                                </option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6" id="daughtersContainer">
+                                    <div class="form-group-premium mb-0">
+                                        <label class="form-label-premium">Daughters</label>
+                                        <div class="input-wrapper">
+                                            <i class="bi bi-gender-female input-icon-left"></i>
+                                            <select name="daughters_count" class="input-premium-new">
+                                                <option value="0" {% if user.daughters_count == 0 %}selected{% endif %}>0
+                                                </option>
+                                                <option value="1" {% if user.daughters_count == 1 %}selected{% endif %}>1
+                                                </option>
+                                                <option value="2" {% if user.daughters_count == 2 %}selected{% endif %}>2
+                                                </option>
+                                                <option value="3" {% if user.daughters_count == 3 %}selected{% endif %}>3
+                                                </option>
+                                                <option value="4" {% if user.daughters_count == 4 %}selected{% endif %}>4
+                                                </option>
+                                                <option value="5" {% if user.daughters_count == 5 %}selected{% endif %}>5
+                                                </option>
+                                                <option value="6" {% if user.daughters_count == 6 %}selected{% endif %}>6
+                                                </option>
+                                                <option value="7" {% if user.daughters_count == 7 %}selected{% endif %}>7
+                                                </option>
+                                                <option value="8" {% if user.daughters_count == 8 %}selected{% endif %}>8
+                                                </option>
+                                                <option value="9" {% if user.daughters_count == 9 %}selected{% endif %}>9
+                                                </option>
+                                                <option value="10" {% if user.daughters_count == 10 %}selected{% endif %}>
+                                                    10</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal & Family Details Glass Card -->
+                <div class="glass-card mt-4">
+                    <div class="glass-card-title">
+                        <i class="bi bi-people-fill text-gold me-2"></i> Personal & Family Details
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Father's Name</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-person-fill input-icon-left text-muted"></i>
+                                    <input type="text" name="father_name" value="{{ user.father_name|default:'' }}"
+                                        class="input-premium-new" placeholder="Father's Name">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Mother's Name</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-person-fill input-icon-left text-muted"></i>
+                                    <input type="text" name="mother_name" value="{{ user.mother_name|default:'' }}"
+                                        class="input-premium-new" placeholder="Mother's Name">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Place of Birth</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-geo-alt-fill input-icon-left text-muted"></i>
+                                    <input type="text" name="place_of_birth"
+                                        value="{{ user.place_of_birth|default:'' }}" class="input-premium-new"
+                                        placeholder="Place of Birth">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Educational Qualification</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-mortarboard-fill input-icon-left text-muted"></i>
+                                    <input type="text" name="education" value="{{ user.education|default:'' }}"
+                                        class="input-premium-new" placeholder="e.g. M.Com, M.A(Economics) and LLB">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Profession <span class="text-slate-400"
+                                        style="text-transform: none; font-size: 0.75rem; font-weight: normal; margin-left: 5px;">(Select
+                                        all that apply)</span></label>
+                                <div class="d-flex flex-wrap gap-2 mt-2">
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Agriculture" {% if "Agriculture" in user.profession %}checked{% endif %}>
+                                        <span>Agriculture</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Business" {% if "Business" in user.profession %}checked{% endif %}>
+                                        <span>Business</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Doctor" {% if "Doctor" in user.profession %}checked{% endif %}>
+                                        <span>Doctor</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Engineer" {% if "Engineer" in user.profession %}checked{% endif %}>
+                                        <span>Engineer</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Government Employee" {% if "Government Employee" in user.profession %}checked{% endif %}>
+                                        <span>Govt. Employee</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Journalist" {% if "Journalist" in user.profession %}checked{% endif %}>
+                                        <span>Journalist</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Lawyer" {% if "Lawyer" in user.profession %}checked{% endif %}>
+                                        <span>Lawyer</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Politician" {% if "Politician" in user.profession %}checked{% endif %}>
+                                        <span>Politician</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Social Worker" {% if "Social Worker" in user.profession %}checked{% endif %}>
+                                        <span>Social Worker</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Student" {% if "Student" in user.profession %}checked{% endif %}>
+                                        <span>Student</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Teacher" {% if "Teacher" in user.profession %}checked{% endif %}>
+                                        <span>Teacher</span>
+                                    </label>
+                                    <label class="pm-chip-checkbox">
+                                        <input type="checkbox" name="profession" value="Other" {% if "Other" in user.profession %}checked{% endif %}>
+                                        <span>Other</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interests & Lifestyle -->
+                <div class="glass-card mt-4">
+                    <div class="glass-card-title">
+                        <i class="bi bi-stars"></i> Interests & Lifestyle
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-12">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Special Interests</label>
+                                <textarea id="special_interests" name="special_interests"
+                                    class="d-none">{{ user.special_interests|default:'' }}</textarea>
+                                <div class="chips-input-container" data-target="special_interests"
+                                    data-placeholder="e.g. Public policy, rural development, education reform (Type and press Enter or comma)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Countries Visited</label>
+                                <textarea id="countries_visited" name="countries_visited"
+                                    class="d-none">{{ user.countries_visited|default:'' }}</textarea>
+                                <div class="chips-input-container" data-target="countries_visited"
+                                    data-placeholder="e.g. USA, UK, Japan (Type and press Enter or comma)"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Hobbies</label>
+                                <textarea id="hobbies" name="hobbies"
+                                    class="d-none">{{ user.hobbies|default:'' }}</textarea>
+                                <div class="chips-input-container" data-target="hobbies"
+                                    data-placeholder="e.g. Reading, gardening, chess (Type and press Enter or comma)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-group-premium mb-0">
+                                <label class="form-label-premium">Sports & Clubs</label>
+                                <textarea id="sports_clubs" name="sports_clubs"
+                                    class="d-none">{{ user.sports_clubs|default:'' }}</textarea>
+                                <div class="chips-input-container" data-target="sports_clubs"
+                                    data-placeholder="e.g. Cricket, Rotary Club (Type and press Enter or comma)"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB 2: PORTFOLIO -->
+            <div id="tab-affiliation" class="profile-tab-pane">
+                <div class="glass-card">
+                    <div class="glass-card-title">
+                        <i class="bi bi-briefcase-fill"></i> Official Government Office / Portfolio
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Select Leader type</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-briefcase-fill input-icon-left"></i>
+                                    <select id="politicianOfficeType" class="input-premium-new"
+                                        onchange="handleOfficeTypeChange(this.value)">
+                                        <option value="" selected>Select Option</option>
+                                        <option value="lok_sabha">Lok Sabha Member (LS)</option>
+                                        <option value="rajya_sabha">Rajya Sabha Member (RS)</option>
+                                        <option value="mla">MLA</option>
+                                        <option value="">MLC</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="lokSabhaContainer" style="margin-top: 1.5rem;">
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="form-group-premium">
+                                    <label class="form-label-premium">State</label>
+                                    <div class="input-wrapper">
+                                        <i class="bi bi-map input-icon-left"></i>
+                                        <select id="lokSabhaState" class="input-premium-new"
+                                            onchange="loadConstituencies(this.value)">
+                                            <option value="">Select State</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group-premium">
+                                    <label class="form-label-premium"
+                                        id="lokSabhaConstituencyLabel">Constituency</label>
+                                    <div class="input-wrapper">
+                                        <i class="bi bi-geo-alt input-icon-left"></i>
+                                        <select id="lokSabhaConstituency" class="input-premium-new" onchange="updateCompiledFields()">
+                                            <option value="">Select Constituency</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group-premium">
+                                    <label class="form-label-premium">Political Party</label>
+                                    <div class="input-wrapper">
+                                        <i class="bi bi-bank input-icon-left"></i>
+                                        <select id="lokSabhaParty" name="party_name"
+                                            class="input-premium-new portfolio-party-select">
+
+                                            <option value="">Select Party</option>
+                                            <option value="BJP" {% if user.party_name == 'BJP' %}selected{% endif %}>
+                                                Bharatiya Janata Party (BJP)</option>
+                                            <option value="INC" {% if user.party_name == 'INC' %}selected{% endif %}>
+                                                Indian National Congress (INC)</option>
+                                            <option value="AAP" {% if user.party_name == 'AAP' %}selected{% endif %}>Aam
+                                                Aadmi Party (AAP)</option>
+                                            <option value="BSP" {% if user.party_name == 'BSP' %}selected{% endif %}>
+                                                Bahujan Samaj Party (BSP)</option>
+                                            <option value="SP" {% if user.party_name == 'SP' %}selected{% endif %}>
+                                                Samajwadi Party (SP)</option>
+                                            <option value="Other" {% if user.party_name == 'Other' %}selected{% endif %}>
+                                                Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="rajyaSabhaContainer" style="display: none; margin-top: 1.5rem;">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="form-group-premium">
+                                    <label class="form-label-premium">Nominated Member?</label>
+                                    <div class="input-wrapper">
+                                        <i class="bi bi-patch-check input-icon-left"></i>
+                                        <select id="rajyaSabhaNominated" class="input-premium-new"
+                                            onchange="handleRajyaNominatedChange(this.value)">
+                                            <option value="">Select</option>
+                                            <option value="yes">Yes</option>
+                                            <option value="no">No</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="rajyaSabhaNominatedNotice" class="alert alert-light border rounded-4 mt-2 mb-0"
+                            style="display: none;">
+                            <i class="bi bi-info-circle me-2 text-warning"></i>
+                            <span class="fw-bold">Nominated Rajya Sabha member</span> - no state or party selection
+                            required.
+                        </div>
+                        <div id="rajyaSabhaDetails" style="display: none;">
+                            <div class="row g-4 mt-1">
+                                <div class="col-md-6">
+                                    <div class="form-group-premium">
+                                        <label class="form-label-premium">State</label>
+                                        <div class="input-wrapper">
+                                            <i class="bi bi-map input-icon-left"></i>
+                                            <select id="rajyaSabhaState" class="input-premium-new" onchange="updateCompiledFields()">
+                                                <option value="">Select State</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group-premium">
+                                        <label class="form-label-premium">Political Party</label>
+                                        <div class="input-wrapper">
+                                            <i class="bi bi-bank input-icon-left"></i>
+                                            <select id="rajyaSabhaParty"
+                                                class="input-premium-new portfolio-party-select">
+
+                                                <option value="">Select Party</option>
+                                                <option value="BJP" {% if user.party_name == 'BJP' %}selected{% endif %}>
+                                                    Bharatiya Janata Party (BJP)</option>
+                                                <option value="INC" {% if user.party_name == 'INC' %}selected{% endif %}>
+                                                    Indian National Congress (INC)</option>
+                                                <option value="AAP" {% if user.party_name == 'AAP' %}selected{% endif %}>
+                                                    Aam Aadmi Party (AAP)</option>
+                                                <option value="BSP" {% if user.party_name == 'BSP' %}selected{% endif %}>
+                                                    Bahujan Samaj Party (BSP)</option>
+                                                <option value="SP" {% if user.party_name == 'SP' %}selected{% endif %}>
+                                                    Samajwadi Party (SP)</option>
+                                                <option value="Other" {% if user.party_name == 'Other' %}selected{% endif %}>Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- UNION MINISTRY PORTFOLIO -->
+                    <div class="border-top mt-4 pt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                            <h5 class="m-0"
+                                style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gold);">
+                                Union Ministry Portfolio
+                            </h5>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="form-check form-switch m-0">
+                                    <input class="form-check-input" type="checkbox" name="holds_ministry"
+                                        id="holdsMinistry" role="switch" onchange="toggleMinistryFields(this.checked)"
+                                        style="width:2.2em; height:1.15em; cursor:pointer; accent-color: var(--gold);">
+                                </div>
+                                <label class="form-check-label m-0" for="holdsMinistry"
+                                    style="font-size:0.88rem; font-weight:500; color:var(--slate-700); cursor:pointer;">
+                                    Holds Union Ministry Portfolio
+                                </label>
+                            </div>
+                        </div>
+
+                        <div id="ministerContainer" style="display: none; margin-top: 1rem;">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-group-premium">
+                                        <label class="form-label-premium">Minister Rank</label>
+                                        <div class="input-wrapper">
+                                            <i class="bi bi-award-fill input-icon-left"></i>
+                                            <select name="ministerRank" id="ministerRank" class="input-premium-new"
+                                                onchange="loadMinistries(this.value)">
+                                                <option value="">Select Rank</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group-premium">
+                                        <label class="form-label-premium">Ministry Portfolio</label>
+                                        <div class="input-wrapper">
+                                            <i class="bi bi-shield-fill-check input-icon-left"></i>
+                                            <select name="ministerMinistry" id="ministerMinistry"
+                                                class="input-premium-new" onchange="updateCompiledFields()">
+                                                <option value="">Select Ministry</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Positions Held Timeline -->
+                <div class="glass-card mt-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                        <h5 class="m-0"
+                            style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--gold);">
+                            <i class="bi bi-diagram-3-fill" style="margin-right: 0.5rem;"></i>Positions Held
+                        </h5>
+                    </div>
+
+                    <div class="ph-wrap">
+                        <div id="positionsContainer">
+                            {% for p in positions_held %}
+                            <div class="ph-row">
+                                <div class="ph-dot-cell">
+                                    <div class="ph-dot"></div>
+                                </div>
+                                <div class="ph-date-from-col">
+                                    <input type="date" name="position_from" value="{{ p.tenure }}" class="ph-txt-date"
+                                        placeholder="From">
+                                </div>
+                                <div class="ph-date-to-col">
+                                    <input type="date" name="position_to" value="{{ p.position_to|date:'Y-m-d' }}"
+                                        class="ph-txt-date" placeholder="To">
+                                </div>
+                                <div class="ph-desc-col">
+                                    <textarea name="held_position" class="ph-txt-desc" rows="1" oninput="autoGrow(this)"
+                                        placeholder="e.g. Member, Committee on Water Resources">{{ p.position }}</textarea>
+                                </div>
+                                <button type="button" class="ph-del" onclick="this.closest('.ph-row').remove()">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                            {% empty %}
+                            <p class="ph-empty" id="noPositionsMsg">No positions recorded yet. Click "Add Position" to
+                                begin.</p>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Add button row -->
+                        <div class="ph-row ph-add-row">
+                            <div class="ph-dot-cell">
+                                <div class="ph-dot ph-dot-add"></div>
+                            </div>
+                            <button type="button" class="ph-add-btn" onclick="addPosition()">
+                                <i class="bi bi-plus-lg"></i> Add Position
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB 3: ADDRESS / CONTACT -->
+            <div id="tab-contact" class="profile-tab-pane">
+
+                <!-- Permanent Address -->
+                <div class="glass-card">
+                    <div class="glass-card-title">
+                        <i class="bi bi-house-door-fill"></i> Permanent Address
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Sector / Street Address</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-geo-alt input-icon-left"></i>
+                                    <input type="text" name="perm_street" id="perm_street"
+                                        value="{{ address.street|default:'' }}" class="input-premium-new"
+                                        placeholder="123, Street Name, Sector">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">State</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-map input-icon-left"></i>
+                                    <select name="perm_state" id="perm_state" class="input-premium-new"
+                                        onchange="handleStateChange('perm')">
+                                        <option value="">Select State</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">City / District</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-building input-icon-left"></i>
+                                    <select name="perm_city" id="perm_city" class="input-premium-new">
+                                        <option value="">Select City / District</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Postal Code</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-pin-map input-icon-left"></i>
+                                    <input type="text" name="perm_postal_code" id="perm_postal_code"
+                                        value="{{ address.postal_code|default:'' }}" class="input-premium-new"
+                                        placeholder="123456">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Temporary Address -->
+                <div class="glass-card">
+                    <div class="glass-card-title d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <span class="d-flex align-items-center gap-2"><i class="bi bi-cursor-fill"></i> Present
+                            Address</span>
+                        <div class="form-check d-flex align-items-center gap-2 m-0">
+                            <input class="form-check-input" type="checkbox" id="sameAsPermanent"
+                                onchange="syncAddresses()" style="transform: scale(1.1); cursor: pointer;">
+                            <label class="form-check-label small fw-bold mb-0 text-muted" for="sameAsPermanent"
+                                style="cursor: pointer;">
+                                Same as Permanent
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Sector / Street Address</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-geo-alt input-icon-left"></i>
+                                    <input type="text" name="temp_street" id="temp_street"
+                                        value="{{ temporary_address.street|default:'' }}" class="input-premium-new"
+                                        placeholder="123, Street Name, Sector">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">State</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-map input-icon-left"></i>
+                                    <select name="temp_state" id="temp_state" class="input-premium-new"
+                                        onchange="handleStateChange('temp')">
+                                        <option value="">Select State</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">City / District</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-building input-icon-left"></i>
+                                    <select name="temp_city" id="temp_city" class="input-premium-new">
+                                        <option value="">Select City / District</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Postal Code</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-pin-map input-icon-left"></i>
+                                    <input type="text" name="temp_postal_code" id="temp_postal_code"
+                                        value="{{ temporary_address.postal_code|default:'' }}" class="input-premium-new"
+                                        placeholder="123456">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Details -->
+                <div class="glass-card" id="contact-section">
+                    <div class="glass-card-title">
+                        <i class="bi bi-telephone-fill"></i> Contact Details
+                    </div>
+
+                    <div class="row g-4">
+                        <!-- Mobile Numbers -->
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label-premium mb-0">Mobile Numbers</label>
+                                <button type="button" class="btn btn-gold-sm m-0 py-0 px-2" onclick="addMobileRow()"
+                                    style="font-size: 0.7rem;">
+                                    <i class="bi bi-plus-lg"></i> Add
+                                </button>
+                            </div>
+                            <div id="mobile-container">
+                                <div class="input-wrapper mb-2 mobile-row d-flex gap-2">
+                                    <div class="position-relative flex-grow-1">
+                                        <i class="bi bi-phone input-icon-left"></i>
+                                        <input type="text" name="mobile_numbers[]"
+                                            value="{{ user.contact_no|default:'' }}" class="input-premium-new"
+                                            placeholder="Mobile Number" maxlength="10">
+                                    </div>
+                                </div>
+                                {% for m in extra_mobiles %}
+                                <div class="input-wrapper mb-2 mobile-row d-flex gap-2">
+                                    <div class="position-relative flex-grow-1">
+                                        <i class="bi bi-phone input-icon-left"></i>
+                                        <input type="text" name="mobile_numbers[]" value="{{ m.mobile_number }}"
+                                            class="input-premium-new" placeholder="Mobile Number" maxlength="10">
+                                    </div>
+                                    <button type="button" class="btn btn-outline-danger px-3 py-0 m-0"
+                                        onclick="this.closest('.mobile-row').remove()">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- PA Contact Numbers -->
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label-premium mb-0">PA Contact Numbers</label>
+                                <button type="button" class="btn btn-gold-sm m-0 py-0 px-2" onclick="addPAContactRow()"
+                                    style="font-size: 0.7rem;">
+                                    <i class="bi bi-plus-lg"></i> Add
+                                </button>
+                            </div>
+                            <div id="pa-contact-container">
+                                {% if user.pa_contact_numbers_list %}
+                                {% for pa in user.pa_contact_numbers_list %}
+                                <div class="input-wrapper mb-2 pa-contact-row d-flex gap-2">
+                                    <div class="position-relative flex-grow-1">
+                                        <i class="bi bi-person-lines-fill input-icon-left"></i>
+                                        <input type="text" name="pa_contact_numbers[]" value="{{ pa }}"
+                                            class="input-premium-new" placeholder="PA Contact Number">
+                                    </div>
+                                    <button type="button" class="btn btn-outline-danger px-3 py-0 m-0"
+                                        onclick="this.closest('.pa-contact-row').remove()">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                                {% endfor %}
+                                {% else %}
+                                <div class="input-wrapper mb-2 pa-contact-row d-flex gap-2">
+                                    <div class="position-relative flex-grow-1">
+                                        <i class="bi bi-person-lines-fill input-icon-left"></i>
+                                        <input type="text" name="pa_contact_numbers[]" value=""
+                                            class="input-premium-new" placeholder="PA Contact Number">
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Landlines -->
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label-premium mb-0">Landlines</label>
+                                <button type="button" class="btn btn-gold-sm m-0 py-0 px-2" onclick="addLandlineRow()"
+                                    style="font-size: 0.7rem;">
+                                    <i class="bi bi-plus-lg"></i> Add
+                                </button>
+                            </div>
+                            <div id="landline-container">
+                                {% if landlines %}
+                                {% for l in landlines %}
+                                <div class="input-wrapper mb-2 landline-row d-flex gap-2">
+                                    <div class="position-relative flex-grow-1">
+                                        <i class="bi bi-telephone input-icon-left"></i>
+                                        <input type="text" name="landline_numbers[]" value="{{ l.landline_number }}"
+                                            class="input-premium-new" placeholder="Landline Number">
+                                    </div>
+                                    {% if not forloop.first %}
+                                    <button type="button" class="btn btn-outline-danger px-3 py-0 m-0"
+                                        onclick="this.closest('.landline-row').remove()">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                                {% else %}
+                                <div class="input-wrapper mb-2 landline-row d-flex gap-2">
+                                    <div class="position-relative flex-grow-1">
+                                        <i class="bi bi-telephone input-icon-left"></i>
+                                        <input type="text" name="landline_numbers[]" value="" class="input-premium-new"
+                                            placeholder="Landline Number">
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Emails -->
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label class="form-label-premium mb-0">Emails</label>
+                                <button type="button" class="btn btn-gold-sm m-0 py-0 px-2" onclick="addEmailRow()"
+                                    style="font-size: 0.7rem;">
+                                    <i class="bi bi-plus-lg"></i> Add
+                                </button>
+                            </div>
+                            <div id="email-container">
+                                <div class="input-wrapper mb-2 email-row d-flex gap-2">
+                                    <div class="position-relative flex-grow-1">
+                                        <i class="bi bi-envelope input-icon-left"></i>
+                                        <input type="email" name="emails[]" value="{{ user.email|default:'' }}"
+                                            class="input-premium-new" placeholder="Email Address">
+                                    </div>
+                                </div>
+                                {% for e in extra_emails %}
+                                <div class="input-wrapper mb-2 email-row d-flex gap-2">
+                                    <div class="position-relative flex-grow-1">
+                                        <i class="bi bi-envelope input-icon-left"></i>
+                                        <input type="email" name="emails[]" value="{{ e.email }}"
+                                            class="input-premium-new" placeholder="Email Address">
+                                    </div>
+                                    <button type="button" class="btn btn-outline-danger px-3 py-0 m-0"
+                                        onclick="this.closest('.email-row').remove()">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personal Secretary Details -->
+                <div class="glass-card">
+                    <div class="glass-card-title">
+                        <i class="bi bi-person-badge-fill"></i>PS/PA Details
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">PA/PS Name</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-person input-icon-left"></i>
+                                    <input type="text" name="ps_name" value="{{ personal_secretary.name|default:'' }}"
+                                        class="input-premium-new" placeholder="Secretary Name">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">PS/PA Mobile Number</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-phone input-icon-left"></i>
+                                    <input type="text" name="ps_mobile"
+                                        value="{{ personal_secretary.mobile_number|default:'' }}"
+                                        class="input-premium-new" placeholder="Secretary Mobile" maxlength="15">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">PS/PA Landline Number</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-telephone input-icon-left"></i>
+                                    <input type="text" name="ps_landline"
+                                        value="{{ personal_secretary.landline_number|default:'' }}"
+                                        class="input-premium-new" placeholder="Secretary Landline">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">PS/PA Email Address</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-envelope input-icon-left"></i>
+                                    <input type="email" name="ps_email"
+                                        value="{{ personal_secretary.email|default:'' }}" class="input-premium-new"
+                                        placeholder="Secretary Email">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Social Media Links -->
+                <div class="glass-card">
+                    <div class="glass-card-title">
+                        <i class="bi bi-share-fill"></i> Social Media Links
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Instagram</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-instagram input-icon-left"></i>
+                                    <input type="url" name="social_instagram"
+                                        value="{{ user.social_instagram|default:'' }}" class="input-premium-new"
+                                        placeholder="https://instagram.com/username">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">X (Twitter)</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-twitter-x input-icon-left"></i>
+                                    <input type="url" name="social_x" value="{{ user.social_x|default:'' }}"
+                                        class="input-premium-new" placeholder="https://x.com/username">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">Facebook</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-facebook input-icon-left"></i>
+                                    <input type="url" name="social_facebook"
+                                        value="{{ user.social_facebook|default:'' }}" class="input-premium-new"
+                                        placeholder="https://facebook.com/username">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group-premium">
+                                <label class="form-label-premium">LinkedIn</label>
+                                <div class="input-wrapper">
+                                    <i class="bi bi-linkedin input-icon-left"></i>
+                                    <input type="url" name="social_linkedin"
+                                        value="{{ user.social_linkedin|default:'' }}" class="input-premium-new"
+                                        placeholder="https://linkedin.com/in/username">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTION BAR -->
+        <div class="action-bar-premium profile-edit-only">
+            <button type="submit" class="btn-save-premium"><i class="bi bi-cloud-arrow-up-fill me-2"></i> Save Changes</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    // ── Init flatpickr on date fields (style only, no logic change) ──
+    document.addEventListener('DOMContentLoaded', function () {
+        const dateOpts = {
+            dateFormat: 'Y-m-d',      // actual value submitted to backend
+            altInput: true,            // show a friendly display input
+            altFormat: 'd / m / Y',   // DD / MM / YYYY display
+            allowInput: true,
+            disableMobile: false,
+            onReady: function (selectedDates, dateStr, instance) {
+                if (window.initFPMonthSelect) window.initFPMonthSelect(instance);
+            },
+            onMonthChange: function (selectedDates, dateStr, instance) {
+                if (window.initFPMonthSelect) window.initFPMonthSelect(instance);
+            },
+            onYearChange: function (selectedDates, dateStr, instance) {
+                if (window.initFPMonthSelect) window.initFPMonthSelect(instance);
+            }
+        };
+
+        // Date of Birth
+        const dobEl = document.querySelector('input[name="dob"]');
+        if (dobEl) flatpickr(dobEl, dateOpts);
+
+        // Date of Marriage
+        const domEl = document.querySelector('input[name="date_of_marriage"]');
+        if (domEl) flatpickr(domEl, dateOpts);
+
+        // Positions Held — existing rows (static)
+        document.querySelectorAll('.ph-txt-date').forEach(function (el) {
+            flatpickr(el, dateOpts);
+        });
+    });
+</script>
+<script>
+    function addMobileRow() {
+        const container = document.getElementById('mobile-container');
+        const div = document.createElement('div');
+        div.className = 'input-wrapper mb-2 mobile-row d-flex gap-2';
+        div.innerHTML = `
+            <div class="position-relative flex-grow-1">
+                <i class="bi bi-phone input-icon-left"></i>
+                <input type="text" name="mobile_numbers[]" class="input-premium-new" placeholder="Mobile Number" maxlength="10">
+            </div>
+            <button type="button" class="btn btn-outline-danger px-3 py-0 m-0" onclick="this.closest('.mobile-row').remove()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        `;
+        container.appendChild(div);
+    }
+
+    function addLandlineRow() {
+        const container = document.getElementById('landline-container');
+        const div = document.createElement('div');
+        div.className = 'input-wrapper mb-2 landline-row d-flex gap-2';
+        div.innerHTML = `
+            <div class="position-relative flex-grow-1">
+                <i class="bi bi-telephone input-icon-left"></i>
+                <input type="text" name="landline_numbers[]" class="input-premium-new" placeholder="Landline Number">
+            </div>
+            <button type="button" class="btn btn-outline-danger px-3 py-0 m-0" onclick="this.closest('.landline-row').remove()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        `;
+        container.appendChild(div);
+    }
+
+    function addEmailRow() {
+        const container = document.getElementById('email-container');
+        const div = document.createElement('div');
+        div.className = 'input-wrapper mb-2 email-row d-flex gap-2';
+        div.innerHTML = `
+            <div class="position-relative flex-grow-1">
+                <i class="bi bi-envelope input-icon-left"></i>
+                <input type="email" name="emails[]" class="input-premium-new" placeholder="Email Address">
+            </div>
+            <button type="button" class="btn btn-outline-danger px-3 py-0 m-0" onclick="this.closest('.email-row').remove()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        `;
+        container.appendChild(div);
+    }
+
+    function addPAContactRow() {
+        const container = document.getElementById('pa-contact-container');
+        const div = document.createElement('div');
+        div.className = 'input-wrapper mb-2 pa-contact-row d-flex gap-2';
+        div.innerHTML = `
+            <div class="position-relative flex-grow-1">
+                <i class="bi bi-person-lines-fill input-icon-left"></i>
+                <input type="text" name="pa_contact_numbers[]" class="input-premium-new" placeholder="PA Contact Number">
+            </div>
+            <button type="button" class="btn btn-outline-danger px-3 py-0 m-0" onclick="this.closest('.pa-contact-row').remove()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        `;
+        container.appendChild(div);
+    }
+    // Global references for dynamic government office selectors
+    let statesData = [];
+    let ministriesData = [];
+
+    const MINISTER_RANKS = [
+        { id: "cabinet", name: "Cabinet Minister" },
+        { id: "mos_ic", name: "Minister of State (Independent Charge)" },
+        { id: "mos", name: "Minister of State" }
+    ];
+
+    const currentDesignation = "{{ user.designation|escapejs }}";
+    const currentPosition = "{{ user.position|escapejs }}";
+    const currentMinistry = "{{ user.ministry_id|default:'' }}";
+    const currentMinisterRank = "{{ ministry_portfolio.rank|escapejs }}";
+    const occupiedConstituencies = {{ occupied_constituencies|default:"[]"|safe }};
+
+    function autoGrow(element) {
+        element.style.height = "auto";
+        element.style.height = (element.scrollHeight) + "px";
+    }
+
+    // Fetch JSON data configurations on DOM load
+    document.addEventListener("DOMContentLoaded", () => {
+        // Auto-grow existing textareas
+        document.querySelectorAll('.ph-txt-role').forEach(textarea => {
+            autoGrow(textarea);
+        });
+
+        // Flatpickr calendar month and year custom dropdown conversion
+        window.initFPMonthSelect = function(instance) {
+            setTimeout(function() {
+                // Clean up any old custom menus/triggers/year selects in the calendar container
+                const oldMenus = instance.calendarContainer.querySelectorAll('.custom-select-menu');
+                oldMenus.forEach(m => m.remove());
+                const oldTriggers = instance.calendarContainer.querySelectorAll('.custom-select-trigger');
+                oldTriggers.forEach(t => t.remove());
+                const oldYearSelects = instance.calendarContainer.querySelectorAll('.flatpickr-yearDropdown-years');
+                oldYearSelects.forEach(s => s.remove());
+
+                // 1. Month Dropdown conversion
+                const monthSelect = instance.calendarContainer.querySelector('.flatpickr-monthDropdown-months');
+                if (monthSelect) {
+                    monthSelect.classList.remove('select-hidden');
+                    if (!monthSelect.id) {
+                        monthSelect.id = 'fp-month-select-' + Math.random().toString(36).substr(2, 9);
+                    }
+                    convertSelectToCustomDropdown(monthSelect);
+                    
+                    // Move the created custom-select-menu to be a direct child of the calendarContainer to avoid overflow clipping
+                    const menu = instance.calendarContainer.querySelector('.custom-select-menu');
+                    if (menu && menu.parentNode !== instance.calendarContainer) {
+                        instance.calendarContainer.appendChild(menu);
+                    }
+                }
+
+                // 2. Year Dropdown conversion
+                const yearInputWrapper = instance.calendarContainer.querySelector('.numInputWrapper');
+                if (yearInputWrapper) {
+                    // Create a select dropdown for years
+                    const yearSelect = document.createElement('select');
+                    yearSelect.className = 'flatpickr-yearDropdown-years';
+                    yearSelect.id = 'fp-year-select-' + Math.random().toString(36).substr(2, 9);
+
+                    // Populate years (current year - 10 years to current year + 10 years)
+                    const currentYear = new Date().getFullYear();
+                    const startYear = currentYear - 10;
+                    const endYear = currentYear + 10;
+                    for (let y = startYear; y <= endYear; y++) {
+                        const option = document.createElement('option');
+                        option.value = y;
+                        option.textContent = y;
+                        if (y === instance.currentYear) {
+                            option.selected = true;
+                        }
+                        yearSelect.appendChild(option);
+                    }
+
+                    // Hide the original year wrapper input
+                    yearInputWrapper.style.display = 'none';
+                    
+                    // Insert the new year select right after where the wrapper was
+                    yearInputWrapper.parentNode.insertBefore(yearSelect, yearInputWrapper.nextSibling);
+
+                    // Listen to changes on the year select and update Flatpickr
+                    yearSelect.addEventListener('change', function() {
+                        instance.changeYear(parseInt(this.value));
+                    });
+                    
+                    // Apply custom dropdown conversion
+                    convertSelectToCustomDropdown(yearSelect);
+                    
+                    // Move any newly created custom select menus to direct child of calendarContainer
+                    setTimeout(() => {
+                        const menus = instance.calendarContainer.querySelectorAll('.custom-select-menu');
+                        menus.forEach(menu => {
+                            if (menu && menu.parentNode !== instance.calendarContainer) {
+                                instance.calendarContainer.appendChild(menu);
+                            }
+                        });
+                    }, 20);
+                }
+            }, 10);
+        };
+
+        // Custom premium dropdown converter for all selects with class input-premium-new
+        function convertSelectToCustomDropdown(selectEl) {
+            const $select = $(selectEl);
+            if (!$select.length) return;
+
+            // Check if already converted to avoid duplicate wrapping
+            if ($select.next('.custom-select-trigger').length) return;
+
+            // Hide the original select
+            $select.addClass('select-hidden');
+
+            // Create Trigger element
+            const $trigger = $('<div class="custom-select-trigger" tabindex="0"></div>');
+            const $selectedText = $('<span class="custom-select-selected-text"></span>');
+            const $arrow = $('<i class="bi bi-chevron-down custom-dropdown-arrow"></i>');
+
+            // Move sibling icon inside trigger if it exists to prevent layering issues
+            const $siblingIcon = $select.siblings('.input-icon-left');
+            if ($siblingIcon.length) {
+                $trigger.append($siblingIcon);
+            }
+
+            $trigger.append($selectedText).append($arrow);
+
+            // Create Dropdown Menu element
+            const $menu = $('<div class="custom-select-menu"></div>');
+
+            // Build menu options dynamically
+            function rebuildMenu() {
+                $menu.empty();
+                const currentValue = $select.val();
+                $select.find('option').each(function () {
+                    const val = $(this).val();
+                    const text = $(this).text();
+                    const isSelected = String(val) === String(currentValue);
+                    const $item = $(`<div class="custom-select-item" data-value="${val}">${text}</div>`);
+                    if (isSelected) {
+                        $item.addClass('selected');
+                        $selectedText.text(text);
+                    }
+                    $menu.append($item);
+                });
+
+                // If nothing was selected or text is empty, show the first option's text
+                if (!$selectedText.text()) {
+                    const $firstOpt = $select.find('option').first();
+                    if ($firstOpt.length) {
+                        $selectedText.text($firstOpt.text());
+                    }
+                }
+            }
+
+            rebuildMenu();
+
+            // Insert trigger and menu right after the original select
+            $select.after($menu);
+            $select.after($trigger);
+
+            // Handle Trigger click
+            $trigger.on('click', function (e) {
+                e.stopPropagation();
+                // Close other custom dropdowns and reset their z-index
+                $('.custom-select-menu').not($menu).removeClass('show');
+                $('.custom-select-trigger').not($trigger).removeClass('active');
+                $('.z-index-active').removeClass('z-index-active');
+
+                // Rebuild right before opening to fetch dynamic/async options
+                rebuildMenu();
+
+                $trigger.toggleClass('active');
+                $menu.toggleClass('show');
+
+                if ($menu.hasClass('show')) {
+                    $select.parents().slice(0, 5).addClass('z-index-active');
+                    $select.closest('.glass-card').addClass('z-index-active');
+                }
+            });
+
+            // Handle Option click
+            $menu.on('click', '.custom-select-item', function (e) {
+                e.stopPropagation();
+                const val = $(this).attr('data-value');
+                const text = $(this).text();
+
+                $select.val(val).trigger('change');
+
+                $selectedText.text(text);
+                $menu.find('.custom-select-item').removeClass('selected');
+                $(this).addClass('selected');
+
+                $menu.removeClass('show');
+                $trigger.removeClass('active');
+                $('.z-index-active').removeClass('z-index-active');
+            });
+
+            // Handle keyboard accessibility
+            $trigger.on('keydown', function (e) {
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    $trigger.click();
+                } else if (e.key === 'Escape') {
+                    $menu.removeClass('show');
+                    $trigger.removeClass('active');
+                    $('.z-index-active').removeClass('z-index-active');
+                }
+            });
+
+            // Sync programmatic changes to native select
+            $select.on('change', function () {
+                const val = $(this).val();
+                const text = $(this).find('option:selected').text();
+                $selectedText.text(text);
+                $menu.find('.custom-select-item').removeClass('selected');
+                $menu.find(`.custom-select-item[data-value="${val}"]`).addClass('selected');
+            });
+        }
+
+        function initAllCustomDropdowns() {
+            $('select.input-premium-new').each(function () {
+                convertSelectToCustomDropdown(this);
+            });
+        }
+
+        Promise.all([
+            fetch("/get_all_states/").then(res => res.json()),
+            fetch("/get_all_ministries/").then(res => res.json())
+        ]).then(([statesRes, ministriesRes]) => {
+            if (statesRes.status) statesData = statesRes.states || [];
+            if (ministriesRes.status) ministriesData = ministriesRes.ministries || [];
+            return initializePoliticianForm();
+        }).then(() => {
+            initAllCustomDropdowns();
+        }).catch(err => {
+            console.error("Error loading profile dropdown data:", err);
+            handleOfficeTypeChange('lok_sabha');
+            initAllCustomDropdowns();
+        });
+
+        // Dynamic Chips Input initialization
+        function initPremiumChipsInput(textareaId) {
+            const textarea = document.getElementById(textareaId);
+            if (!textarea) return;
+
+            const container = document.querySelector(`.chips-input-container[data-target="${textareaId}"]`);
+            if (!container) return;
+
+            const placeholder = container.getAttribute('data-placeholder') || 'Type and press Enter...';
+
+            // Render existing chips
+            let chips = textarea.value.split(',')
+                .map(item => item.trim())
+                .filter(Boolean);
+
+            function updateTextareaValue() {
+                textarea.value = chips.join(', ');
+            }
+
+            function createChipDOM(text) {
+                const chip = document.createElement('span');
+                chip.className = 'chip-premium';
+                chip.textContent = text;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                deleteBtn.className = 'chip-delete-btn';
+                deleteBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    chips = chips.filter(c => c !== text);
+                    chip.remove();
+                    updateTextareaValue();
+                    if (chips.length === 0) {
+                        input.placeholder = placeholder;
+                    }
+                };
+
+                chip.appendChild(deleteBtn);
+                return chip;
+            }
+
+            // Populate existing chips in the container
+            chips.forEach(text => {
+                container.appendChild(createChipDOM(text));
+            });
+
+            // Create text input element inside container
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'chip-text-input';
+            input.placeholder = chips.length === 0 ? placeholder : '';
+            container.appendChild(input);
+
+            // Clicking container focuses input
+            container.onclick = () => {
+                input.focus();
+            };
+
+            // Input handlers
+            input.onkeydown = (e) => {
+                if (e.key === 'Enter' || e.key === ',') {
+                    e.preventDefault();
+                    const value = input.value.trim().replace(/,/g, '');
+                    if (value && !chips.includes(value)) {
+                        chips.push(value);
+                        container.insertBefore(createChipDOM(value), input);
+                        updateTextareaValue();
+                    }
+                    input.value = '';
+                    input.placeholder = '';
+                } else if (e.key === 'Backspace' && input.value === '') {
+                    // Delete the last chip
+                    if (chips.length > 0) {
+                        const lastChipText = chips.pop();
+                        const chipElements = container.querySelectorAll('.chip-premium');
+                        if (chipElements.length > 0) {
+                            chipElements[chipElements.length - 1].remove();
+                        }
+                        updateTextareaValue();
+                        if (chips.length === 0) {
+                            input.placeholder = placeholder;
+                        }
+                    }
+                }
+            };
+
+            input.onblur = () => {
+                const value = input.value.trim().replace(/,/g, '');
+                if (value && !chips.includes(value)) {
+                    chips.push(value);
+                    container.insertBefore(createChipDOM(value), input);
+                    updateTextareaValue();
+                }
+                input.value = '';
+                if (chips.length === 0) {
+                    input.placeholder = placeholder;
+                } else {
+                    input.placeholder = '';
+                }
+            };
+        }
+
+        // Initialize Premium Chips inputs for the 4 lifestyle fields
+        initPremiumChipsInput('special_interests');
+        initPremiumChipsInput('countries_visited');
+        initPremiumChipsInput('hobbies');
+        initPremiumChipsInput('sports_clubs');
+
+        // Close dropdowns when clicking outside
+        $(document).on('click', function () {
+            $('.custom-select-menu').removeClass('show');
+            $('.custom-select-trigger').removeClass('active');
+            $('.z-index-active').removeClass('z-index-active');
+        });
+    });
+
+    function getStateNameById(stateId) {
+        const state = statesData.find(s => String(s.id) === String(stateId));
+        return state ? state.name : "";
+    }
+
+    async function initializePoliticianForm() {
+        populateOfficeTypeDropdowns();
+        populateAddressDropdowns();
+
+        const officeTypeSelect = document.getElementById('politicianOfficeType');
+        if (!officeTypeSelect) return;
+
+        if (currentDesignation.includes("Lok Sabha Member") || currentDesignation.includes("MLA") || currentDesignation === "MLA") {
+            officeTypeSelect.value = currentDesignation.includes("Lok Sabha Member") ? "lok_sabha" : "mla";
+            handleOfficeTypeChange(officeTypeSelect.value);
+
+            if (currentPosition.includes(",")) {
+                const parts = currentPosition.split(",");
+                const constituencyName = parts[0].trim();
+                const stateName = parts[1].trim();
+                const stateObj = statesData.find(s => s.name === stateName);
+                if (stateObj) {
+                    document.getElementById('lokSabhaState').value = stateObj.id;
+                    await loadConstituencies(stateObj.id);
+                    document.getElementById('lokSabhaConstituency').value = constituencyName;
+                }
+            }
+        } else if (currentDesignation.includes("Rajya Sabha Member")) {
+            officeTypeSelect.value = "rajya_sabha";
+            handleOfficeTypeChange("rajya_sabha");
+
+            const nominatedSelect = document.getElementById('rajyaSabhaNominated');
+            if (currentPosition === "Nominated" || currentPosition.includes("Nominated")) {
+                nominatedSelect.value = "yes";
+                handleRajyaNominatedChange("yes");
+            } else {
+                nominatedSelect.value = "no";
+                handleRajyaNominatedChange("no");
+                const stateObj = statesData.find(s => s.name === currentPosition || currentPosition.includes(s.name));
+                if (stateObj) {
+                    document.getElementById('rajyaSabhaState').value = stateObj.id;
+                }
+            }
+        } else {
+            officeTypeSelect.value = "lok_sabha";
+            handleOfficeTypeChange("lok_sabha");
+        }
+
+        // Initialize Ministry Portfolio
+        const holdsMinistryCheckbox = document.getElementById('holdsMinistry');
+        if (currentMinistry && holdsMinistryCheckbox) {
+            holdsMinistryCheckbox.checked = true;
+            toggleMinistryFields(true);
+            let rankToUse = currentMinisterRank;
+            if (!rankToUse) {
+                const matchedRank = MINISTER_RANKS.find(r => currentDesignation.includes(r.name));
+                if (matchedRank) rankToUse = matchedRank.id;
+            }
+            if (rankToUse) {
+                const rankSel = document.getElementById('ministerRank');
+                if (rankSel) rankSel.value = rankToUse;
+                loadMinistries(rankToUse);
+                const ministrySel = document.getElementById('ministerMinistry');
+                if (ministrySel) ministrySel.value = currentMinistry;
+            }
+        } else if (holdsMinistryCheckbox) {
+            holdsMinistryCheckbox.checked = false;
+            toggleMinistryFields(false);
+        }
+
+        setPortfolioPartyFieldName();
+        setupSyncListeners();
+        updateCompiledFields();
+    }
+
+    function toggleMarriedFields(status) {
+        const section = document.getElementById('marriedDetailsSection');
+        if (!section) return;
+
+        if (status === 'married') {
+            section.style.display = 'block';
+        } else {
+            section.style.display = 'none';
+
+            const marriageDate = section.querySelector('input[name="date_of_marriage"]');
+            const spouseName = section.querySelector('input[name="spouse_name"]');
+            const sonsSel = section.querySelector('select[name="sons_count"]');
+            const daughtersSel = section.querySelector('select[name="daughters_count"]');
+            if (marriageDate) marriageDate.value = '';
+            if (spouseName) spouseName.value = '';
+            if (sonsSel) sonsSel.value = '0';
+            if (daughtersSel) daughtersSel.value = '0';
+        }
+    }
+
+    (function () {
+        const sel = document.getElementById('maritalStatusSelect');
+        if (sel) toggleMarriedFields(sel.value);
+    })();
+
+    const savedPermState = "{{ address.state|escapejs }}";
+    const savedPermCity = "{{ address.city|escapejs }}";
+    const savedTempState = "{{ temporary_address.state|escapejs }}";
+    const savedTempCity = "{{ temporary_address.city|escapejs }}";
+
+    function populateAddressDropdowns() {
+        const permStateSelect = document.getElementById('perm_state');
+        const tempStateSelect = document.getElementById('temp_state');
+
+        if (permStateSelect && tempStateSelect) {
+            statesData.forEach(s => {
+                const optPerm = document.createElement('option');
+                optPerm.value = s.id;
+                optPerm.textContent = s.name;
+                permStateSelect.appendChild(optPerm);
+
+                const optTemp = document.createElement('option');
+                optTemp.value = s.id;
+                optTemp.textContent = s.name;
+                tempStateSelect.appendChild(optTemp);
+            });
+
+            if (savedPermState) {
+                const stateObj = statesData.find(s => s.name === savedPermState || String(s.id) === String(savedPermState));
+                if (stateObj) {
+                    permStateSelect.value = stateObj.id;
+                    loadAddressDistricts(stateObj.id, 'perm', savedPermCity);
+                }
+            }
+            if (savedTempState) {
+                const stateObj = statesData.find(s => s.name === savedTempState || String(s.id) === String(savedTempState));
+                if (stateObj) {
+                    tempStateSelect.value = stateObj.id;
+                    loadAddressDistricts(stateObj.id, 'temp', savedTempCity);
+                }
+            }
+        }
+    }
+
+    async function loadAddressDistricts(stateId, type, savedCity) {
+        const citySelect = document.getElementById(`${type}_city`);
+        if (!citySelect) return;
+
+        citySelect.innerHTML = '<option value="">Select City / District</option>';
+        $(citySelect).trigger('change');
+        if (!stateId) return;
+
+        try {
+            const res = await fetch(`/get_all_districts/?state_id=${encodeURIComponent(stateId)}`);
+            const data = await res.json();
+            if (data.status) {
+                const districts = data.districts || [];
+                districts.forEach(d => {
+                    const opt = document.createElement('option');
+                    opt.value = d.name;
+                    opt.textContent = d.name;
+                    citySelect.appendChild(opt);
+                });
+
+                if (savedCity) {
+                    citySelect.value = savedCity;
+                }
+            }
+        } catch (err) {
+            console.error(`Error loading districts for ${type}:`, err);
+        }
+        $(citySelect).trigger('change');
+    }
+
+    function handleStateChange(type) {
+        const stateSelect = document.getElementById(`${type}_state`);
+        if (stateSelect) {
+            loadAddressDistricts(stateSelect.value, type, null);
+        }
+        if (type === 'perm' && document.getElementById('sameAsPermanent')?.checked) {
+            syncAddresses();
+        }
+    }
+
+    function populateOfficeTypeDropdowns() {
+        const lsStateSelect = document.getElementById('lokSabhaState');
+        if (lsStateSelect) {
+            statesData.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                lsStateSelect.appendChild(opt);
+            });
+        }
+
+        const rsStateSelect = document.getElementById('rajyaSabhaState');
+        if (rsStateSelect) {
+            statesData.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                rsStateSelect.appendChild(opt);
+            });
+        }
+
+        const ministerRankSelect = document.getElementById('ministerRank');
+        if (ministerRankSelect) {
+            MINISTER_RANKS.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.id;
+                opt.textContent = r.name;
+                ministerRankSelect.appendChild(opt);
+            });
+        }
+    }
+
+    function setPortfolioPartyFieldName() {
+        const officeType = document.getElementById('politicianOfficeType')?.value;
+        const nominated = document.getElementById('rajyaSabhaNominated')?.value;
+        const lokParty = document.getElementById('lokSabhaParty');
+        const rajParty = document.getElementById('rajyaSabhaParty');
+        if (!lokParty || !rajParty) return;
+
+        lokParty.removeAttribute('name');
+        rajParty.removeAttribute('name');
+
+        if (officeType === 'lok_sabha' || officeType === 'mla') {
+            lokParty.setAttribute('name', 'party_name');
+        } else if (officeType === 'rajya_sabha' && nominated === 'no') {
+            rajParty.setAttribute('name', 'party_name');
+        }
+    }
+
+    function handleRajyaNominatedChange(value) {
+        const details = document.getElementById('rajyaSabhaDetails');
+        const notice = document.getElementById('rajyaSabhaNominatedNotice');
+        const stateSelect = document.getElementById('rajyaSabhaState');
+        const rajParty = document.getElementById('rajyaSabhaParty');
+
+        if (value === 'yes') {
+            if (details) details.style.display = 'none';
+            if (notice) notice.style.display = 'block';
+            if (stateSelect) $(stateSelect).val('').trigger('change');
+            if (rajParty) $(rajParty).val('').trigger('change');
+        } else if (value === 'no') {
+            if (details) details.style.display = 'block';
+            if (notice) notice.style.display = 'none';
+        } else {
+            if (details) details.style.display = 'none';
+            if (notice) notice.style.display = 'none';
+            if (stateSelect) $(stateSelect).val('').trigger('change');
+            if (rajParty) $(rajParty).val('').trigger('change');
+        }
+
+        setPortfolioPartyFieldName();
+        updateCompiledFields();
+    }
+
+    function updateConstituencyCount(count) {
+        const label = document.getElementById('lokSabhaConstituencyLabel');
+        const constituencySelect = document.getElementById('lokSabhaConstituency');
+        if (!label || !constituencySelect) return;
+
+        if (count > 0) {
+            label.textContent = `Constituency (${count})`;
+            constituencySelect.options[0].textContent = `Select Constituency (${count})`;
+        } else {
+            label.textContent = 'Constituency';
+            constituencySelect.options[0].textContent = 'Select Constituency';
+        }
+    }
+
+    async function loadConstituencies(stateId) {
+        const constituencySelect = document.getElementById('lokSabhaConstituency');
+        constituencySelect.innerHTML = '<option value="">Select Constituency</option>';
+        $(constituencySelect).trigger('change');
+
+        if (!stateId) {
+            updateConstituencyCount(0);
+            updateCompiledFields();
+            return;
+        }
+
+        try {
+            const officeType = document.getElementById('politicianOfficeType')?.value;
+            let constituencyType = '';
+            if (officeType === 'lok_sabha') constituencyType = 'LS';
+            else if (officeType === 'mla') constituencyType = 'MLA';
+
+            const typeQuery = constituencyType ? `&type=${constituencyType}` : '';
+            const res = await fetch(`/get_all_constituencies/?state_id=${encodeURIComponent(stateId)}${typeQuery}`);
+            const data = await res.json();
+            if (!data.status) {
+                updateConstituencyCount(0);
+                updateCompiledFields();
+                return;
+            }
+
+            const list = data.constituencies || [];
+            const stateName = getStateNameById(stateId);
+
+            updateConstituencyCount(list.length);
+
+            list.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.name;
+
+                const fullPosition = `${c.name}, ${stateName}`;
+                if (occupiedConstituencies.includes(fullPosition)) {
+                    opt.textContent = c.name + " (Occupied / Taken)";
+                    opt.disabled = true;
+                    opt.style.color = "#94a3b8";
+                } else {
+                    opt.textContent = c.name;
+                }
+                constituencySelect.appendChild(opt);
+            });
+        } catch (err) {
+            console.error("Error loading constituencies:", err);
+            updateConstituencyCount(0);
+        }
+        $(constituencySelect).trigger('change');
+        updateCompiledFields();
+    }
+
+    // loadRajyaSabhaSeats removed since Rajya Sabha seat selection is disabled.
+
+    function loadMinistries(rankId) {
+        const ministrySelect = document.getElementById('ministerMinistry');
+        if (!ministrySelect) return;
+
+        // Save current value to restore if it's still valid
+        const prevVal = ministrySelect.value;
+
+        ministrySelect.innerHTML = '<option value="">Select Ministry</option>';
+        if (rankId && ministriesData.length) {
+            ministriesData.filter(m => String(m.rank) === String(rankId)).forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = m.name;
+                ministrySelect.appendChild(opt);
+            });
+        }
+
+        // Restore previous value if it exists in the new options list, otherwise let it be empty
+        if (prevVal && $(ministrySelect).find(`option[value="${prevVal}"]`).length) {
+            ministrySelect.value = prevVal;
+        } else {
+            ministrySelect.value = "";
+        }
+
+        $(ministrySelect).trigger('change');
+        updateCompiledFields();
+    }
+
+    function toggleMinistryFields(checked) {
+        const container = document.getElementById('ministerContainer');
+        if (!container) return;
+        if (checked) {
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+            const rankSel = document.getElementById('ministerRank');
+            const ministrySel = document.getElementById('ministerMinistry');
+            if (rankSel) $(rankSel).val('').trigger('change');
+            if (ministrySel) $(ministrySel).html('<option value="">Select Ministry</option>').trigger('change');
+        }
+        updateCompiledFields();
+    }
+
+    function handleOfficeTypeChange(value) {
+        const lokContainer = document.getElementById('lokSabhaContainer');
+        const rajContainer = document.getElementById('rajyaSabhaContainer');
+
+        if (lokContainer) lokContainer.style.display = 'none';
+        if (rajContainer) rajContainer.style.display = 'none';
+
+        if ((value === 'lok_sabha' || value === 'mla') && lokContainer) {
+            lokContainer.style.display = 'block';
+        } else if (value === 'rajya_sabha' && rajContainer) {
+            rajContainer.style.display = 'block';
+            const lokParty = document.getElementById('lokSabhaParty');
+            const rajParty = document.getElementById('rajyaSabhaParty');
+            if (lokParty && rajParty && lokParty.value) {
+                $(rajParty).val(lokParty.value).trigger('change');
+            }
+            handleRajyaNominatedChange(document.getElementById('rajyaSabhaNominated')?.value || '');
+        }
+
+        setPortfolioPartyFieldName();
+        updateCompiledFields();
+    }
+
+    function updateCompiledFields() {
+        const officeType = document.getElementById('politicianOfficeType')?.value;
+        const coreDesignation = document.getElementById('coreDesignation');
+        const corePosition = document.getElementById('corePosition');
+        const coreMinistry = document.getElementById('coreMinistry');
+        if (!coreDesignation || !corePosition) return;
+
+        let computedDesignation = "";
+        let computedPosition = "";
+
+        if (officeType === 'lok_sabha' || officeType === 'mla') {
+            const stateSelect = document.getElementById('lokSabhaState');
+            const stateName = stateSelect?.options[stateSelect.selectedIndex]?.text || "";
+            const constituency = document.getElementById('lokSabhaConstituency')?.value || "";
+
+            computedDesignation = officeType === 'lok_sabha' ? "Lok Sabha Member" : "MLA";
+            if (constituency && stateSelect?.value) {
+                computedPosition = `${constituency}, ${stateName}`;
+            }
+        } else if (officeType === 'rajya_sabha') {
+            const nominated = document.getElementById('rajyaSabhaNominated')?.value;
+            computedDesignation = "Rajya Sabha Member";
+
+            if (nominated === 'yes') {
+                computedPosition = "Nominated";
+            } else if (nominated === 'no') {
+                const stateSelect = document.getElementById('rajyaSabhaState');
+                const stateName = stateSelect?.options[stateSelect.selectedIndex]?.text || "";
+                if (stateSelect?.value) {
+                    computedPosition = stateName;
+                }
+            }
+        }
+
+        // Ministry portfolio
+        const holdsMinistry = document.getElementById('holdsMinistry')?.checked;
+        if (holdsMinistry) {
+            const rankSelect = document.getElementById('ministerRank');
+            const rankName = rankSelect?.options[rankSelect.selectedIndex]?.text || '';
+            const ministryVal = document.getElementById('ministerMinistry')?.value || '';
+            if (coreMinistry) coreMinistry.value = ministryVal;
+            if (rankName && rankName !== 'Select Rank' && ministryVal) {
+                if (computedDesignation) {
+                    computedDesignation = `${rankName} (${computedDesignation})`;
+                } else {
+                    computedDesignation = rankName;
+                }
+            }
+        } else {
+            if (coreMinistry) coreMinistry.value = '';
+        }
+
+        coreDesignation.value = computedDesignation;
+        corePosition.value = computedPosition;
+    }
+
+    function setupSyncListeners() {
+        const elements = [
+            'lokSabhaState', 'lokSabhaConstituency', 'lokSabhaParty',
+            'rajyaSabhaState', 'rajyaSabhaParty', 'rajyaSabhaNominated',
+            'ministerRank', 'ministerMinistry', 'holdsMinistry'
+        ];
+
+        elements.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', updateCompiledFields);
+        });
+    }
+
+    function switchTab(btn, tabId) {
+        document.querySelectorAll('.profile-tab-btn').forEach(b => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+        });
+        document.querySelectorAll('.profile-tab-pane').forEach(p => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
+        const pane = document.getElementById('tab-' + tabId);
+        if (pane) pane.classList.add('active');
+    }
+
+    document.getElementById('profileTabsNav')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.profile-tab-btn[data-tab]');
+        if (!btn) return;
+        switchTab(btn, btn.dataset.tab);
+    });
+
+    function syncAddresses() {
+        const checkbox = document.getElementById('sameAsPermanent');
+        const textFields = ['street', 'postal_code'];
+        const selectFields = ['state', 'city'];
+
+        if (checkbox.checked) {
+            textFields.forEach(f => {
+                const perm = document.getElementById('perm_' + f);
+                const temp = document.getElementById('temp_' + f);
+                if (perm && temp) {
+                    temp.value = perm.value;
+                    temp.readOnly = true;
+                }
+            });
+
+            const permState = document.getElementById('perm_state');
+            const tempState = document.getElementById('temp_state');
+            const permCity = document.getElementById('perm_city');
+            const tempCity = document.getElementById('temp_city');
+
+            if (permState && tempState) {
+                $(tempState).val($(permState).val()).trigger('change');
+                $(tempState).siblings('.custom-select-trigger').css({
+                    'pointer-events': 'none',
+                    'background-color': '#f1f5f9',
+                    'opacity': '0.7'
+                });
+            }
+            if (permCity && tempCity) {
+                tempCity.innerHTML = permCity.innerHTML;
+                $(tempCity).val($(permCity).val()).trigger('change');
+                $(tempCity).siblings('.custom-select-trigger').css({
+                    'pointer-events': 'none',
+                    'background-color': '#f1f5f9',
+                    'opacity': '0.7'
+                });
+            }
+        } else {
+            textFields.forEach(f => {
+                const temp = document.getElementById('temp_' + f);
+                if (temp) temp.readOnly = false;
+            });
+            selectFields.forEach(f => {
+                const temp = document.getElementById('temp_' + f);
+                if (temp) {
+                    $(temp).siblings('.custom-select-trigger').css({
+                        'pointer-events': 'auto',
+                        'background-color': '',
+                        'opacity': ''
+                    });
+                }
+            });
+        }
+    }
+
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) { $('#avatarPreview').attr('src', e.target.result); }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+
+
+    function addPosition() {
+        const noMsg = document.getElementById('noPositionsMsg');
+        if (noMsg) noMsg.remove();
+        const html = `
+        <div class="ph-row">
+            <div class="ph-dot-cell">
+                <div class="ph-dot"></div>
+            </div>
+            <div class="ph-date-from-col">
+                <input type="date" name="position_from"
+                    class="ph-txt-date"
+                    placeholder="From">
+            </div>
+            <div class="ph-date-to-col">
+                <input type="date" name="position_to"
+                    class="ph-txt-date"
+                    placeholder="To">
+            </div>
+            <div class="ph-desc-col">
+                <textarea name="held_position"
+                    class="ph-txt-desc"
+                    rows="1"
+                    oninput="autoGrow(this)"
+                    placeholder="e.g. Member, Committee on Water Resources"></textarea>
+            </div>
+            <button type="button" class="ph-del"
+                onclick="this.closest('.ph-row').remove()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>`;
+        document.getElementById('positionsContainer').insertAdjacentHTML('beforeend', html);
+        // Init flatpickr on the newly added date inputs
+        const newRow = document.getElementById('positionsContainer').lastElementChild;
+        if (newRow) {
+            newRow.querySelectorAll('.ph-txt-date').forEach(function (el) {
+                flatpickr(el, {
+                    dateFormat: 'Y-m-d',
+                    altInput: true,
+                    altFormat: 'd / m / Y',
+                    allowInput: true,
+                    onReady: function (selectedDates, dateStr, instance) {
+                        if (window.initFPMonthSelect) window.initFPMonthSelect(instance);
+                    },
+                    onMonthChange: function (selectedDates, dateStr, instance) {
+                        if (window.initFPMonthSelect) window.initFPMonthSelect(instance);
+                    },
+                    onYearChange: function (selectedDates, dateStr, instance) {
+                        if (window.initFPMonthSelect) window.initFPMonthSelect(instance);
+                    }
+                });
+            });
+        }
+    }
+
+    document.getElementById("profileForm").onsubmit = function (e) {
+        e.preventDefault();
+
+        // Contact details validations (Emails, Mobiles, Landlines)
+        let isValid = true;
+        let firstInvalidInput = null;
+
+        document.querySelectorAll('input[name="emails[]"], input[name="pa_contact_numbers[]"], input[name="landline_numbers[]"], input[name="mobile_numbers[]"], input[name="ps_email"], input[name="ps_mobile"], input[name="ps_landline"]').forEach(input => {
+            if (!validateField(input, true)) { // validate silently to avoid triggering multiple toasts at once
+                isValid = false;
+                if (!firstInvalidInput) {
+                    firstInvalidInput = input;
+                }
+            }
+        });
+
+        if (!isValid) {
+            if (firstInvalidInput) {
+                firstInvalidInput.focus();
+                // Trigger non-silent validation to display specific error toast
+                validateField(firstInvalidInput, false);
+            }
+            return false;
+        }
+
+        const btns = document.querySelectorAll('.btn-save-premium');
+        const originalHtmls = Array.from(btns).map(b => b.innerHTML);
+        btns.forEach(b => {
+            b.innerHTML = '<i class="bi bi-arrow-repeat spin me-2"></i> Synchronizing...';
+            b.disabled = true;
+        });
+
+        fetch("/my_profile/", {
+            method: "POST",
+            body: new FormData(this),
+            headers: { "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value }
+        }).then(r => {
+            if (!r.ok) {
+                return r.json().then(data => { throw new Error(data.message || "Failed to sync profile"); });
+            }
+            return r.json();
+        }).then(d => {
+            if (d.status === "success") {
+                showSuccessToast("Profile Synchronized Successfully!");
+                setTimeout(() => {
+                    // Redirect to read-only view mode
+                    window.location.href = window.location.pathname;
+                }, 1500);
+            } else {
+                showErrorToast(d.message || "An error occurred!");
+                btns.forEach((b, idx) => {
+                    b.innerHTML = originalHtmls[idx];
+                    b.disabled = false;
+                });
+            }
+        }).catch(err => {
+            showErrorToast(err.message || "An error occurred while synchronizing.");
+            btns.forEach((b, idx) => {
+                b.innerHTML = originalHtmls[idx];
+                b.disabled = false;
+            });
+        });
+    };
+
+    function showErrorToast(msg) {
+        let toast = document.getElementById('sync-error-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'sync-error-toast';
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100px);
+                background: rgba(220, 38, 38, 0.95);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                color: #ffffff;
+                padding: 14px 28px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+                font-size: 15px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                z-index: 99999;
+                transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                opacity: 0;
+                pointer-events: none;
+            `;
+            toast.innerHTML = `<i class="bi bi-exclamation-triangle-fill text-white" style="font-size: 18px;"></i> <span id="sync-error-toast-text"></span>`;
+            document.body.appendChild(toast);
+        }
+
+        document.getElementById('sync-error-toast-text').textContent = msg;
+
+        setTimeout(() => {
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+        }, 50);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(-50%) translateY(100px)';
+        }, 5000);
+    }
+
+    function showSuccessToast(msg) {
+        let toast = document.getElementById('sync-success-toast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'sync-success-toast';
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100px);
+                background: rgba(15, 23, 42, 0.9);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                color: #ffffff;
+                padding: 14px 28px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+                font-size: 15px;
+                font-weight: 700;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                z-index: 99999;
+                transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                opacity: 0;
+                pointer-events: none;
+            `;
+            toast.innerHTML = `<i class="bi bi-check-circle-fill text-warning" style="font-size: 18px;"></i> <span id="sync-toast-text"></span>`;
+            document.body.appendChild(toast);
+        }
+
+        document.getElementById('sync-toast-text').innerText = msg;
+
+        setTimeout(() => {
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+        }, 50);
+
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(-50%) translateY(100px)';
+        }, 3000);
+    }
+
+    // Dynamic Real-time validations on blur and input for contact fields
+    function validateField(input, silent = false) {
+        const name = input.name;
+        const val = input.value.trim();
+        let isValid = true;
+        let msg = "";
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const mobileRegex = /^[6-9]\d{9}$/;
+        const landlineRegex = /^(\d{3,5}-)?\d{6,8}$|^[2-9]\d{6,7}$/;
+
+        if (val) {
+            if (name === "emails[]" || name === "ps_email") {
+                if (!emailRegex.test(val)) {
+                    isValid = false;
+                    msg = "Please enter a valid Email Address: " + val;
+                }
+            } else if (name === "pa_contact_numbers[]" || name === "ps_mobile" || name === "mobile_numbers[]") {
+                if (!mobileRegex.test(val)) {
+                    isValid = false;
+                    msg = "Mobile number must be a valid 10-digit number: " + val;
+                }
+            } else if (name === "landline_numbers[]" || name === "ps_landline") {
+                if (!landlineRegex.test(val)) {
+                    isValid = false;
+                    msg = "Landline number is invalid: " + val;
+                }
+            }
+        }
+
+        if (!isValid) {
+            $(input).addClass('is-invalid').removeClass('is-valid');
+            if (!silent) {
+                showErrorToast(msg);
+            }
+        } else {
+            $(input).removeClass('is-invalid');
+            if (val) {
+                $(input).addClass('is-valid');
+            } else {
+                $(input).removeClass('is-valid');
+            }
+        }
+        return isValid;
+    }
+
+    $(document).on('blur', 'input[name="emails[]"], input[name="pa_contact_numbers[]"], input[name="landline_numbers[]"], input[name="mobile_numbers[]"], input[name="ps_email"], input[name="ps_mobile"], input[name="ps_landline"]', function () {
+        validateField(this);
+    });
+
+    $(document).on('input', 'input[name="emails[]"], input[name="pa_contact_numbers[]"], input[name="landline_numbers[]"], input[name="mobile_numbers[]"], input[name="ps_email"], input[name="ps_mobile"], input[name="ps_landline"]', function () {
+        validateField(this, true); // validate silently on every keystroke to show glowing states (red/green) in real-time!
+    });
+
+    // Toggle view/edit mode in profile
+    document.addEventListener('DOMContentLoaded', function () {
+        const wrapper = document.querySelector('.profile-wrapper');
+        const editBtn = document.getElementById('editProfileBtn');
+        const cancelBtn = document.getElementById('cancelProfileBtn');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('edit') === 'true') {
+            wrapper.classList.add('edit-mode');
+        } else {
+            wrapper.classList.remove('edit-mode');
+        }
+
+        if (editBtn) {
+            editBtn.addEventListener('click', function () {
+                wrapper.classList.add('edit-mode');
+                const newurl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?edit=true';
+                window.history.pushState({path:newurl}, '', newurl);
+            });
+        }
+
+        if (cancelBtn) {
+            cancelBtn.addEventListener('click', function () {
+                wrapper.classList.remove('edit-mode');
+                const newurl = window.location.protocol + "//" + window.location.host + window.location.pathname;
+                window.history.pushState({path:newurl}, '', newurl);
+                window.location.reload();
+            });
+        }
+    });
+</script>
+<style>
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .spin {
+        animation: spin 1s linear infinite;
+        display: inline-block;
+    }
+
+    .input-premium-new.is-invalid {
+        border-color: #ef4444 !important;
+        box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15) !important;
+    }
+
+    .input-premium-new.is-valid {
+        border-color: #10b981 !important;
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15) !important;
+    }
+
+    /* Premium Chips Input Component Styles */
+    .chips-input-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.6rem 0.85rem;
+        min-height: 48px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: text;
+    }
+
+    .chips-input-container:focus-within {
+        border-color: var(--theme-primary, #c5a059);
+        box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
+    }
+
+    .chip-premium {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(197, 160, 89, 0.08);
+        border: 1px solid rgba(197, 160, 89, 0.25);
+        color: #854d0e;
+        padding: 0.25rem 0.6rem;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        animation: chipScaleIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        user-select: none;
+    }
+
+    .chip-delete-btn {
+        background: none;
+        border: none;
+        padding: 0;
+        color: #b45309;
+        font-size: 11px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+
+    .chip-delete-btn:hover {
+        background: rgba(239, 68, 68, 0.15);
+        color: #dc2626;
+    }
+
+    .chip-text-input {
+        flex: 1;
+        min-width: 120px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+        color: #334155;
+        padding: 2px 0;
+        background: transparent;
+    }
+
+    @keyframes chipScaleIn {
+        from {
+            transform: scale(0.85);
+            opacity: 0;
+        }
+
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       POSITIONS HELD — Premium Theme-aligned Timeline (Grid-based)
+       ══════════════════════════════════════════════════════════════ */
+
+    /* Outer wrapper */
+    .ph-wrap {
+        position: relative;
+        padding: 8px 0;
+    }
+
+    /* ── Each timeline row ───────────────────────────────────────── */
+    .ph-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 40px 145px 145px 1fr 32px;
+        align-items: start;
+        gap: 16px;
+        border-radius: 12px;
+        transition: background 0.2s ease;
+    }
+
+    .ph-row:hover {
+        background: rgba(202, 138, 4, 0.03);
+        /* Faint gold hover */
+    }
+
+    .ph-row.ph-add-row {
+        padding: 8px 0;
+        align-items: center;
+    }
+
+    .ph-row.ph-add-row:hover {
+        background: transparent;
+    }
+
+    /* ── Dot cell ────────────────────────────────────────────────── */
+    .ph-dot-cell {
+        width: 40px;
+        align-self: stretch;
+        /* stretches the cell to the full height of the row */
+        display: flex;
+        justify-content: center;
+        align-items: start;
+        /* keeps the dot aligned at the top without stretching it vertically */
+        position: relative;
+        z-index: 1;
+        /* sits above the vertical line */
+    }
+
+    /* Override align-items for the add button dot cell so it centers vertically with the button */
+    .ph-row.ph-add-row .ph-dot-cell {
+        align-items: center;
+    }
+
+    /* Timeline line segment drawn behind the dots */
+    #positionsContainer .ph-row .ph-dot-cell::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: var(--gold);
+        transform: translateX(-50%);
+        z-index: -1;
+    }
+
+    /* First row's line starts at the middle of the first dot (top: 14px) */
+    #positionsContainer .ph-row:first-child .ph-dot-cell::before {
+        top: 14px;
+    }
+
+    /* Show line on add row only if there are timeline rows in positionsContainer */
+    #positionsContainer:has(.ph-row)+.ph-row.ph-add-row .ph-dot-cell::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        height: 50%;
+        width: 3px;
+        background: var(--gold);
+        transform: translateX(-50%);
+        z-index: -1;
+    }
+
+    /* ── Dot ─────────────────────────────────────────────────────── */
+    .ph-dot {
+        width: 20px;
+        height: 20px;
+        margin-top: 4px;
+        border-radius: 50%;
+        border: 3.5px solid var(--gold);
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s, transform 0.2s, border-color 0.2s;
+    }
+
+    /* Inner concentric circle (target dot) */
+    .ph-dot::after {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+        transition: background 0.2s, transform 0.2s;
+    }
+
+    .ph-row:hover .ph-dot {
+        transform: scale(1.15);
+    }
+
+    .ph-row:hover .ph-dot::after {
+        transform: scale(1.2);
+    }
+
+    /* Dashed "add" dot */
+    .ph-dot-add {
+        border-style: dashed;
+        border-color: #cbd5e1;
+        background: #f8fafc;
+        box-shadow: none;
+        margin-top: 0;
+        /* Centered vertically in add-row */
+    }
+
+    .ph-dot-add::after {
+        display: none;
+        /* No inner dot for the add button */
+    }
+
+    .ph-row.ph-add-row:hover .ph-dot-add {
+        border-color: var(--gold);
+        background: rgba(202, 138, 4, 0.08);
+        transform: scale(1.1);
+    }
+
+    /* ── Date column ─────────────────────────────────────────────── */
+    .ph-date-col {
+        display: flex;
+        align-items: center;
+        padding-top: 3px;
+        padding-bottom: 12px;
+        /* align text baseline with dot */
+    }
+
+    .ph-date-from-col,
+    .ph-date-to-col {
+        display: flex;
+        align-items: center;
+        padding-top: 3px;
+        padding-bottom: 12px;
+    }
+
+    .ph-txt-date {
+        width: 100%;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.4rem 0.85rem;
+        font-size: 0.85rem;
+        font-weight: 400;
+        color: var(--slate-800);
+        font-family: 'Inter', sans-serif;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    .ph-txt-date:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px var(--gold-glow);
+        color: var(--slate-900);
+    }
+
+    .ph-txt-date::placeholder {
+        color: #94a3b8;
+        font-weight: 400;
+    }
+
+    .ph-txt-desc {
+        width: 100%;
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 0.75rem;
+        padding: 0.4rem 0.85rem;
+        font-size: 0.85rem;
+        font-weight: 400;
+        color: var(--slate-800);
+        font-family: 'Inter', sans-serif;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        line-height: 1.45;
+        resize: vertical;
+        min-height: 36px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+    }
+
+    .ph-txt-desc:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 3px var(--gold-glow);
+        color: var(--slate-900);
+    }
+
+    .ph-txt-desc::placeholder {
+        color: #94a3b8;
+        font-style: italic;
+    }
+
+    /* ── Role column ─────────────────────────────────────────────── */
+    .ph-role-col {
+        display: flex;
+        align-items: center;
+        padding-top: 3px;
+        padding-bottom: 12px;
+        /* align text baseline with dot */
+    }
+
+    .ph-desc-col {
+        display: flex;
+        align-items: center;
+        padding-top: 3px;
+        padding-bottom: 12px;
+    }
+
+    .ph-txt-role {
+        width: 100%;
+        border: none;
+        background: transparent;
+        padding: 4px 0;
+        font-size: 14px;
+        font-style: italic;
+        color: #475569;
+        font-family: 'Outfit', sans-serif;
+        outline: none;
+        border-bottom: 1.5px solid transparent;
+        transition: all 0.2s ease;
+        line-height: 1.5;
+        resize: none;
+        overflow: hidden;
+        min-height: 28px;
+    }
+
+    .ph-txt-role:focus {
+        border-bottom-color: var(--gold);
+        color: #1e293b;
+    }
+
+    .ph-txt-role::placeholder {
+        color: #94a3b8;
+        font-style: italic;
+    }
+
+    /* ── Delete button ───────────────────────────────────────────── */
+    .ph-del {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 14px;
+        opacity: 0;
+        transition: all 0.2s ease;
+        margin-top: 2px;
+    }
+
+    .ph-row:hover .ph-del {
+        opacity: 1;
+    }
+
+    .ph-del:hover {
+        background: #fee2e2;
+        color: #ef4444;
+    }
+
+    /* ── Add Position button ─────────────────────────────────────── */
+    .ph-add-btn {
+        grid-column: 2 / 5;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        border: 1.5px dashed rgba(202, 138, 4, 0.4);
+        background: transparent;
+        color: var(--gold);
+        font-size: 13.5px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: 'Outfit', sans-serif;
+        letter-spacing: 0.01em;
+        transition: all 0.2s ease;
+    }
+
+    .ph-add-btn:hover {
+        background: rgba(202, 138, 4, 0.06);
+        border-color: var(--gold);
+        color: #a16207;
+    }
+
+    /* ── Empty state ─────────────────────────────────────────────── */
+    .ph-empty {
+        font-size: 13.5px;
+        color: #64748b;
+        margin: 8px 0 16px 56px;
+        grid-column: 1 / -1;
+        font-style: italic;
+    }
+
+    /* ── Responsive layout for tablets ─────────────────────────── */
+    @media (max-width: 1024px) {
+        .ph-row {
+            grid-template-columns: 40px 100px 100px 1fr 32px;
+            gap: 12px;
+        }
+    }
+
+    /* ── Responsive layout for mobile ──────────────────────────── */
+    @media (max-width: 768px) {
+        .ph-row {
+            grid-template-columns: 40px 1fr 32px;
+            gap: 12px;
+        }
+
+        .ph-date-from-col,
+        .ph-date-to-col,
+        .ph-desc-col {
+            grid-column: 2;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 8px;
+        }
+
+        .ph-add-btn {
+            grid-column: 2 / 3;
+        }
+    }
+
+    /* ─── MY PROFILE RESPONSIVE ─── */
+
+    /* Tablet landscape */
+    @media (max-width: 1199.98px) {
+        .profile-wrapper {
+            padding: 1.25rem;
+            max-width: 100%;
+        }
+
+        .profile-hero {
+            padding: 2rem 1.75rem;
+        }
+    }
+
+    /* Tablet portrait */
+    @media (max-width: 991.98px) {
+        .profile-wrapper {
+            padding: 1rem;
+        }
+
+        .profile-hero {
+            padding: 1.5rem;
+            border-radius: 1.25rem;
+        }
+
+        /* Stack avatar + info vertically, center */
+        .profile-hero .d-flex.gap-4 {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 1rem !important;
+        }
+
+        .avatar-wrapper {
+            margin: 0 auto;
+        }
+
+        .hero-info-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hero-info-section h2 {
+            font-size: 1.55rem;
+            text-align: center;
+        }
+
+        .hero-metadata-grid {
+            justify-content: center;
+            gap: 0.6rem;
+        }
+
+        /* Tabs: 2 per row */
+        .profile-tabs-nav {
+            flex-wrap: wrap;
+            gap: 0.35rem;
+            padding: 0.35rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .profile-tab-btn {
+            flex: 0 0 calc(50% - 0.175rem);
+            padding: 0.6rem 0.75rem;
+            font-size: 0.8rem;
+            justify-content: center;
+        }
+
+        .glass-card {
+            padding: 1.25rem;
+            border-radius: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Form cols: 2-column on tablet */
+        .glass-card .row.g-3>.col-md-6,
+        .glass-card .row.g-3>.col-md-4 {
+            flex: 0 0 50% !important;
+            max-width: 50% !important;
+        }
+
+        .glass-card .row.g-3>.col-md-12,
+        .glass-card .row.g-3>.col-12 {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+    }
+
+    /* Mobile */
+    @media (max-width: 767.98px) {
+        .profile-wrapper {
+            padding: 0.75rem;
+        }
+
+        .profile-hero {
+            padding: 1.25rem;
+            border-radius: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-info-section h2 {
+            font-size: 1.3rem;
+        }
+
+        .role-badge {
+            font-size: 0.7rem;
+            padding: 0.3rem 0.85rem;
+        }
+
+        .hero-metadata-item {
+            font-size: 0.82rem;
+        }
+
+        .hero-metadata-grid {
+            gap: 0.5rem;
+        }
+
+        /* Tabs: icon-only pill row */
+        .profile-tabs-nav {
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            scrollbar-width: none;
+            margin-bottom: 1rem;
+            padding: 0.3rem;
+            border-radius: 0.875rem;
+            gap: 0.25rem;
+        }
+
+        .profile-tabs-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .profile-tab-btn span {
+            display: none;
+        }
+
+        .profile-tab-btn {
+            flex: 0 0 auto;
+            min-width: 48px;
+            padding: 0.6rem 0.7rem;
+            border-radius: 0.75rem;
+            justify-content: center;
+        }
+
+        .profile-tab-btn i {
+            font-size: 1.15rem;
+            margin: 0;
+        }
+
+        .glass-card {
+            padding: 0.9rem;
+            border-radius: 0.875rem;
+            margin-bottom: 0.875rem;
+        }
+
+        .glass-card-title {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        /* All form columns → full width */
+        .glass-card .row.g-3>[class^="col-"],
+        .glass-card .row.g-3>[class*=" col-"] {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+
+        /* Save button full width */
+        .glass-card button[type="submit"],
+        .glass-card .btn-submit-gold {
+            width: 100% !important;
+            min-width: auto !important;
+        }
+
+        /* Input fields */
+        .input-premium-new {
+            font-size: 0.85rem;
+            padding: 0.45rem 0.85rem 0.45rem 2.1rem;
+        }
+
+        /* Positions history table responsive */
+        .ph-row {
+            grid-template-columns: 36px 1fr 28px;
+            gap: 8px;
+        }
+
+        .ph-date-from-col,
+        .ph-date-to-col,
+        .ph-desc-col {
+            grid-column: 2;
+            padding-bottom: 6px;
+        }
+    }
+
+    /* Very small phones */
+    @media (max-width: 575.98px) {
+        .profile-wrapper {
+            padding: 0.5rem;
+        }
+
+        .avatar-wrapper,
+        .avatar-ring {
+            width: 90px !important;
+            height: 90px !important;
+        }
+
+        .edit-avatar-trigger {
+            width: 28px;
+            height: 28px;
+            font-size: 0.75rem;
+        }
+
+        .profile-hero {
+            padding: 1rem;
+        }
+
+        .hero-info-section h2 {
+            font-size: 1.1rem;
+        }
+
+        .hero-metadata-item {
+            font-size: 0.75rem;
+        }
+
+        .glass-card {
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+        }
+
+        .glass-card-title {
+            font-size: 0.875rem;
+        }
+
+        .profile-tab-btn {
+            min-width: 44px;
+            padding: 0.5rem;
+        }
+
+        .profile-tab-btn i {
+            font-size: 1rem;
+        }
+    }
+</style>
+{% endblock %}

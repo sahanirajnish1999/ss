@@ -1,0 +1,1074 @@
+{% extends "website/website_base.html" %} {% load static %} {% block title %}My
+Invitations{% endblock %} {% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/custom.css' %}" />
+{% endblock %} {% block content %}
+<style>
+  :root {
+    --premium-gold: #c5a059;
+    --premium-gold-dark: #854d0e;
+    --gold-gradient: linear-gradient(135deg, #c5a059 0%, #854d0e 100%);
+    --glass-bg: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(197, 160, 89, 0.2);
+  }
+
+  .invitations-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .dashboard_text {
+    font-size: 28px !important;
+    font-weight: 100;
+  }
+
+  /* Override white header text and dark background from portal base to match admin view */
+  .table-premium thead th {
+    background: #dfdfdf !important;
+    color: #334155 !important;
+  }
+
+  /* Remove alternating blue/white rows from portal base */
+  .datatable tbody tr.odd,
+  .datatable tbody tr.even {
+    background-color: transparent !important;
+  }
+
+  /* DataTable Toolbar & Search Input Styling */
+  .dataTables_wrapper > .dt-toolbar,
+  .dataTables_wrapper > .d-flex:first-of-type {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    width: 100%;
+    min-height: 52px;
+    margin-bottom: 0 !important;
+  }
+
+  .dataTables_wrapper .dataTables_filter {
+    float: none !important;
+    text-align: left !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dataTables_wrapper .dataTables_filter label {
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    width: 100%;
+    max-width: 320px;
+    font-size: 0 !important;
+  }
+
+  .dataTables_wrapper .dt-search-inner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 14px 0 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .dataTables_wrapper .dt-search-inner:focus-within {
+    border-color: #ca8a04;
+    box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.12);
+    background: #fff;
+  }
+
+  .dataTables_wrapper .dt-search-inner > i {
+    font-size: 15px;
+    color: #ca8a04;
+    flex-shrink: 0;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    margin: 0 !important;
+    padding: 8px 0 !important;
+    width: 100% !important;
+    min-width: 0;
+    font-size: 13px !important;
+    color: #334155;
+    height: 40px;
+    line-height: 40px;
+  }
+
+  /* Pagination Disabled buttons style */
+  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover,
+  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:active {
+    opacity: 0.3 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    color: #94a3b8 !important;
+  }
+
+  /* ===== RESPONSIVE OVERRIDES ===== */
+  @media (max-width: 991px) {
+    .invitations-shell {
+      padding: 0.5rem 1rem 3rem !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .invitations-shell .d-flex.align-items-center.justify-content-between {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 1rem !important;
+    }
+
+    .invitations-shell h1 {
+      font-size: 20px !important;
+    }
+
+    .btn-premium {
+      width: 100% !important;
+      justify-content: center !important;
+      border-radius: 12px !important;
+      padding: 0.75rem 1.25rem !important;
+      font-size: 13px !important;
+    }
+  }
+</style>
+
+<div class="container-fluid px-4 pt-0 pb-5 invitations-shell">
+  <!-- STATS OVERVIEW -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+          <i class="bi bi-envelope-check"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted small text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Total Invitations
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ all_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted small text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Pending Authorization
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ pending_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted small text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Approved Invitations
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ approved_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-info bg-opacity-10 text-info">
+          <i class="bi bi-calendar-event"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted small text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Today's Events
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ today_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER & FILTERS -->
+  <div
+    class="premium-card mb-3"
+    style="padding: 1rem 1.25rem !important; z-index: 10"
+  >
+    <div
+      class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+    >
+      <div>
+        <h5 class="mb-0 text-slate-900 fw-black" style="font-size: 16px; letter-spacing: -0.01em; text-transform: uppercase;">My Invitations</h5>
+        <p class="text-muted extra-small mb-0" style="font-size: 11px">
+          Review and track the status of your formal invitation requests.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="nav-pills-premium">
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('today_received', this)"
+            class="pill-item active"
+            >Sent Today</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('today', this)"
+            class="pill-item"
+            >Today's Events</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('pending', this)"
+            class="pill-item"
+            >Pending</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('approved', this)"
+            class="pill-item"
+            >Approved</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('rejected', this)"
+            class="pill-item"
+            >Rejected</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('all', this)"
+            class="pill-item"
+            >All</a
+          >
+        </div>
+
+        <div class="vr mx-2 d-none d-lg-block"></div>
+
+        <a
+          href="/request-invitation/"
+          class="btn btn-gold-gradient rounded-pill"
+        >
+          <i class="bi bi-envelope-plus me-2"></i> Request Invitation
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="appointment-table-card">
+    <div class="table-responsive">
+      <table class="table table-premium table-hover align-middle datatable">
+        <thead>
+          <tr class="text-uppercase" style="font-size: 15px">
+            <th
+              class="fw-light text-center"
+              style="width: 1%; white-space: nowrap; font-weight: 300"
+            >
+              S.No.
+            </th>
+            <th
+              class="fw-light"
+              style="width: 25%; white-space: nowrap; font-weight: 300"
+            >
+              Politician
+            </th>
+            <th
+              class="fw-light"
+              style="width: 15%; white-space: nowrap; font-weight: 300"
+            >
+              Event Date
+            </th>
+            <th
+              class="fw-light"
+              style="width: 12%; white-space: nowrap; font-weight: 300"
+            >
+              Event Time
+            </th>
+            <th
+              class="fw-light"
+              style="width: 20%; white-space: nowrap; font-weight: 300"
+            >
+              Location
+            </th>
+            <th
+              class="fw-light"
+              style="width: 15%; white-space: nowrap; font-weight: 300"
+            >
+              Sent Date
+            </th>
+            <th
+              class="fw-light text-center"
+              style="width: 1%; white-space: nowrap; font-weight: 300"
+            >
+              Status
+            </th>
+            <th
+              class="fw-light text-end"
+              style="width: 1%; white-space: nowrap; font-weight: 300"
+            >
+              Action
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for invitation in invitations %}
+          <tr
+            data-status="{{ invitation.approval_status }}"
+            data-date="{{ invitation.date|date:'Y-m-d' }}"
+            data-sent-date="{{ invitation.created_at|date:'Y-m-d' }}"
+          >
+            <td
+              class="text-muted text-center"
+              style="width: 1%; padding: 0.5rem 0.4rem !important"
+            >
+              {{ forloop.counter }}
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important; max-width: 250px">
+              <div
+                class="d-flex align-items-center gap-1"
+                style="white-space: nowrap"
+              >
+                <div class="appointment-user-avatar rounded-circle">
+                  {% if invitation.politician.profile_photo %}
+                  <img
+                    src="{{ invitation.politician.profile_photo.url }}"
+                    alt="{{ invitation.politician.first_name }} {{ invitation.politician.last_name }}"
+                  />
+                  {% else %}
+                  <div
+                    class="bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle"
+                    style="font-size: 9px; font-weight: 700"
+                  >
+                    {{ invitation.politician.first_name|slice:":1" }}{{ invitation.politician.last_name|slice:":1" }}
+                  </div>
+                  {% endif %}
+                </div>
+                <div
+                  class="text-truncate"
+                  style="line-height: 1.2; max-width: 190px"
+                >
+                  <div
+                    class="text-slate-900"
+                    style="font-size: 13px; font-weight: 300"
+                  >
+                    {{ invitation.politician.first_name }} {{ invitation.politician.last_name }}
+                  </div>
+                  <small
+                    class="text-muted d-block"
+                    style="font-size: 10px; font-weight: 300"
+                  >
+                    {{ invitation.politician.position|upper }}
+                  </small>
+                </div>
+              </div>
+            </td>
+            <td
+              style="
+                padding: 0.5rem 0.4rem !important;
+                line-height: 1.2;
+                white-space: nowrap;
+              "
+            >
+              <div class="text-slate-900" style="font-size: 13px">
+                {{ invitation.date|date:"M d, Y" }}
+              </div>
+            </td>
+            <td
+              style="
+                padding: 0.5rem 0.4rem !important;
+                line-height: 1.2;
+                white-space: nowrap;
+              "
+            >
+              <div class="text-muted" style="font-size: 13px">
+                {{ invitation.time }}
+              </div>
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important; max-width: 200px">
+              <div
+                class="text-slate-900 text-truncate"
+                style="font-size: 13px; max-width: 190px"
+                title="{{ invitation.location|default:'-' }}"
+              >
+                {{ invitation.location|default:"-" }}
+              </div>
+            </td>
+            <td
+              style="
+                padding: 0.5rem 0.4rem !important;
+                line-height: 1.2;
+                white-space: nowrap;
+              "
+            >
+              {% if invitation.created_at %}
+              <div class="text-primary" style="font-size: 13px">
+                {{ invitation.created_at|date:"M d, Y" }}
+              </div>
+              <small class="text-muted d-block" style="font-size: 12px">
+                {{ invitation.created_at|date:"h:i A" }}
+              </small>
+              {% else %}
+              <span class="text-muted small">-</span>
+              {% endif %}
+            </td>
+            <td style="width: 1%; padding: 0.5rem 0.4rem !important">
+              <div class="d-flex justify-content-center">
+                {% if invitation.approval_status == 'approved' %}
+                <div
+                  class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border: 1px solid rgba(40, 167, 69, 0.2);
+                  "
+                  title="Approved"
+                >
+                  <i
+                    class="bi bi-flag-fill text-success"
+                    style="font-size: 11px"
+                  ></i>
+                </div>
+                {% elif invitation.approval_status == 'rejected' %}
+                <div
+                  class="bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border: 1px solid rgba(220, 53, 69, 0.2);
+                  "
+                  title="Rejected"
+                >
+                  <i
+                    class="bi bi-flag-fill text-danger"
+                    style="font-size: 11px"
+                  ></i>
+                </div>
+                {% else %}
+                <div
+                  class="bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    background-color: rgba(139, 69, 19, 0.1);
+                    border: 1px solid rgba(139, 69, 19, 0.2);
+                  "
+                  title="Pending"
+                >
+                  <i
+                    class="bi bi-flag-fill"
+                    style="font-size: 11px; color: #8b4513"
+                  ></i>
+                </div>
+                {% endif %}
+              </div>
+            </td>
+            <td
+              class="text-end"
+              style="
+                width: 1%;
+                white-space: nowrap;
+                padding: 0.5rem 0.75rem 0.5rem 0.25rem !important;
+              "
+            >
+              <button
+                class="action-btn text-primary border-primary border-opacity-25 btn-invitation-trigger"
+                title="View Details"
+                data-name="{{ invitation.politician.first_name|escapejs }} {{ invitation.politician.last_name|escapejs }}"
+                data-position="{{ invitation.politician.position|escapejs }}"
+                data-profile-photo="{% if invitation.politician.profile_photo %}{{ invitation.politician.profile_photo.url }}{% else %}{% static 'images/default_user.png' %}{% endif %}"
+                data-date="{{ invitation.date|date:'d M Y'|escapejs }}"
+                data-time="{{ invitation.time|escapejs }}"
+                data-status="{{ invitation.approval_status|escapejs }}"
+                data-type="{{ invitation.invitation_type|escapejs }}"
+                data-message="{{ invitation.raw_message|default:'-'|escapejs }}"
+                data-location="{{ invitation.location|default:'-'|escapejs }}"
+                data-attachments='[{% for attachment in invitation.attachments.all %}{ "name": "{{ attachment.document.name|slice:"-40:"|escapejs }}", "url": "{{ attachment.document.url|escapejs }}" }{% if not forloop.last %},{% endif %}{% endfor %}]'
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </td>
+          </tr>
+          {% empty %}
+          <!-- Handled by DataTable empty state or empty loop -->
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DETAILED MODAL -->
+<style>
+  /* Executive Glassmorphic Dossier - Light Theme */
+  .modal-backdrop.show {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background-color: rgba(255, 255, 255, 0.6);
+  }
+
+  .dossier-content {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(197, 160, 89, 0.4) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 25px 50px -12px rgba(197, 160, 89, 0.15);
+    color: #1e293b;
+    overflow: hidden;
+  }
+
+  .dossier-header {
+    background: linear-gradient(
+      135deg,
+      rgba(197, 160, 89, 0.05) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    border-bottom: 1px solid rgba(197, 160, 89, 0.2);
+    padding: 24px 32px;
+  }
+
+  .dossier-body {
+    padding: 32px;
+  }
+
+  .dossier-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(30, 41, 59, 0.5);
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+
+  .dossier-value {
+    font-size: 15px;
+    font-weight: 300;
+    color: #1e293b;
+  }
+
+  .dossier-pill-container {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    background: rgba(0, 0, 0, 0.02);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 24px;
+    margin-bottom: 32px;
+  }
+
+  .dossier-pill {
+    flex: 1;
+    min-width: 120px;
+  }
+
+  .attachment-glass-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  }
+
+  .attachment-glass-row:hover {
+    background: rgba(197, 160, 89, 0.03);
+    border-color: rgba(197, 160, 89, 0.3);
+  }
+
+  /* Invitation Type Badge Styles */
+  .badge-type-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge-type-pill.wedding {
+    background: rgba(236, 72, 153, 0.1);
+    color: #db2777;
+    border: 1px solid rgba(236, 72, 153, 0.2);
+  }
+  .badge-type-pill.engagement {
+    background: rgba(59, 130, 246, 0.1);
+    color: #2563eb;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+  }
+  .badge-type-pill.condolence {
+    background: rgba(100, 116, 139, 0.1);
+    color: #475569;
+    border: 1px solid rgba(100, 116, 139, 0.2);
+  }
+  .badge-type-pill.general {
+    background: rgba(202, 138, 4, 0.1);
+    color: #854d0e;
+    border: 1px solid rgba(202, 138, 4, 0.2);
+  }
+  .badge-type-pill.birthday {
+    background: rgba(168, 85, 247, 0.1);
+    color: #8b5cf6;
+    border: 1px solid rgba(168, 85, 247, 0.2);
+  }
+  .badge-type-pill.inauguration {
+    background: rgba(21, 128, 61, 0.1);
+    color: #15803d;
+    border: 1px solid rgba(21, 128, 61, 0.2);
+  }
+  .badge-type-pill.ceremony {
+    background: rgba(234, 88, 12, 0.1);
+    color: #ea580c;
+    border: 1px solid rgba(234, 88, 12, 0.2);
+  }
+  .badge-type-pill.meeting {
+    background: rgba(73, 69, 229, 0.1);
+    color: #4945e5;
+    border: 1px solid rgba(73, 69, 229, 0.2);
+  }
+</style>
+
+<div class="modal fade" id="invitationModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content dossier-content">
+      <div
+        class="dossier-header d-flex justify-content-between align-items-center"
+      >
+        <div>
+          <div
+            class="dossier-label"
+            style="color: var(--premium-gold); font-weight: 500"
+          >
+            Invitation Clearance
+          </div>
+          <div id="m_status_badge" style="font-weight: 300">-</div>
+        </div>
+        <div
+          class="text-end d-flex align-items-center justify-content-end gap-3"
+        >
+          <div>
+            <div class="dossier-label">Politician</div>
+            <div
+              id="m_politician"
+              style="
+                font-size: 20px;
+                font-weight: 400;
+                letter-spacing: -0.02em;
+                color: #1e293b;
+              "
+            >
+              -
+            </div>
+            <div
+              id="m_position"
+              style="
+                font-size: 12px;
+                color: rgba(30, 41, 59, 0.6);
+                font-weight: 300;
+              "
+            >
+              -
+            </div>
+          </div>
+          <div class="position-relative flex-shrink-0">
+            <img
+              id="m_politician_photo"
+              src=""
+              alt="Authority"
+              class="rounded-circle border shadow-sm"
+              style="width: 56px; height: 56px; object-fit: cover"
+              onerror="
+                this.classList.add('d-none');
+                document
+                  .getElementById('m_politician_icon')
+                  .classList.remove('d-none');
+                document
+                  .getElementById('m_politician_icon')
+                  .classList.add('d-flex');
+              "
+            />
+            <div
+              id="m_politician_icon"
+              class="rounded-circle bg-secondary bg-opacity-10 text-secondary d-none align-items-center justify-content-center"
+              style="width: 56px; height: 56px"
+            >
+              <i class="bi bi-person-fill fs-2"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-body">
+        <div class="dossier-label">Invitation Message</div>
+        <div
+          id="m_message"
+          style="
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 1.6;
+            color: #0f172a;
+            white-space: pre-line;
+          "
+        >
+          -
+        </div>
+
+        <div class="dossier-pill-container">
+          <div class="dossier-pill">
+            <div class="dossier-label">Invitation Type</div>
+            <div id="m_type" class="dossier-value">-</div>
+          </div>
+          <div class="dossier-pill">
+            <div class="dossier-label">Scheduled Date</div>
+            <div id="m_date" class="dossier-value">-</div>
+          </div>
+          <div class="dossier-pill">
+            <div class="dossier-label">Event Time</div>
+            <div id="m_time" class="dossier-value">-</div>
+          </div>
+          <div class="dossier-pill" style="flex: 1.5">
+            <div class="dossier-label">Event Location</div>
+            <div
+              id="m_location"
+              style="
+                font-size: 15px;
+                color: var(--premium-gold);
+                font-weight: 400;
+              "
+            >
+              -
+            </div>
+          </div>
+        </div>
+
+        <div class="dossier-label mb-3">Attachments</div>
+        <div id="m_attachments_container">
+          <!-- JS Inject -->
+        </div>
+
+        <div class="mt-4 text-center">
+          <button
+            type="button"
+            class="btn btn-outline-dark px-5 py-2"
+            style="
+              border-radius: 20px;
+              font-weight: 400;
+              letter-spacing: 1px;
+              border-color: rgba(0, 0, 0, 0.1);
+            "
+            data-bs-dismiss="modal"
+          >
+            CLOSE
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  const invitationColumnFilters = {
+    status: "",
+  };
+
+  let invitationFilterSearchAttached = false;
+
+  function attachInvitationFilterSearch() {
+    if (invitationFilterSearchAttached) return;
+    invitationFilterSearchAttached = true;
+
+    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+      const tableNode = settings.nTable;
+      if (!tableNode || !tableNode.closest(".appointment-table-card")) {
+        return true;
+      }
+
+      const api = new $.fn.dataTable.Api(settings);
+      const row = api.row(dataIndex).node();
+      if (!row) return true;
+
+      const f = invitationColumnFilters;
+      const d = new Date();
+      const today =
+        d.getFullYear() +
+        "-" +
+        String(d.getMonth() + 1).padStart(2, "0") +
+        "-" +
+        String(d.getDate()).padStart(2, "0");
+
+      if (f.status) {
+        if (f.status === "today") {
+          if (row.getAttribute("data-date") !== today) return false;
+        } else if (f.status === "today_received") {
+          if (row.getAttribute("data-sent-date") !== today) return false;
+        } else if (row.getAttribute("data-status") !== f.status) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }
+
+  function applyInvitationTableFilters() {
+    const $table = $(".appointment-table-card table.datatable");
+    if ($table.length && $.fn.DataTable.isDataTable($table[0])) {
+      $table.DataTable().draw();
+    }
+  }
+
+  function filterTable(status, el) {
+    const pills = document.querySelectorAll(".pill-item");
+
+    pills.forEach((p) => p.classList.remove("active"));
+    if (el) el.classList.add("active");
+
+    invitationColumnFilters.status = status === "all" ? "" : status;
+    applyInvitationTableFilters();
+  }
+
+  $(document).ready(function () {
+    var $table = $(".datatable");
+
+    // Destroy global instance if any
+    if ($.fn.DataTable.isDataTable($table)) {
+      $table.DataTable().destroy();
+    }
+
+    // Re-initialize to match the design of appointments.html
+    $table.DataTable({
+      pageLength: 10,
+      ordering: true,
+      searching: true,
+      lengthChange: false,
+      autoWidth: false,
+      dom: '<"dt-toolbar d-flex justify-content-between align-items-center mb-3"f>rtip',
+      language: {
+        search: "",
+        searchPlaceholder: "Search...",
+        paginate: {
+          previous: "‹ Prev",
+          next: "Next ›",
+        },
+      },
+    });
+
+    // Attach dynamic table filters search
+    attachInvitationFilterSearch();
+
+    // Listen for draw events to update sequential S.No numbers
+    if ($table.length) {
+      $table.on("draw.dt", function () {
+        let i = 1;
+        const dtApi = $table.DataTable();
+        dtApi
+          .rows({ search: "applied" })
+          .nodes()
+          .each(function (row) {
+            $(row).find("td:eq(0)").text(i);
+            i++;
+          });
+      });
+    }
+
+    // Wrap the search input in the same custom container
+    function polishTableToolbar() {
+      const $card = $(".appointment-table-card");
+      if (!$card.length) return;
+
+      const $filter = $card.find(".dataTables_filter");
+      const $input = $filter.find("input");
+      if (
+        $filter.length &&
+        $input.length &&
+        !$filter.find(".dt-search-inner").length
+      ) {
+        $filter
+          .find("label")
+          .contents()
+          .filter(function () {
+            return this.nodeType === 3;
+          })
+          .remove();
+        $input.detach();
+        $filter
+          .find("label")
+          .append(
+            $('<div class="dt-search-inner">')
+              .append('<i class="bi bi-search" aria-hidden="true"></i>')
+              .append($input),
+          );
+      }
+    }
+
+    setTimeout(polishTableToolbar, 50);
+    setTimeout(polishTableToolbar, 350);
+
+    // Apply initial filter based on URL tab or default today_received
+    const urlParams = new URLSearchParams(window.location.search);
+    const tab = urlParams.get("tab");
+    if (tab) {
+      const pill = Array.from(document.querySelectorAll(".pill-item")).find(
+        (p) => p.getAttribute("onclick").includes("'" + tab + "'"),
+      );
+      if (pill) filterTable(tab, pill);
+    } else {
+      const defaultPill = Array.from(
+        document.querySelectorAll(".pill-item"),
+      ).find((p) => p.getAttribute("onclick").includes("'today_received'"));
+      if (defaultPill) filterTable("today_received", defaultPill);
+    }
+
+    function decodeEscapeJS(str) {
+      if (!str) return "";
+      return str
+        .replace(/\\u([0-9a-fA-F]{4})/g, (match, grp) => {
+          return String.fromCharCode(parseInt(grp, 16));
+        })
+        .replace(/\\r/g, "\r")
+        .replace(/\\n/g, "\n")
+        .replace(/\\'/g, "'")
+        .replace(/\\"/g, '"')
+        .replace(/\\\\/g, "\\");
+    }
+
+    // Click trigger using robust event delegation
+    $(document).on("click", ".btn-invitation-trigger", function () {
+      const d = this.dataset;
+      let attachments = [];
+      try {
+        attachments = JSON.parse(d.attachments);
+      } catch (e) {
+        console.error("Error parsing attachments", e);
+      }
+      viewDetails(
+        decodeEscapeJS(d.name),
+        decodeEscapeJS(d.position),
+        d.profilePhoto,
+        decodeEscapeJS(d.date),
+        decodeEscapeJS(d.time),
+        decodeEscapeJS(d.status),
+        decodeEscapeJS(d.message),
+        decodeEscapeJS(d.location),
+        decodeEscapeJS(d.type),
+        attachments,
+      );
+    });
+  });
+
+  function viewDetails(
+    name,
+    position,
+    profilePhoto,
+    date,
+    time,
+    status,
+    message,
+    location,
+    type,
+    attachments,
+  ) {
+    document.getElementById("m_politician").innerText = name || "-";
+    document.getElementById("m_position").innerText = position || "-";
+
+    let photoEl = document.getElementById("m_politician_photo");
+    photoEl.src = profilePhoto || "{% static 'images/default_user.png' %}";
+    photoEl.classList.remove("d-none");
+    let iconEl = document.getElementById("m_politician_icon");
+    iconEl.classList.add("d-none");
+    iconEl.classList.remove("d-flex");
+
+    document.getElementById("m_date").innerText = date || "-";
+    document.getElementById("m_time").innerText = time || "-";
+    document.getElementById("m_message").innerText =
+      message || "No message provided.";
+    document.getElementById("m_location").innerText = location || "TBD";
+
+    // Set type badge
+    let typeEl = document.getElementById("m_type");
+    if (typeEl) {
+      const typeIcons = {
+        'wedding': 'bi-envelope-heart',
+        'engagement': 'bi-gem',
+        'condolence': 'bi-flower1',
+        'general': 'bi-envelope-paper',
+        'birthday': 'bi-cake2',
+        'inauguration': 'bi-scissors',
+        'ceremony': 'bi-stars',
+        'meeting': 'bi-people-fill'
+      };
+      const typeLower = type ? type.toLowerCase() : 'general';
+      const iconClass = typeIcons[typeLower] || 'bi-envelope-paper';
+      const displayName = type || 'General';
+      typeEl.innerHTML = `<span class="badge-type-pill ${typeLower} gap-1"><i class="bi ${iconClass}"></i> ${displayName}</span>`;
+    }
+
+    // Status Badge
+    let sHtml = `<div class="d-flex align-items-center gap-2 text-slate-800" style="font-size: 16px;"><i class="bi bi-hourglass-split"></i> <span>PENDING REVIEW</span></div>`;
+    if (status === "approved")
+      sHtml = `<div class="d-flex align-items-center gap-2" style="font-size: 16px; color: #10b981;"><i class="bi bi-check-circle-fill"></i> <span>APPROVED</span></div>`;
+    else if (status === "rejected")
+      sHtml = `<div class="d-flex align-items-center gap-2 text-danger" style="font-size: 16px;"><i class="bi bi-x-circle-fill"></i> <span>REJECTED</span></div>`;
+    document.getElementById("m_status_badge").innerHTML = sHtml;
+
+    // Attachments
+    let aContainer = document.getElementById("m_attachments_container");
+    aContainer.innerHTML = "";
+    if (attachments && attachments.length > 0) {
+      attachments.forEach((a) => {
+        aContainer.innerHTML += `
+            <div class="attachment-glass-row">
+                <i class="bi bi-file-earmark-arrow-down-fill text-primary fs-4 me-3"></i>
+                <div class="flex-grow-1">
+                    <a href="${a.url}" target="_blank" style="font-size: 13px; font-weight: 400; color: #0f172a; text-decoration: none;">${a.name}</a>
+                </div>
+            </div>
+            `;
+      });
+    } else {
+      aContainer.innerHTML = `<div class="text-slate-400 py-3" style="font-weight: 400; font-size: 13px;">No attachments listed.</div>`;
+    }
+
+    new bootstrap.Modal(document.getElementById("invitationModal")).show();
+  }
+</script>
+{% endblock %}

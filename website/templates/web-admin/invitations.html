@@ -1,0 +1,971 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+{% block extra_head %}
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+  .dt-buttons,
+  .dt-export-group,
+  .btn-excel,
+  .btn-pdf,
+  .buttons-excel,
+  .buttons-pdf {
+    display: none !important;
+  }
+
+  .dashboard_text {
+    font-size: 28px !important;
+    font-weight: 100;
+  }
+
+  /* Status Badge Styles */
+  .badge-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  .badge-status-pill.pending {
+    background: rgba(234, 179, 8, 0.1);
+    color: #a16207;
+    border: 1px solid rgba(234, 179, 8, 0.25);
+  }
+  .badge-status-pill.approved {
+    background: rgba(34, 197, 94, 0.1);
+    color: #15803d;
+    border: 1px solid rgba(34, 197, 94, 0.25);
+  }
+  .badge-status-pill.rejected {
+    background: rgba(239, 68, 68, 0.1);
+    color: #b91c1c;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+  }
+  .badge-status-pill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+
+  /* Invitation Type Badge Styles */
+  .badge-type-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge-type-pill.wedding {
+    background: rgba(236, 72, 153, 0.1);
+    color: #db2777;
+    border: 1px solid rgba(236, 72, 153, 0.2);
+  }
+  .badge-type-pill.engagement {
+    background: rgba(59, 130, 246, 0.1);
+    color: #2563eb;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+  }
+  .badge-type-pill.condolence {
+    background: rgba(100, 116, 139, 0.1);
+    color: #475569;
+    border: 1px solid rgba(100, 116, 139, 0.2);
+  }
+  .badge-type-pill.general {
+    background: rgba(202, 138, 4, 0.1);
+    color: #854d0e;
+    border: 1px solid rgba(202, 138, 4, 0.2);
+  }
+  .badge-type-pill.birthday {
+    background: rgba(168, 85, 247, 0.1);
+    color: #8b5cf6;
+    border: 1px solid rgba(168, 85, 247, 0.2);
+  }
+  .badge-type-pill.inauguration {
+    background: rgba(21, 128, 61, 0.1);
+    color: #15803d;
+    border: 1px solid rgba(21, 128, 61, 0.2);
+  }
+  .badge-type-pill.ceremony {
+    background: rgba(234, 88, 12, 0.1);
+    color: #ea580c;
+    border: 1px solid rgba(234, 88, 12, 0.2);
+  }
+  .badge-type-pill.meeting {
+    background: rgba(73, 69, 229, 0.1);
+    color: #4945e5;
+    border: 1px solid rgba(73, 69, 229, 0.2);
+  }
+
+  /* Attachment list styling */
+  .attachment-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #c8952b;
+    text-decoration: none;
+    background: rgba(200, 149, 43, 0.08);
+    border: 1px solid rgba(200, 149, 43, 0.2);
+    border-radius: 6px;
+    padding: 2px 8px;
+    margin: 1px;
+    transition: all 0.2s ease;
+  }
+  .attachment-link:hover {
+    background: rgba(200, 149, 43, 0.18);
+    color: #a16207;
+    text-decoration: none;
+  }
+
+  /* Approve/Reject inline button styles */
+  .btn-approve-sm {
+    background: rgba(34, 197, 94, 0.1);
+    color: #15803d;
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-approve-sm:hover {
+    background: #22c55e;
+    color: white;
+    border-color: #22c55e;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(34, 197, 94, 0.25);
+  }
+  .btn-reject-sm {
+    background: rgba(239, 68, 68, 0.08);
+    color: #b91c1c;
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-reject-sm:hover {
+    background: #ef4444;
+    color: white;
+    border-color: #ef4444;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(239, 68, 68, 0.2);
+  }
+</style>
+{% endblock %} {% block title %}Invitations{% endblock %} {% block content %}
+<section>
+  <div class="container-fluid py-3">
+    <!-- ================= STATS OVERVIEW ================= -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-envelope-paper"></i>
+          </div>
+          <div>
+            <div
+              class="text-muted small text-uppercase"
+              style="letter-spacing: 0.1em; font-size: 9px"
+            >
+              Total Invitations
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ all_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+          <div>
+            <div
+              class="text-muted small text-uppercase"
+              style="letter-spacing: 0.1em; font-size: 9px"
+            >
+              Pending
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ pending_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+          <div>
+            <div
+              class="text-muted small text-uppercase"
+              style="letter-spacing: 0.1em; font-size: 9px"
+            >
+              Approved
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ approved_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-danger bg-opacity-10 text-danger">
+            <i class="bi bi-x-circle"></i>
+          </div>
+          <div>
+            <div
+              class="text-muted small text-uppercase"
+              style="letter-spacing: 0.1em; font-size: 9px"
+            >
+              Rejected
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ rejected_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEADER & FILTER TABS -->
+    <div
+      class="premium-card mb-3"
+      style="padding: 1rem 1.25rem !important; z-index: 10"
+    >
+      <div
+        class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+      >
+        <div>
+          <h5 class="mb-0 text-slate-900 fw-black" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">Invitations</h5>
+          <p class="text-muted extra-small mb-0" style="font-size: 11px">
+            Manage and review all incoming invitation requests.
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="nav-pills-premium">
+            <a
+              href="?tab=all"
+              class="pill-item {% if tab == 'all' %}active{% endif %}"
+              >All</a
+            >
+            <a
+              href="?tab=pending"
+              class="pill-item {% if tab == 'pending' %}active{% endif %}"
+              >Pending</a
+            >
+            <a
+              href="?tab=approved"
+              class="pill-item {% if tab == 'approved' %}active{% endif %}"
+              >Approved</a
+            >
+            <a
+              href="?tab=rejected"
+              class="pill-item {% if tab == 'rejected' %}active{% endif %}"
+              >Rejected</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="appointment-table-card">
+      <div class="table-responsive">
+        <table
+          class="table table-premium table-hover align-middle mb-0 datatable"
+        >
+          <thead>
+            <tr
+              class="text-uppercase"
+              style="font-weight: 300; font-size: 15px"
+            >
+              <th
+                class="fw-light"
+                style="width: 1%; white-space: nowrap; font-weight: 300"
+              >
+                S.No
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Sender
+              </th>
+              {% if request.session.role == 'admin' %}
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Politician
+              </th>
+              {% endif %}
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Type
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Date
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Time
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Location
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Attachments
+              </th>
+              <th
+                class="fw-light text-center"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Status
+              </th>
+              <th
+                class="fw-light text-end no-export"
+                style="width: 1%; white-space: nowrap; font-weight: 300"
+              >
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for invitation in invitations %}
+            <tr>
+              <!-- S.No -->
+              <td
+                style="padding: 0.5rem 0.4rem !important; width: 1%"
+                class="text-muted"
+              >
+                {{ forloop.counter }}
+              </td>
+
+              <!-- Sender -->
+              <td style="padding: 0.5rem 0.4rem !important">
+                <div
+                  class="d-flex align-items-center gap-2"
+                  style="white-space: nowrap"
+                >
+                  <div class="appointment-user-avatar rounded-circle">
+                    {% if invitation.sender.profile_photo %}
+                    <img
+                      src="{{ invitation.sender.profile_photo.url }}"
+                      alt="{{ invitation.sender.first_name }} {{ invitation.sender.last_name }}"
+                    />
+                    {% else %}
+                    <div
+                      class="bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle"
+                      style="font-size: 9px; font-weight: 700"
+                    >
+                      {{ invitation.sender.first_name|slice:":1" }}{{ invitation.sender.last_name|slice:":1" }}
+                    </div>
+                    {% endif %}
+                  </div>
+                  <div style="line-height: 1.25">
+                    <div class="text-slate-900" style="font-size: 14px">
+                      {{ invitation.sender.first_name }}
+                      {{invitation.sender.last_name }}
+                    </div>
+                    <small class="text-muted d-block" style="font-size: 11px"
+                      >{{ invitation.sender.username }}</small
+                    >
+                  </div>
+                </div>
+              </td>
+
+              <!-- Politician -->
+              {% if request.session.role == 'admin' %}
+              <td style="padding: 0.5rem 0.4rem !important">
+                <div
+                  class="d-flex align-items-center gap-2"
+                  style="white-space: nowrap"
+                >
+                  <div class="appointment-user-avatar rounded-circle">
+                    {% if invitation.politician.profile_photo %}
+                    <img
+                      src="{{ invitation.politician.profile_photo.url }}"
+                      alt="{{ invitation.politician.first_name }} {{ invitation.politician.last_name }}"
+                    />
+                    {% else %}
+                    <div
+                      class="bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle"
+                      style="font-size: 9px; font-weight: 700"
+                    >
+                      {{ invitation.politician.first_name|slice:":1" }}{{ invitation.politician.last_name|slice:":1" }}
+                    </div>
+                    {% endif %}
+                  </div>
+                  <div style="line-height: 1.25">
+                    <div
+                      class="text-slate-900"
+                      style="font-size: 14px; font-weight: 500"
+                    >
+                      {{ invitation.politician.first_name }} {{ invitation.politician.last_name }}
+                    </div>
+                    <small class="text-muted d-block" style="font-size: 11px"
+                      >Politician</small
+                    >
+                  </div>
+                </div>
+              </td>
+              {% endif %}
+
+              <!-- Invitation Type -->
+              <td
+                style="padding: 0.5rem 0.4rem !important; white-space: nowrap"
+              >
+                <span
+                  class="badge-type-pill {{ invitation.invitation_type|lower }} gap-1"
+                >
+                  {% if invitation.invitation_type == 'Wedding' %}
+                    <i class="bi bi-envelope-heart"></i>
+                  {% elif invitation.invitation_type == 'Engagement' %}
+                    <i class="bi bi-gem"></i>
+                  {% elif invitation.invitation_type == 'Condolence' %}
+                    <i class="bi bi-flower1"></i>
+                  {% elif invitation.invitation_type == 'Birthday' %}
+                    <i class="bi bi-cake2"></i>
+                  {% elif invitation.invitation_type == 'Inauguration' %}
+                    <i class="bi bi-scissors"></i>
+                  {% elif invitation.invitation_type == 'Ceremony' %}
+                    <i class="bi bi-stars"></i>
+                  {% elif invitation.invitation_type == 'Meeting' %}
+                    <i class="bi bi-people-fill"></i>
+                  {% else %}
+                    <i class="bi bi-envelope-paper"></i>
+                  {% endif %}
+                  {{ invitation.invitation_type }}
+                </span>
+              </td>
+
+              <!-- Date -->
+              <td
+                style="
+                  padding: 0.5rem 0.4rem !important;
+                  line-height: 1.2;
+                  white-space: nowrap;
+                "
+              >
+                <div class="text-slate-900" style="font-size: 13px">
+                  <i
+                    class="bi bi-calendar3 me-1 text-muted"
+                    style="font-size: 11px"
+                  ></i>
+                  {{ invitation.date }}
+                </div>
+              </td>
+
+              <!-- Time -->
+              <td
+                style="padding: 0.5rem 0.4rem !important; white-space: nowrap"
+              >
+                <div class="text-slate-900" style="font-size: 13px">
+                  <i
+                    class="bi bi-clock me-1 text-muted"
+                    style="font-size: 11px"
+                  ></i>
+                  {{ invitation.time }}
+                </div>
+              </td>
+
+              <!-- Location -->
+              <td style="padding: 0.5rem 0.4rem !important; max-width: 180px">
+                <span
+                  class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-2 py-1"
+                  style="font-size: 12px"
+                  title="{{ invitation.location }}"
+                >
+                  <i class="bi bi-geo-alt me-1" style="font-size: 10px"></i>
+                  <span
+                    class="text-truncate d-inline-block"
+                    style="max-width: 120px; vertical-align: middle"
+                  >
+                    {{ invitation.location|default:"-" }}
+                  </span>
+                </span>
+              </td>
+
+              <!-- Attachments -->
+              <td style="padding: 0.5rem 0.4rem !important">
+                {% if invitation.attachments.exists %}
+                <div class="d-flex flex-wrap gap-1">
+                  {% for attachment in invitation.attachments.all %}
+                  <a
+                    href="{{ attachment.document.url }}"
+                    target="_blank"
+                    class="attachment-link"
+                  >
+                    <i class="bi bi-paperclip"></i>
+                    Doc
+                  </a>
+                  {% endfor %}
+                </div>
+                {% else %}
+                <span class="text-muted" style="font-size: 12px">—</span>
+                {% endif %}
+              </td>
+
+              <!-- Status -->
+              <td style="padding: 0.5rem 0.4rem !important">
+                <div class="d-flex justify-content-center">
+                  <span
+                    class="badge-status-pill {{ invitation.approval_status }}"
+                  >
+                    {{ invitation.get_approval_status_display }}
+                  </span>
+                </div>
+              </td>
+
+              <!-- Actions -->
+              <td
+                class="text-end no-export"
+                style="
+                  width: 1%;
+                  white-space: nowrap;
+                  padding: 0.5rem 0.75rem 0.5rem 0.25rem !important;
+                "
+              >
+                <div class="d-flex justify-content-end gap-1">
+                  {% if invitation.approval_status == 'pending' %}
+                  <button
+                    type="button"
+                    class="action-btn text-success border-success border-opacity-25"
+                    onclick="confirmAction('{{ invitation.id }}', 'approve')"
+                    title="Approve Invitation"
+                  >
+                    <i class="bi bi-check-lg"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="action-btn text-danger border-danger border-opacity-25"
+                    onclick="confirmAction('{{ invitation.id }}', 'reject')"
+                    title="Reject Invitation"
+                  >
+                    <i class="bi bi-x-lg"></i>
+                  </button>
+                  {% endif %}
+
+                  <button
+                    type="button"
+                    class="action-btn text-primary border-primary border-opacity-25"
+                    title="View Details"
+                    data-id="{{ invitation.id }}"
+                    data-sender-name="{{ invitation.sender.first_name|escapejs }} {{ invitation.sender.last_name|escapejs }}"
+                    data-sender-first-name="{{ invitation.sender.first_name|escapejs }}"
+                    data-sender-last-name="{{ invitation.sender.last_name|escapejs }}"
+                    data-sender-username="{{ invitation.sender.username|escapejs }}"
+                    data-sender-contact="{{ invitation.sender.contact_no|default:'-'|escapejs }}"
+                    data-sender-email="{{ invitation.sender.email|default:'-'|escapejs }}"
+                    data-sender-photo="{% if invitation.sender.profile_photo %}{{ invitation.sender.profile_photo.url }}{% else %}{% static 'images/default_user.png' %}{% endif %}"
+                    data-politician-name="{{ invitation.politician.first_name|escapejs }} {{ invitation.politician.last_name|escapejs }}"
+                    data-politician-position="{{ invitation.politician.position|default:'Politician'|escapejs }}"
+                    data-politician-photo="{% if invitation.politician.profile_photo %}{{ invitation.politician.profile_photo.url }}{% else %}{% static 'images/default_user.png' %}{% endif %}"
+                    data-date="{{ invitation.date|date:'d M, Y' }}"
+                    data-time="{{ invitation.time }}"
+                    data-location="{{ invitation.location|default:'-'|escapejs }}"
+                    data-status="{{ invitation.approval_status }}"
+                    data-type="{{ invitation.invitation_type|escapejs }}"
+                    data-message="{{ invitation.raw_message|default:'-'|escapejs }}"
+                    data-created-at="{{ invitation.created_at|date:'d M, Y h:i A' }}"
+                    data-attachments='[{% for a in invitation.attachments.all %}{ "name": "{{ a.document.name|slice:"-40:"|escapejs }}", "url": "{{ a.document.url|escapejs }}" }{% if not forloop.last %},{% endif %}{% endfor %}]'
+                    onclick="openViewModal(this)"
+                  >
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+
+                <!-- Hidden forms for submission -->
+                {% if invitation.approval_status == 'pending' %}
+                <form
+                  id="invite-form-approve-{{ invitation.id }}"
+                  method="post"
+                  action="/update-invitation/"
+                  class="d-none"
+                >
+                  {% csrf_token %}
+                  <input type="hidden" name="id" value="{{ invitation.id }}" />
+                  <input type="hidden" name="action" value="approve" />
+                </form>
+                <form
+                  id="invite-form-reject-{{ invitation.id }}"
+                  method="post"
+                  action="/update-invitation/"
+                  class="d-none"
+                >
+                  {% csrf_token %}
+                  <input type="hidden" name="id" value="{{ invitation.id }}" />
+                  <input type="hidden" name="action" value="reject" />
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td
+                colspan="{% if request.session.role == 'admin' %}10{% else %}9{% endif %}"
+                class="text-center py-5"
+              >
+                <div class="opacity-25 mb-2">
+                  <i class="bi bi-envelope-paper fs-1"></i>
+                </div>
+                <div class="text-muted fw-bold">No invitations found.</div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIEW DETAILS MODAL ================= -->
+<div class="modal fade" id="viewModal">
+  <div
+    class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
+  >
+    <div class="modal-content border-0 shadow-lg rounded-5 overflow-hidden">
+      <div class="modal-header border-0 bg-transparent py-3 px-4">
+        <div class="d-flex align-items-center gap-3">
+          <button type="button" class="btn-back-gold" data-bs-dismiss="modal">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <div>
+            <h4 class="modal-title mb-0 text-slate-900 fw-black" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">Invitation Details</h4>
+            <p class="text-muted small mb-0">
+              Review sender, target authority, and message details.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body p-4" id="viewModalBody">
+        <div class="text-center py-5 text-muted">
+          <i class="bi bi-hourglass-split fs-2 opacity-25 d-block mb-2"></i>
+          Loading...
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  function confirmAction(invitationId, action) {
+    const isApprove = action === "approve";
+    Swal.fire({
+      title: isApprove ? "Approve Invitation?" : "Reject Invitation?",
+      text: isApprove
+        ? "Are you sure you want to approve this invitation?"
+        : "Are you sure you want to reject this invitation?",
+      icon: isApprove ? "question" : "warning",
+      showCancelButton: true,
+      confirmButtonColor: isApprove ? "#22c55e" : "#ef4444",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: isApprove
+        ? '<i class="bi bi-check-lg me-1"></i> Yes, Approve'
+        : '<i class="bi bi-x-lg me-1"></i> Yes, Reject',
+      cancelButtonText: "Cancel",
+      customClass: {
+        popup: "rounded-4",
+        confirmButton: "rounded-pill px-4",
+        cancelButton: "rounded-pill px-4",
+      },
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: "Processing...",
+          text: "Please wait while we update the invitation status.",
+          allowOutsideClick: false,
+          didOpen: () => {
+            Swal.showLoading();
+          },
+        });
+
+        fetch("/update-invitation/", {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          body: new URLSearchParams({
+            id: invitationId,
+            action: action,
+          }),
+        })
+          .then((res) => {
+            if (!res.ok) throw new Error("Request failed");
+            return res.json();
+          })
+          .then((data) => {
+            if (data.status === "success") {
+              Swal.fire({
+                title: isApprove ? "Approved!" : "Rejected!",
+                text: isApprove
+                  ? "Invitation has been approved."
+                  : "Invitation has been rejected.",
+                icon: "success",
+                timer: 2000,
+                showConfirmButton: false,
+              }).then(() => location.reload());
+            } else {
+              Swal.fire(
+                "Error",
+                data.message || "Failed to update status.",
+                "error",
+              );
+            }
+          })
+          .catch((err) => {
+            Swal.fire("Error", "An unexpected error occurred.", "error");
+          });
+      }
+    });
+  }
+
+  function decodeEscapeJS(str) {
+    if (!str) return "";
+    return str
+      .replace(/\\u([0-9a-fA-F]{4})/g, (match, grp) => {
+        return String.fromCharCode(parseInt(grp, 16));
+      })
+      .replace(/\\r/g, "\r")
+      .replace(/\\n/g, "\n")
+      .replace(/\\'/g, "'")
+      .replace(/\\"/g, '"')
+      .replace(/\\\\/g, "\\");
+  }
+
+  function openViewModal(btn) {
+    const d = btn.dataset;
+    const body = document.getElementById("viewModalBody");
+
+    const statusColors = {
+      approved: "success",
+      rejected: "danger",
+      pending: "warning",
+    };
+    const sc = statusColors[d.status] || "secondary";
+    const statusLabels = {
+      approved: "✔ Approved",
+      rejected: "✖ Rejected",
+      pending: "⏳ Pending",
+    };
+    const sl = statusLabels[d.status] || d.status;
+
+    let attachments = [];
+    try {
+      attachments = JSON.parse(d.attachments || "[]");
+    } catch (e) {}
+
+    let attachmentsHtml = "";
+    if (attachments.length === 0) {
+      attachmentsHtml =
+        '<div class="text-muted small italic">No attachments provided</div>';
+    } else {
+      attachments.forEach((a) => {
+        attachmentsHtml += `
+          <div class="d-inline-flex align-items-center gap-2 m-1 p-2 bg-light border rounded" style="font-size:12px;">
+            <i class="bi bi-file-earmark-arrow-down text-primary"></i>
+            <a href="${a.url}" target="_blank" class="text-decoration-none text-slate-900">${a.name}</a>
+          </div>
+        `;
+      });
+    }
+
+    const decodedMessage = decodeEscapeJS(d.message);
+    const decodedLocation = decodeEscapeJS(d.location);
+    const decodedType = decodeEscapeJS(d.type);
+    const decodedSenderName = decodeEscapeJS(d.senderName);
+    const decodedSenderUsername = decodeEscapeJS(d.senderUsername);
+    const decodedSenderContact = decodeEscapeJS(d.senderContact);
+    const decodedSenderEmail = decodeEscapeJS(d.senderEmail);
+    const decodedPoliticianName = decodeEscapeJS(d.politicianName);
+    const decodedPoliticianPosition = decodeEscapeJS(d.politicianPosition);
+
+    const typeIcons = {
+      'wedding': 'bi-envelope-heart',
+      'engagement': 'bi-gem',
+      'condolence': 'bi-flower1',
+      'general': 'bi-envelope-paper',
+      'birthday': 'bi-cake2',
+      'inauguration': 'bi-scissors',
+      'ceremony': 'bi-stars',
+      'meeting': 'bi-people-fill'
+    };
+    const typeLower = decodedType ? decodedType.toLowerCase() : 'general';
+    const iconClass = typeIcons[typeLower] || 'bi-envelope-paper';
+
+    body.innerHTML = `
+      <div class="row g-3">
+        <!-- Metadata -->
+        <div class="col-md-4">
+          <div class="p-3 rounded-4 bg-light border h-100 d-flex flex-column justify-content-center align-items-center">
+            <label class="form-label-premium mb-1"><i class="bi bi-info-circle me-1 text-gold"></i>Invitation ID</label>
+            <div class="form-value-premium fs-6">#INV-${d.id}</div>
+            <div class="text-muted small mt-1" style="font-size:10px;"><i class="bi bi-clock-history me-1"></i>Sent on ${d.createdAt}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-4 bg-light border h-100 d-flex flex-column justify-content-center align-items-center text-center">
+            <label class="form-label-premium mb-2">Current Status</label>
+            <span class="badge bg-${sc} bg-opacity-10 text-${sc} border border-${sc} border-opacity-25 rounded-pill px-4 py-2 text-uppercase" style="font-size:11px;">${sl}</span>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-4 bg-light border h-100 d-flex flex-column justify-content-center align-items-center text-center">
+            <label class="form-label-premium mb-2">Invitation Type</label>
+            <span class="badge-type-pill ${typeLower} gap-1" style="font-size:11px; padding: 6px 16px;">
+              <i class="bi ${iconClass}"></i> ${decodedType || 'General'}
+            </span>
+          </div>
+        </div>
+
+        <!-- Sender Profile -->
+        <div class="col-md-6">
+          <div class="p-3 rounded-4 bg-light border h-100">
+            <label class="form-label-premium mb-3 pb-2 border-bottom"><i class="bi bi-person me-1 text-gold"></i>Sender Profile</label>
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <img src="${d.senderPhoto}" alt="Sender" class="rounded-circle border shadow-sm" style="width:48px;height:48px;object-fit:cover;">
+              <div>
+                <div class="text-slate-900" style="font-size: 14px;">${decodedSenderName}</div>
+                <small class="text-muted d-block" style="font-size: 11px;">${decodedSenderUsername}</small>
+              </div>
+            </div>
+            <div style="font-size: 12px; line-height: 1.6;">
+              <div><strong>Contact:</strong> ${decodedSenderContact}</div>
+              <div><strong>Email:</strong> ${decodedSenderEmail}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Politician Profile -->
+        <div class="col-md-6">
+          <div class="p-3 rounded-4 bg-light border h-100">
+            <label class="form-label-premium mb-3 pb-2 border-bottom"><i class="bi bi-star me-1 text-gold"></i>Politician</label>
+            <div class="d-flex align-items-center gap-3 mb-2">
+              <img src="${d.politicianPhoto}" alt="Politician" class="rounded-circle border shadow-sm" style="width:48px;height:48px;object-fit:cover;">
+              <div>
+                <div class="text-slate-900" style="font-size: 14px;">${decodedPoliticianName}</div>
+                <small class="text-muted d-block" style="font-size: 11px;">${decodedPoliticianPosition}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Date / Time / Location -->
+        <div class="col-md-4">
+          <div class="p-3 rounded-4 bg-light border h-100">
+            <label class="form-label-premium mb-1"><i class="bi bi-calendar-event me-1 text-gold"></i>Event Date</label>
+            <div class="form-value-premium">${d.date}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-4 bg-light border h-100">
+            <label class="form-label-premium mb-1"><i class="bi bi-clock me-1 text-gold"></i>Event Time</label>
+            <div class="form-value-premium">${d.time}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="p-3 rounded-4 bg-light border h-100">
+            <label class="form-label-premium mb-1"><i class="bi bi-geo-alt me-1 text-gold"></i>Location</label>
+            <div class="form-value-premium text-truncate" title="${decodedLocation}">${decodedLocation}</div>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div class="col-md-12">
+          <div class="p-3 rounded-4 bg-light border">
+            <label class="form-label-premium mb-1"><i class="bi bi-chat-text me-1 text-gold"></i>Invitation Message</label>
+            <div class="form-value-premium" style="font-size:13px;line-height:1.6;white-space:pre-wrap;">${decodedMessage}</div>
+          </div>
+        </div>
+
+        <!-- Attachments -->
+        <div class="col-md-12">
+          <div class="p-3 rounded-4 bg-light border">
+            <label class="form-label-premium mb-2"><i class="bi bi-paperclip me-1 text-gold"></i>Attachments</label>
+            <div class="d-flex flex-wrap gap-2">${attachmentsHtml}</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    new bootstrap.Modal(document.getElementById("viewModal")).show();
+  }
+
+  $(document).ready(function () {
+    function polishTableToolbar() {
+      const $card = $(".appointment-table-card");
+      if (!$card.length) return;
+
+      const $filter = $card.find(".dataTables_filter");
+      const $input = $filter.find("input");
+      if (
+        $filter.length &&
+        $input.length &&
+        !$filter.find(".dt-search-inner").length
+      ) {
+        $filter
+          .find("label")
+          .contents()
+          .filter(function () {
+            return this.nodeType === 3;
+          })
+          .remove();
+        $input.detach();
+        $filter
+          .find("label")
+          .append(
+            $('<div class="dt-search-inner">')
+              .append('<i class="bi bi-search" aria-hidden="true"></i>')
+              .append($input),
+          );
+      }
+    }
+
+    setTimeout(polishTableToolbar, 50);
+    setTimeout(polishTableToolbar, 350);
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,2363 @@
+{% extends "website/website_base.html" %} {% load static %} {% block extra_head %}
+{% if not request.session.user_id %}
+<script>
+  window.location.href = "{% url 'login' %}";
+</script>
+{% endif %}
+<style>
+  .history-item {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+    transition: all 0.2s ease;
+  }
+
+  .history-item:hover {
+    border-color: #ca8a04;
+    transform: translateX(4px);
+  }
+
+  /* Mini Calendar Styles */
+  #sidebar-calendar {
+    font-family: inherit;
+    border: none;
+  }
+
+  #sidebar-calendar .fc-toolbar-title {
+    font-size: 13px !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  #sidebar-calendar .fc-button {
+    background: transparent !important;
+    border: none !important;
+    color: #ca8a04 !important;
+    padding: 2px !important;
+    font-size: 10px !important;
+    box-shadow: none !important;
+  }
+
+  #sidebar-calendar .fc-daygrid-day-number {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-decoration: none;
+    padding: 4px !important;
+  }
+
+  #sidebar-calendar .fc-col-header-cell-cushion {
+    font-size: 10px;
+    font-weight: 800;
+    color: #94a3b8;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  #sidebar-calendar .fc-day-today {
+    background: rgba(202, 138, 4, 0.05) !important;
+  }
+
+  #sidebar-calendar .fc-day-today .fc-daygrid-day-number {
+    background: #ca8a04 !important;
+    color: #fff !important;
+    border-radius: 6px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2px auto !important;
+  }
+
+  #sidebar-calendar .fc-daygrid-event {
+    font-size: 8px;
+    padding: 1px 2px;
+    border-radius: 4px;
+  }
+
+  #sidebar-calendar .fc-scrollgrid {
+    border: none !important;
+  }
+
+  #sidebar-calendar td,
+  #sidebar-calendar th {
+    border: none !important;
+  }
+
+  /* FACEBOOK-LIKE REACTION EFFECTS */
+  .reaction-btn {
+    transition: all 0.2s ease;
+    position: relative;
+  }
+
+  .reaction-btn i {
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: inline-block;
+  }
+
+  .reaction-btn:hover i {
+    transform: scale(1.2);
+  }
+
+  .reaction-btn:active i {
+    transform: scale(0.9);
+  }
+
+  .reaction-btn.active i {
+    animation: reactPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes reactPop {
+    0% {
+      transform: scale(1);
+    }
+
+    50% {
+      transform: scale(1.4);
+    }
+
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .reaction-btn.active.sehmat-btn i {
+    color: #3b82f6 !important;
+    /* Facebook Blue */
+  }
+
+  .reaction-btn.active.ashymat-btn i {
+    color: #ef4444 !important;
+    /* Disagree Red */
+  }
+
+  .feed-post-card {
+    background: #ffffff;
+    border-radius: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid #f1f5f9;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.05),
+      0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: all 0.3s ease;
+  }
+
+  .feed-post-card:hover {
+    border-color: #e2e8f0;
+    box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.08);
+    transform: translateY(-1px);
+  }
+
+  .post-gallery-mosaic {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 3px;
+    height: 320px;
+    width: 100%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+  }
+
+  .post-gallery-mosaic__col {
+    display: grid;
+    gap: 3px;
+    min-height: 0;
+  }
+
+  .post-gallery-mosaic__col--left {
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .post-gallery-mosaic__col--right {
+    grid-template-rows: 1fr 1fr 1fr;
+  }
+
+  .post-gallery-mosaic__cell {
+    position: relative;
+    overflow: hidden;
+    min-height: 0;
+    background: #e2e8f0;
+  }
+
+  .post-gallery-mosaic__cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .post-gallery-mosaic__more {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .post-image-grid__img {
+    border-radius: 1rem;
+    object-fit: cover;
+    height: 220px;
+  }
+
+  /* Gallery Lightbox CSS */
+  .gallery-lightbox {
+    --gallery-gold: #ca8a04;
+    --gallery-gold-rgb: 202, 138, 4;
+    position: fixed;
+    inset: 0;
+    z-index: 2500;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0;
+    background: rgba(var(--gallery-gold-rgb), 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    cursor: pointer;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  .gallery-lightbox.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .gallery-lightbox__shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 100%;
+    cursor: default;
+  }
+
+  .gallery-lightbox__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-shrink: 0;
+    cursor: default;
+  }
+
+  .gallery-lightbox__counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    padding: 0.45rem 1rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  .gallery-lightbox__counter i {
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+
+  .gallery-lightbox__close {
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    color: #78350f;
+    font-size: 1.15rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    flex-shrink: 0;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .gallery-lightbox__close:hover {
+    background: #fff;
+    transform: scale(1.06);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+  }
+
+  .gallery-lightbox__stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    cursor: pointer;
+  }
+
+  .gallery-lightbox__frame {
+    position: relative;
+    max-width: min(820px, 100%);
+    max-height: calc(100vh - 200px);
+    padding: 0.5rem;
+    background: #fff;
+    border-radius: 16px;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 0 0 1px rgba(var(--gallery-gold-rgb), 0.35),
+      0 24px 60px rgba(0, 0, 0, 0.22);
+    cursor: default;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .gallery-lightbox__img {
+    display: block;
+    max-width: 100%;
+    max-height: calc(100vh - 220px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 10px;
+    user-select: none;
+    -webkit-user-drag: none;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+  }
+
+  .gallery-lightbox__img.is-fading {
+    opacity: 0;
+  }
+
+  .gallery-lightbox__nav {
+    width: 48px;
+    height: 48px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    color: #92400e;
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      background 0.2s ease;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    flex-shrink: 0;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 0;
+  }
+
+  .gallery-lightbox__nav:hover:not(:disabled) {
+    background: #fff;
+    transform: scale(1.08);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  }
+
+  .gallery-lightbox__nav:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .gallery-lightbox__footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 0.25rem;
+    cursor: default;
+  }
+
+  .gallery-lightbox__dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 0.65rem 1.25rem;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+
+  .gallery-lightbox__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    padding: 0;
+    background: rgba(255, 255, 255, 0.45);
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      width 0.2s ease;
+    cursor: pointer;
+  }
+
+  .gallery-lightbox__dot.is-active {
+    background: #fff;
+    border-color: #fff;
+    width: 22px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+
+  /* Premium Custom Video Player Console & Frame CSS */
+  .gallery-lightbox__frame.is-video {
+    background: #000 !important;
+    border: 3px solid #c5a059 !important;
+    padding: 0 !important;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow:
+      0 0 0 1px rgba(197, 160, 89, 0.5),
+      0 24px 60px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  .custom-video-player {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #000;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-height: calc(100vh - 200px);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .custom-video-player video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: calc(100vh - 200px);
+    object-fit: contain;
+  }
+
+  .custom-video-controls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.95) 0%,
+      rgba(0, 0, 0, 0.4) 65%,
+      rgba(0, 0, 0, 0) 100%
+    );
+    padding: 30px 20px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition:
+      opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .custom-video-player.controls-visible .custom-video-controls {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .video-play-center-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 0;
+    background: rgba(197, 160, 89, 0.9);
+    color: #fff;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.2rem;
+    pointer-events: none;
+    box-shadow: 0 0 20px rgba(197, 160, 89, 0.5);
+    z-index: 12;
+  }
+
+  @keyframes playPulse {
+    0% {
+      transform: translate(-50%, -50%) scale(0.85);
+      opacity: 0;
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(1.15);
+      opacity: 1;
+    }
+    100% {
+      transform: translate(-50%, -50%) scale(1.3);
+      opacity: 0;
+    }
+  }
+
+  .video-play-center-btn.animate-play {
+    animation: playPulse 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  }
+
+  .video-progress-container {
+    position: relative;
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    transition: height 0.2s ease;
+  }
+
+  .video-progress-container:hover {
+    height: 8px;
+  }
+
+  .video-progress-buffered {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .video-progress-filled {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    background: linear-gradient(90deg, #c5a059, #f5d089);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+
+  .video-progress-handle {
+    position: absolute;
+    right: -6px;
+    top: 50%;
+    transform: translateY(-50%) scale(0);
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 10px rgba(197, 160, 89, 0.9);
+    pointer-events: none;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .video-progress-container:hover .video-progress-handle {
+    transform: translateY(-50%) scale(1.3);
+  }
+
+  .video-control-btn {
+    background: none;
+    border: none;
+    color: rgba(255, 255, 255, 0.85);
+    padding: 4px;
+    cursor: pointer;
+    transition:
+      transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+      color 0.2s ease,
+      opacity 0.2s ease;
+    outline: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-control-btn:hover {
+    color: #c5a059;
+    transform: scale(1.2);
+    opacity: 1;
+  }
+
+  .video-volume-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .volume-slider-container {
+    width: 0;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    border-radius: 2px;
+    position: relative;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    opacity: 0;
+    transition:
+      width 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.2s ease;
+  }
+
+  .video-volume-wrapper:hover .volume-slider-container,
+  .volume-slider-container.dragging {
+    width: 70px;
+    opacity: 1;
+  }
+
+  .volume-slider-filled {
+    height: 100%;
+    background: #c5a059;
+    border-radius: 2px;
+    pointer-events: none;
+    width: 100%;
+    position: relative;
+  }
+
+  .volume-slider-handle {
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    transform: translateY(-50%) scale(0);
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    pointer-events: none;
+    transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .video-volume-wrapper:hover .volume-slider-handle,
+  .volume-slider-container.dragging .volume-slider-handle {
+    transform: translateY(-50%) scale(1.25);
+  }
+
+  .video-speed-wrapper {
+    position: relative;
+  }
+
+  .video-speed-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 11px;
+    font-weight: 700;
+    font-family: "Inter", system-ui, sans-serif;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+
+  .video-speed-btn:hover {
+    background: rgba(197, 160, 89, 0.2);
+    border-color: #c5a059;
+    color: #c5a059;
+  }
+
+  .video-speed-menu {
+    position: absolute;
+    bottom: 36px;
+    right: 50%;
+    transform: translateX(50%);
+    background: rgba(15, 23, 42, 0.96);
+    border: 1px solid rgba(197, 160, 89, 0.45);
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 25;
+    min-width: 76px;
+    opacity: 0;
+    transform: translateX(50%) translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .video-speed-menu.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(50%) translateY(0);
+  }
+
+  .speed-opt {
+    background: none;
+    border: none;
+    color: #fff;
+    padding: 8px 12px;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: "Inter", system-ui, sans-serif;
+    cursor: pointer;
+    text-align: center;
+    transition:
+      background 0.15s,
+      color 0.15s;
+    width: 100%;
+  }
+
+  .speed-opt:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #c5a059;
+  }
+
+  .speed-opt.active {
+    background: rgba(197, 160, 89, 0.25);
+    color: #c5a059;
+    font-weight: 700;
+  }
+
+  /* Custom Video controls responsiveness */
+  @media (max-width: 768px) {
+    .custom-video-controls {
+      padding: 20px 12px 10px !important;
+      gap: 8px !important;
+    }
+    .video-control-btn i {
+      font-size: 1.15rem !important;
+    }
+    #lightboxVideoPlayPauseBtn i {
+      font-size: 1.35rem !important;
+    }
+    .video-time-counter {
+      font-size: 11px !important;
+      min-width: 65px !important;
+    }
+    .video-speed-btn {
+      padding: 2px 5px !important;
+      font-size: 9px !important;
+      border-radius: 4px !important;
+    }
+    .video-volume-wrapper:hover .volume-slider-container,
+    .volume-slider-container.dragging {
+      width: 45px !important;
+    }
+    .video-play-center-btn {
+      width: 52px !important;
+      height: 52px !important;
+      font-size: 1.6rem !important;
+    }
+  }
+  @media (max-width: 576px) {
+    .post-gallery-mosaic {
+      height: 240px !important;
+    }
+  }
+  @media (max-width: 480px) {
+    #lightboxVideoPipBtn {
+      display: none !important;
+    }
+    .video-time-counter {
+      min-width: 55px !important;
+      letter-spacing: 0 !important;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+
+<div class="container-fluid px-3 pt-2 pb-4">
+  <div class="row g-3">
+    <!-- Main Column: Intelligence Stream -->
+    <div class="col-lg-8">
+      <!-- Header Section -->
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h2
+            class="text-slate-900 fw-black tracking-tight mb-0"
+            style="font-size: 20px"
+          >
+            Intelligence Stream
+          </h2>
+          <p class="text-slate-500 small fw-medium mb-0">
+            Real-time updates from all sectors
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <button
+            class="p-2 rounded-3 bg-white border border-slate-200 text-slate-400 hover:text-slate-900 transition-all shadow-sm"
+          >
+            <i class="bi bi-filter"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed Grid -->
+      <div class="row g-3" id="feedPosts">
+        {% for item in feed %}
+        <div class="col-12">
+          <div class="feed-post-card">
+            <div>
+              <!-- User Header -->
+              <div
+                class="d-flex align-items-center justify-content-between mb-3"
+              >
+                <a
+                  href="{% if item.content_type %}{% url 'leader_profile' item.user.id %}{% else %}{% url 'leader_profile' item.post.user.id %}{% endif %}"
+                  class="d-flex align-items-center gap-2 text-decoration-none"
+                >
+                  <div
+                    class="overflow-hidden rounded-circle"
+                    style="width: 42px; height: 42px"
+                  >
+                    {% if item.content_type %}
+                    <img
+                      src="{{ item.user.profile_photo.url }}"
+                      alt="User"
+                      style="width: 42px; height: 42px; object-fit: cover"
+                    />
+                    {% else %}
+                    <img
+                      src="{{ item.post.user.profile_photo.url }}"
+                      alt="User"
+                      style="width: 42px; height: 42px; object-fit: cover"
+                    />
+                    {% endif %}
+                  </div>
+                  <div>
+                    <div
+                      class="text-dark"
+                      style="font-size: 15px; font-weight: 700"
+                    >
+                      {% if item.content_type %}
+                        {{ item.user.first_name }} {{ item.user.last_name }}
+                      {% else %}
+                        {{ item.post.user.first_name }} {{ item.post.user.last_name }}
+                      {% endif %}
+                    </div>
+                    <small class="text-muted" style="font-size: 11px">
+                      {% if item.content_type %}
+                        {{ item.user.designation|default:"Official Dispatch" }}
+                      {% else %}
+                        {{ item.post.user.designation|default:"Official Dispatch" }}
+                      {% endif %}
+                    </small>
+                  </div>
+                </a>
+                <div>
+                  <span
+                    class="badge bg-light text-dark text-uppercase fw-semibold"
+                    style="
+                      font-size: 10px;
+                      letter-spacing: 0.12em;
+                      padding: 0.55rem 0.85rem;
+                    "
+                  >
+                    {% if item.content_type %}{{ item.content_type }}{% else %}{{ "Poll" }}{% endif %}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Post Content -->
+              <div class="post-content mb-3">
+                {% if item.content_type %} {% if item.title %}
+                <h6
+                  class="text-dark mb-2"
+                  style="
+                    font-size: 15px;
+                    overflow-wrap: anywhere;
+                    word-break: break-word;
+                  "
+                >
+                  {{ item.title }}
+                </h6>
+                {% endif %} {% if item.content_text %}
+                <p
+                  class="text-secondary mb-3"
+                  style="
+                    font-size: 14px;
+                    line-height: 1.6;
+                    overflow-wrap: anywhere;
+                    word-break: break-word;
+                  "
+                >
+                  {{ item.content_text|linebreaksbr }}
+                </p>
+                {% endif %} {% else %}
+                <h6
+                  class="text-dark mb-3"
+                  style="
+                    font-size: 15px;
+                    overflow-wrap: anywhere;
+                    word-break: break-word;
+                  "
+                >
+                  {{ item.post.title }}
+                </h6>
+                {% endif %}
+              </div>
+
+              <!-- Media Section -->
+              <div class="post-media mb-3">
+                {% if item.content_type == 'Image' %}
+                  {% with media_list=item.media_files.all %}
+                    {% if media_list %}
+                      {% include "web-admin/partials/post_image_gallery.html" with media_list=media_list %}
+                    {% elif item.content_file %}
+                      <img
+                        src="{{ item.content_file.url }}"
+                        alt="Post Image"
+                        class="img-fluid rounded-4 shadow-sm w-100 mb-3"
+                      />
+                    {% endif %}
+                  {% endwith %}
+                {% elif item.content_type == 'Video' %}
+                  {% with media_list=item.media_files.all %}
+                    {% if media_list %}
+                      {% for media in media_list %}
+                        <div class="ratio ratio-16x9 mb-3">
+                          <video controls class="rounded-4 shadow-sm w-100 h-100">
+                            <source src="{{ media.file.url }}" type="video/mp4" />
+                            Your browser does not support the video tag.
+                          </video>
+                        </div>
+                      {% endfor %}
+                    {% elif item.content_file %}
+                      <div class="ratio ratio-16x9 mb-3">
+                        <video controls class="rounded-4 shadow-sm w-100 h-100">
+                          <source
+                            src="{{ item.content_file.url }}"
+                            type="video/mp4"
+                          />
+                          Your browser does not support the video tag.
+                        </video>
+                      </div>
+                    {% endif %}
+                  {% endwith %}
+                {% elif not item.content_type %}
+                <!-- Poll UI -->
+                <div
+                  class="bg-light rounded-4 p-4 border border-secondary-subtle mb-4"
+                >
+                  <form>
+                    {% for opt in item.options.all %}
+                    <div class="form-check mb-3">
+                      <input
+                        class="form-check-input poll-option-btn"
+                        type="radio"
+                        name="poll_{{ item.id }}"
+                        data-poll="{{ item.id }}"
+                        data-option="{{ opt.id }}"
+                      />
+                      <label
+                        class="form-check-label w-100 d-flex justify-content-between fw-bold text-dark"
+                      >
+                        <span>{{ opt.option_text }}</span>
+                        <span class="text-primary">{{ opt.votes }} Votes</span>
+                      </label>
+                    </div>
+                    {% endfor %}
+                  </form>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Footer -->
+            <div
+              class="d-flex align-items-center justify-content-between pt-2 border-top"
+            >
+              <div class="d-flex align-items-center gap-4">
+                <button
+                  class="btn btn-link p-0 d-flex align-items-center gap-2 text-decoration-none reaction-btn sehmat-btn {% if item.user_reaction == 'sehmat' or item.post.user_reaction == 'sehmat' %}active{% endif %}"
+                  data-post="{% if item.content_type %}{{ item.id }}{% else %}{{ item.post.id }}{% endif %}"
+                  data-reaction="sehmat"
+                >
+                  <i
+                    class="bi bi-hand-thumbs-up{% if item.user_reaction == 'sehmat' or item.post.user_reaction == 'sehmat' %}-fill{% endif %} text-primary"
+                    style="font-size: 1.1rem"
+                  ></i>
+                  <span
+                    class="text-dark fw-bold sehmat-count"
+                    style="font-size: 13px"
+                  >
+                    {% if item.content_type %}
+                      {{ item.sehmat_count }}
+                    {% else %}
+                      {{ item.post.sehmat_count }}
+                    {% endif %}
+                  </span>
+                </button>
+                <button
+                  class="btn btn-link p-0 d-flex align-items-center gap-2 text-decoration-none reaction-btn ashymat-btn {% if item.user_reaction == 'ashymat' or item.post.user_reaction == 'ashymat' %}active{% endif %}"
+                  data-post="{% if item.content_type %}{{ item.id }}{% else %}{{ item.post.id }}{% endif %}"
+                  data-reaction="ashymat"
+                >
+                  <i
+                    class="bi bi-hand-thumbs-down{% if item.user_reaction == 'ashymat' or item.post.user_reaction == 'ashymat' %}-fill{% endif %} text-secondary"
+                    style="font-size: 1.1rem"
+                  ></i>
+                  <span
+                    class="text-dark fw-bold ashymat-count"
+                    style="font-size: 13px"
+                  >
+                    {% if item.content_type %}
+                      {{ item.ashymat_count }}
+                    {% else %}
+                      {{ item.post.ashymat_count }}
+                    {% endif %}
+                  </span>
+                </button>
+              </div>
+              <div class="d-flex align-items-center gap-3">
+                <span
+                  class="text-muted text-uppercase post-time-display"
+                  style="font-size: 10px"
+                  data-full-date="{{ item.created_at|date:'d M | h:i A' }}"
+                >
+                  {{ item.created_at|timesince }} ago
+                </span>
+                <button
+                  class="btn btn-link p-0 text-muted share-post-btn"
+                  data-id="{% if item.content_type %}{{ item.id }}{% else %}{{ item.post.id }}{% endif %}"
+                  data-title="{% if item.content_type %}{{ item.title }}{% else %}{{ item.post.title }}{% endif %}"
+                  data-text="{% if item.content_type %}{{ item.content_text|truncatechars:100 }}{% else %}{{ item.post.content_text|truncatechars:100 }}{% endif %}"
+                >
+                  <i class="bi bi-share" style="font-size: 15px"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if followed_politicians %}
+        {% include "website/partials/followed_politicians.html" %}
+      {% endif %}
+      {% include "website/partials/suggested_politicians.html" %}
+    </div>
+
+    <!-- Right Column: Sidebar -->
+    <div class="col-lg-4">
+      <div class="sticky-top" style="top: 80px; z-index: 10">
+        <div class="d-flex flex-column gap-3">
+          <!-- Appointment History -->
+          <div
+            class="premium-card p-3 bg-white border border-slate-100 shadow-sm mb-3"
+          >
+            <div class="mb-2">
+              <label class="form-label-premium mb-3">Appointment History</label>
+              <div class="history-list">
+                <!-- Dynamic data will be loaded here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Suggestions -->
+          <div
+            class="premium-card p-3 bg-white border border-slate-100 shadow-sm"
+          >
+            <div class="mb-2">
+              <label class="form-label-premium mb-3">Recent Suggestions</label>
+              <div class="history-list">
+                <!-- Dynamic data will be loaded here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Gallery Lightbox Modal -->
+<div
+  id="galleryLightbox"
+  class="gallery-lightbox"
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="galleryLightboxTitle"
+  title="Click outside the image to close"
+>
+  <div class="gallery-lightbox__shell">
+    <div class="gallery-lightbox__header" data-gallery-interactive>
+      <span id="galleryLightboxTitle" class="gallery-lightbox__counter">
+        <i class="bi bi-images"></i> 1 / 20
+      </span>
+      <button
+        type="button"
+        class="gallery-lightbox__close"
+        id="galleryLightboxClose"
+        aria-label="Close gallery"
+      >
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+    <div class="gallery-lightbox__stage" id="galleryLightboxStage">
+      <button
+        type="button"
+        class="gallery-lightbox__nav gallery-lightbox__nav--prev"
+        id="galleryLightboxPrev"
+        data-gallery-interactive
+        aria-label="Previous image"
+      >
+        <i class="bi bi-chevron-left"></i>
+      </button>
+      <div class="gallery-lightbox__frame" data-gallery-interactive>
+        <img
+          id="galleryLightboxImg"
+          class="gallery-lightbox__img"
+          src=""
+          alt="Gallery image"
+        />
+
+        <!-- Premium Custom HTML5 Video Player Wrapper -->
+        <div id="lightboxVideoWrapper" class="custom-video-player d-none">
+          <!-- HTML5 Video element (without default controls) -->
+          <video
+            id="galleryLightboxVideo"
+            class="gallery-lightbox__video"
+            style="outline: none"
+            playsinline
+          ></video>
+
+          <!-- Center Pulse Play/Pause Overlay Animation Badge -->
+          <div class="video-play-center-btn" id="lightboxVideoCenterPlayBtn">
+            <i class="bi bi-play-fill"></i>
+          </div>
+
+          <!-- Custom Glassmorphic Controls Console -->
+          <div class="custom-video-controls" id="lightboxVideoControls">
+            <!-- Progress Track and Scrub Bar -->
+            <div
+              class="video-progress-container"
+              id="lightboxVideoProgressContainer"
+            >
+              <div
+                class="video-progress-buffered"
+                id="lightboxVideoProgressBuffered"
+              ></div>
+              <div
+                class="video-progress-filled"
+                id="lightboxVideoProgressFilled"
+              >
+                <div class="video-progress-handle"></div>
+              </div>
+            </div>
+
+            <!-- Controls Bar Layout -->
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 15px;
+                width: 100%;
+              "
+            >
+              <!-- Left: Play/Pause, Volume, Mute, Time display -->
+              <div style="display: flex; align-items: center; gap: 16px">
+                <button
+                  type="button"
+                  class="video-control-btn"
+                  id="lightboxVideoPlayPauseBtn"
+                  aria-label="Play or Pause"
+                >
+                  <i
+                    class="bi bi-play-fill"
+                    style="font-size: 1.55rem; line-height: 1"
+                  ></i>
+                </button>
+
+                <div class="video-volume-wrapper">
+                  <button
+                    type="button"
+                    class="video-control-btn"
+                    id="lightboxVideoMuteBtn"
+                    aria-label="Mute volume"
+                  >
+                    <i
+                      class="bi bi-volume-up-fill"
+                      style="font-size: 1.25rem; line-height: 1"
+                    ></i>
+                  </button>
+                  <div
+                    class="volume-slider-container"
+                    id="lightboxVideoVolumeContainer"
+                  >
+                    <div
+                      class="volume-slider-filled"
+                      id="lightboxVideoVolumeFilled"
+                    >
+                      <div class="volume-slider-handle"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="video-time-counter">
+                  <span id="lightboxVideoTimeCurrent">0:00</span>
+                  <span style="color: rgba(255, 255, 255, 0.35); margin: 0 4px"
+                    >/</span
+                  >
+                  <span id="lightboxVideoTimeDuration">0:00</span>
+                </div>
+              </div>
+
+              <!-- Right: Speed, Picture-in-Picture, Fullscreen toggler -->
+              <div style="display: flex; align-items: center; gap: 16px">
+                <div class="video-speed-wrapper">
+                  <button
+                    type="button"
+                    class="video-speed-btn"
+                    id="lightboxVideoSpeedBtn"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                  >
+                    1.0x
+                  </button>
+                  <!-- Playback Rate Select Dropdown -->
+                  <div class="video-speed-menu" id="lightboxVideoSpeedMenu">
+                    <button type="button" class="speed-opt" data-speed="0.5">
+                      0.5x
+                    </button>
+                    <button
+                      type="button"
+                      class="speed-opt active"
+                      data-speed="1.0"
+                    >
+                      1.0x
+                    </button>
+                    <button type="button" class="speed-opt" data-speed="1.5">
+                      1.5x
+                    </button>
+                    <button type="button" class="speed-opt" data-speed="2.0">
+                      2.0x
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="video-control-btn"
+                  id="lightboxVideoPipBtn"
+                  title="Picture in Picture"
+                  aria-label="Picture in Picture"
+                >
+                  <i
+                    class="bi bi-pip"
+                    style="font-size: 1.15rem; line-height: 1"
+                  ></i>
+                </button>
+
+                <button
+                  type="button"
+                  class="video-control-btn"
+                  id="lightboxVideoFullscreenBtn"
+                  aria-label="Toggle Fullscreen"
+                >
+                  <i
+                    class="bi bi-fullscreen"
+                    style="font-size: 1.15rem; line-height: 1"
+                  ></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="gallery-lightbox__nav gallery-lightbox__nav--next"
+        id="galleryLightboxNext"
+        data-gallery-interactive
+        aria-label="Next image"
+      >
+        <i class="bi bi-chevron-right"></i>
+      </button>
+    </div>
+    <div class="gallery-lightbox__footer" data-gallery-interactive>
+      <div
+        id="galleryLightboxDots"
+        class="gallery-lightbox__dots"
+        aria-hidden="true"
+      ></div>
+    </div>
+  </div>
+</div>
+
+{% endblock %} {% block extra_js %}
+<script>
+  // Sidebar Active Link Handler
+  document.addEventListener("DOMContentLoaded", function () {
+    const currentPath = window.location.pathname;
+    document.querySelectorAll(".sidebar-btn").forEach((btn) => {
+      if (btn.getAttribute("href") === currentPath) {
+        btn.classList.add("active");
+        if (!btn.querySelector(".active-indicator")) {
+          const indicator = document.createElement("div");
+          indicator.className = "active-indicator";
+          btn.appendChild(indicator);
+        }
+      }
+    });
+  });
+
+  function getCookie(name) {
+    let cookieValue = null;
+
+    if (document.cookie && document.cookie !== "") {
+      const cookies = document.cookie.split(";");
+
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+
+        if (cookie.substring(0, name.length + 1) === name + "=") {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+
+    return cookieValue;
+  }
+
+  const csrftoken = getCookie("csrftoken");
+
+  $(document).on("click", ".follow-btn", function () {
+    let btn = $(this);
+    let user_id = btn.data("user");
+
+    btn.prop("disabled", true);
+
+    $.ajax({
+      url: "/follow-user/",
+      type: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+      },
+      data: {
+        user_id: user_id,
+      },
+
+      success: function (response) {
+        btn.prop("disabled", false);
+        if (response.status === "followed") {
+          btn.removeClass("btn-primary");
+          btn.addClass("btn-success");
+          btn.text("Following");
+        } else if (response.status === "unfollowed") {
+          btn.removeClass("btn-success");
+          btn.addClass("btn-primary");
+          btn.text("Follow");
+        } else if (response.status === "error") {
+          window.location.href = "/login";
+        }
+      },
+      error: function () {
+        btn.prop("disabled", false);
+      },
+    });
+  });
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest(".reaction-btn");
+    if (!btn) return;
+
+    e.preventDefault();
+
+    const postId = btn.dataset.post;
+    const reaction = btn.dataset.reaction;
+
+    // Add pop animation class
+    btn.classList.add("reacting");
+    setTimeout(() => btn.classList.remove("reacting"), 400);
+
+    fetch(`/react_post/${postId}/${reaction}/`, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": csrftoken,
+        "X-Requested-With": "XMLHttpRequest",
+      },
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status !== "success") {
+          console.error(data.message);
+          return;
+        }
+
+        // Update ALL counters and states for same post
+        const allPostBtns = document.querySelectorAll(
+          `.reaction-btn[data-post="${postId}"]`,
+        );
+        allPostBtns.forEach((pBtn) => {
+          const pReaction = pBtn.dataset.reaction;
+          const pIcon = pBtn.querySelector("i");
+          const pCount = pBtn.querySelector("span");
+
+          if (pReaction === "sehmat") {
+            pCount.innerText = data.sehmat_count;
+            if (
+              (data.action === "added" && reaction === "sehmat") ||
+              (data.action === "switched" && reaction === "sehmat")
+            ) {
+              pBtn.classList.add("active");
+              pIcon.className = "bi bi-hand-thumbs-up-fill text-primary";
+            } else if (
+              (data.action === "removed" && reaction === "sehmat") ||
+              (data.action === "switched" && reaction === "ashymat")
+            ) {
+              pBtn.classList.remove("active");
+              pIcon.className = "bi bi-hand-thumbs-up text-primary";
+            }
+          } else {
+            pCount.innerText = data.ashymat_count;
+            if (
+              (data.action === "added" && reaction === "ashymat") ||
+              (data.action === "switched" && reaction === "ashymat")
+            ) {
+              pBtn.classList.add("active");
+              pIcon.className = "bi bi-hand-thumbs-down-fill text-secondary";
+            } else if (
+              (data.action === "removed" && reaction === "ashymat") ||
+              (data.action === "switched" && reaction === "sehmat")
+            ) {
+              pBtn.classList.remove("active");
+              pIcon.className = "bi bi-hand-thumbs-down text-secondary";
+            }
+          }
+        });
+      })
+      .catch((err) => console.error(err));
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const userId = "{{ request.session.user_id }}";
+
+    // 1. Fetch Appointment History
+    if (userId) {
+      fetch(`/user-appointment-history/?user_id=${userId}`)
+        .then((res) => res.json())
+        .then((data) => {
+          const historyList = document.querySelector(".history-list");
+          if (!historyList) return;
+
+          if (data && data.length > 0) {
+            let html = "";
+            data.slice(0, 5).forEach((appt) => {
+              const statusClass =
+                appt.status === "approved"
+                  ? "bg-success-subtle text-success"
+                  : appt.status === "pending"
+                    ? "bg-warning-subtle text-warning"
+                    : "bg-slate-100 text-slate-500";
+
+              html += `
+                                <div class="history-item">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="text-slate-400" style="font-size: 10px; text-transform: uppercase;">${appt.visit_date}</span>
+                                        <span class="badge ${statusClass}" style="font-size: 9px; border-radius: 6px; padding: 4px 8px;">${appt.status.toUpperCase()}</span>
+                                    </div>
+                                    <div class="text-slate-900 small mb-1">Appointment #${appt.id}</div>
+                                    <div class="text-slate-400 extra-small truncate-2 fw-medium" style="font-size: 11px; line-height: 1.4;">${appt.purpose || "Official Visit"}</div>
+                                </div>
+                            `;
+            });
+            historyList.innerHTML = html;
+          } else {
+            historyList.innerHTML =
+              '<div class="text-center py-3 text-muted small">No appointment history</div>';
+          }
+        })
+        .catch((err) => console.error("Error fetching appointments:", err));
+
+      // 2. Fetch Recent Suggestions (Scraping from HTML)
+      fetch("/my_suggestion/")
+        .then((res) => res.text())
+        .then((html) => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, "text/html");
+          const suggestions = doc.querySelectorAll("table tbody tr");
+          const suggestionContainer =
+            document.querySelectorAll(".history-list")[1];
+
+          if (suggestions && suggestions.length > 0) {
+            let sHtml = "";
+            Array.from(suggestions)
+              .slice(0, 2)
+              .forEach((tr) => {
+                const titleEl = tr.querySelector(
+                  ".initiative-title-cell .fw-bold",
+                );
+                const dateEl = tr.querySelector(
+                  ".initiative-title-cell .text-slate-400",
+                );
+                const triggerBtn = tr.querySelector(".btn-view-premium");
+
+                if (titleEl && dateEl && triggerBtn) {
+                  const title = titleEl.innerText;
+                  const date = dateEl.innerText.replace("CREATED: ", "");
+                  const desc = triggerBtn.dataset.desc || "";
+                  const statusBadge =
+                    tr.querySelector(".badge-premium").outerHTML;
+
+                  sHtml += `
+                                    <div class="history-item">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <span class="text-slate-400 fw-bold" style="font-size: 10px; text-transform: uppercase;">${date}</span>
+                                            ${statusBadge}
+                                        </div>
+                                        <div class="text-slate-900 small mb-1">${title}</div>
+                                        <div class="text-slate-400 extra-small truncate-2 fw-medium" style="font-size: 11px; line-height: 1.4;">${desc}</div>
+                                    </div>
+                                `;
+                }
+              });
+            if (suggestionContainer) suggestionContainer.innerHTML = sHtml;
+          } else {
+            if (suggestionContainer)
+              suggestionContainer.innerHTML =
+                '<div class="text-center py-3 text-muted small">No recent suggestions</div>';
+          }
+        })
+        .catch((err) => console.error("Error fetching suggestions:", err));
+    }
+
+    // 3. Intelligence Stream Infinite Scroll logic
+    let loading = false;
+    const feed = document.getElementById("feedPosts");
+    if (!feed) return;
+
+    function loadMorePosts() {
+      const nextPage = feed.dataset.nextPage;
+      if (!nextPage || loading) return;
+      loading = true;
+      fetch(`?page=${nextPage}`)
+        .then((response) => response.text())
+        .then((data) => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(data, "text/html");
+          const newPosts = htmlDoc.querySelectorAll("#feedPosts > div");
+          newPosts.forEach((post) => feed.appendChild(post));
+          const newNextPage =
+            htmlDoc.querySelector("#feedPosts").dataset.nextPage;
+          feed.dataset.nextPage = newNextPage || "";
+          loading = false;
+        })
+        .catch((err) => {
+          console.error(err);
+          loading = false;
+        });
+    }
+
+    window.addEventListener("scroll", function () {
+      if (
+        window.innerHeight + window.scrollY >=
+        document.body.offsetHeight - 200
+      ) {
+        loadMorePosts();
+      }
+    });
+
+    // 4. Format Post Time (Show full date/time for older posts)
+    function formatPostTime() {
+      document.querySelectorAll(".post-time-display").forEach((el) => {
+        let text = el.innerText.trim().toLowerCase();
+        let fullDate = el.dataset.fullDate;
+
+        // If post is older than a week, show the full date and time
+        if (
+          text.includes("week") ||
+          text.includes("month") ||
+          text.includes("year")
+        ) {
+          if (fullDate) el.innerText = fullDate.toUpperCase();
+        }
+      });
+    }
+    formatPostTime();
+  });
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest(".poll-option-btn");
+    if (!btn) return;
+
+    e.preventDefault();
+
+    const pollId = btn.dataset.poll;
+    const optionId = btn.dataset.option;
+
+    fetch("{% url 'vote_poll' %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+      body: new URLSearchParams({
+        poll_id: pollId,
+        option_id: optionId,
+      }),
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.status !== "success") {
+          alert(data.message);
+          return;
+        }
+
+        // Update ALL options of that poll
+        document
+          .querySelectorAll(`.poll-option-btn[data-poll="${pollId}"]`)
+          .forEach((optionBtn) => {
+            const optId = optionBtn.dataset.option;
+            const countSpan = optionBtn.querySelector("span");
+
+            if (data.results[optId] !== undefined) {
+              countSpan.innerText = data.results[optId];
+            }
+
+            optionBtn.classList.add("disabled");
+          });
+      })
+      .catch((err) => console.error(err));
+  });
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target.closest(".share-post-btn");
+    if (!btn) return;
+
+    e.preventDefault();
+
+    const id = btn.dataset.id;
+    const title = btn.dataset.title;
+    const text = btn.dataset.text;
+    const shareUrl = window.location.origin + "/?post=" + id;
+
+    if (navigator.share) {
+      navigator
+        .share({
+          title: title || "POI Portal Dispatch",
+          text: text || "Check out this post on the POI Portal",
+          url: shareUrl,
+        })
+        .catch((err) => console.log("Share canceled:", err));
+    } else {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard
+          .writeText(shareUrl)
+          .then(() => {
+            showShareToast();
+          })
+          .catch(() => fallbackCopy(shareUrl));
+      } else {
+        fallbackCopy(shareUrl);
+      }
+    }
+  });
+
+  function fallbackCopy(text) {
+    const el = document.createElement("textarea");
+    el.value = text;
+    document.body.appendChild(el);
+    el.select();
+    document.execCommand("copy");
+    document.body.removeChild(el);
+    showShareToast();
+  }
+
+  function showShareToast() {
+    let toast = document.getElementById("share-success-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "share-success-toast";
+      toast.style.cssText = `
+                position: fixed;
+                bottom: 30px;
+                left: 50%;
+                transform: translateX(-50%) translateY(100px);
+                background: rgba(15, 23, 42, 0.85);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                color: #ffffff;
+                padding: 12px 24px;
+                border-radius: 16px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+                font-size: 14px;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                z-index: 99999;
+                transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                opacity: 0;
+                pointer-events: none;
+            `;
+      toast.innerHTML = `<i class="bi bi-check-circle-fill text-warning" style="font-size: 16px;"></i> Link copied to clipboard!`;
+      document.body.appendChild(toast);
+    }
+
+    setTimeout(() => {
+      toast.style.opacity = "1";
+      toast.style.transform = "translateX(-50%) translateY(0)";
+    }, 50);
+
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateX(-50%) translateY(100px)";
+    }, 2500);
+  }
+
+  // Gallery Lightbox Handler
+  document.addEventListener("DOMContentLoaded", function () {
+    const lightbox = document.getElementById("galleryLightbox");
+    const lightboxImg = document.getElementById("galleryLightboxImg");
+    const lightboxVideo = document.getElementById("galleryLightboxVideo");
+    const lightboxVideoWrapper = document.getElementById(
+      "lightboxVideoWrapper",
+    );
+    const lightboxCounter = document.getElementById("galleryLightboxTitle");
+    const lightboxPrev = document.getElementById("galleryLightboxPrev");
+    const lightboxNext = document.getElementById("galleryLightboxNext");
+    const lightboxDots = document.getElementById("galleryLightboxDots");
+    const feedPostsEl = document.getElementById("feedPosts");
+
+    // Custom Player Buttons & Elements
+    const playPauseBtn = document.getElementById("lightboxVideoPlayPauseBtn");
+    const centerPlayBtn = document.getElementById("lightboxVideoCenterPlayBtn");
+    const progressContainer = document.getElementById(
+      "lightboxVideoProgressContainer",
+    );
+    const progressBuffered = document.getElementById(
+      "lightboxVideoProgressBuffered",
+    );
+    const progressFilled = document.getElementById(
+      "lightboxVideoProgressFilled",
+    );
+    const muteBtn = document.getElementById("lightboxVideoMuteBtn");
+    const volumeContainer = document.getElementById(
+      "lightboxVideoVolumeContainer",
+    );
+    const volumeFilled = document.getElementById("lightboxVideoVolumeFilled");
+    const timeCurrent = document.getElementById("lightboxVideoTimeCurrent");
+    const timeDuration = document.getElementById("lightboxVideoTimeDuration");
+    const speedBtn = document.getElementById("lightboxVideoSpeedBtn");
+    const speedMenu = document.getElementById("lightboxVideoSpeedMenu");
+    const pipBtn = document.getElementById("lightboxVideoPipBtn");
+    const fullscreenBtn = document.getElementById("lightboxVideoFullscreenBtn");
+
+    if (!lightbox || !feedPostsEl) return;
+
+    let galleryImages = [];
+    let currentIndex = 0;
+
+    function isVideoFile(url) {
+      if (!url) return false;
+      const ext = url.split(".").pop().split(/[?#]/)[0].toLowerCase();
+      return ["mp4", "webm", "ogg", "mov", "quicktime"].indexOf(ext) !== -1;
+    }
+
+    function parseGalleryImages(el) {
+      try {
+        const raw = el.getAttribute("data-gallery-images");
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    // Custom video controls event handlers
+    function formatTime(seconds) {
+      if (isNaN(seconds) || seconds === Infinity) return "0:00";
+      const m = Math.floor(seconds / 60);
+      const s = Math.floor(seconds % 60);
+      return m + ":" + (s < 10 ? "0" : "") + s;
+    }
+
+    function togglePlay() {
+      if (!lightboxVideo) return;
+      if (lightboxVideo.paused) {
+        lightboxVideo.play().catch((e) => console.log("Autoplay blocked:", e));
+      } else {
+        lightboxVideo.pause();
+      }
+    }
+
+    function updatePlayPauseUI() {
+      if (!lightboxVideo || !playPauseBtn) return;
+      const icon = playPauseBtn.querySelector("i");
+      if (lightboxVideo.paused) {
+        icon.className = "bi bi-play-fill";
+        playPauseBtn.setAttribute("aria-label", "Play");
+      } else {
+        icon.className = "bi bi-pause-fill";
+        playPauseBtn.setAttribute("aria-label", "Pause");
+      }
+    }
+
+    function triggerCenterPlayAnimation() {
+      if (!centerPlayBtn || !lightboxVideo) return;
+      const icon = centerPlayBtn.querySelector("i");
+      icon.className = lightboxVideo.paused
+        ? "bi bi-pause-fill"
+        : "bi bi-play-fill";
+      centerPlayBtn.classList.remove("animate-play");
+      void centerPlayBtn.offsetWidth; // trigger reflow
+      centerPlayBtn.classList.add("animate-play");
+    }
+
+    function updateProgress() {
+      if (!lightboxVideo || !progressFilled || !timeCurrent) return;
+      const pct = (lightboxVideo.currentTime / lightboxVideo.duration) * 100;
+      progressFilled.style.width = (pct || 0) + "%";
+      timeCurrent.textContent = formatTime(lightboxVideo.currentTime);
+
+      if (lightboxVideo.buffered.length > 0 && progressBuffered) {
+        const bufferedEnd = lightboxVideo.buffered.end(
+          lightboxVideo.buffered.length - 1,
+        );
+        const buffPct = (bufferedEnd / lightboxVideo.duration) * 100;
+        progressBuffered.style.width = (buffPct || 0) + "%";
+      }
+    }
+
+    function scrubProgress(e) {
+      if (!lightboxVideo || !progressContainer || !lightboxVideo.duration)
+        return;
+      const rect = progressContainer.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const width = rect.width;
+      let pct = clickX / width;
+      pct = Math.max(0, Math.min(1, pct));
+      lightboxVideo.currentTime = pct * lightboxVideo.duration;
+      updateProgress();
+    }
+
+    let isScrubbing = false;
+    if (progressContainer) {
+      progressContainer.addEventListener("mousedown", function (e) {
+        isScrubbing = true;
+        scrubProgress(e);
+      });
+      document.addEventListener("mousemove", function (e) {
+        if (isScrubbing) scrubProgress(e);
+      });
+      document.addEventListener("mouseup", function () {
+        isScrubbing = false;
+      });
+    }
+
+    function toggleMute() {
+      if (!lightboxVideo || !muteBtn) return;
+      lightboxVideo.muted = !lightboxVideo.muted;
+      updateVolumeUI();
+    }
+
+    function updateVolumeUI() {
+      if (!lightboxVideo || !muteBtn || !volumeFilled) return;
+      const icon = muteBtn.querySelector("i");
+      if (lightboxVideo.muted || lightboxVideo.volume === 0) {
+        icon.className = "bi bi-volume-mute-fill";
+        volumeFilled.style.width = "0%";
+      } else {
+        icon.className =
+          lightboxVideo.volume < 0.5
+            ? "bi bi-volume-down-fill"
+            : "bi bi-volume-up-fill";
+        volumeFilled.style.width = lightboxVideo.volume * 100 + "%";
+      }
+    }
+
+    function scrubVolume(e) {
+      if (!lightboxVideo || !volumeContainer) return;
+      const rect = volumeContainer.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const width = rect.width;
+      let vol = clickX / width;
+      vol = Math.max(0, Math.min(1, vol));
+      lightboxVideo.volume = vol;
+      lightboxVideo.muted = vol === 0;
+      updateVolumeUI();
+    }
+
+    let isDraggingVolume = false;
+    if (volumeContainer) {
+      volumeContainer.addEventListener("mousedown", function (e) {
+        isDraggingVolume = true;
+        volumeContainer.classList.add("dragging");
+        scrubVolume(e);
+      });
+      document.addEventListener("mousemove", function (e) {
+        if (isDraggingVolume) scrubVolume(e);
+      });
+      document.addEventListener("mouseup", function () {
+        if (isDraggingVolume) {
+          isDraggingVolume = false;
+          volumeContainer.classList.remove("dragging");
+        }
+      });
+    }
+
+    if (speedBtn) {
+      speedBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        speedMenu.classList.toggle("show");
+        const isExpanded = speedMenu.classList.contains("show");
+        speedBtn.setAttribute("aria-expanded", isExpanded ? "true" : "false");
+      });
+    }
+
+    document.addEventListener("click", function () {
+      if (speedMenu) {
+        speedMenu.classList.remove("show");
+        speedBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    if (speedMenu) {
+      speedMenu.querySelectorAll(".speed-opt").forEach(function (opt) {
+        opt.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const speed = parseFloat(this.getAttribute("data-speed"));
+          if (!isNaN(speed) && lightboxVideo) {
+            lightboxVideo.playbackRate = speed;
+            speedBtn.textContent = speed + "x";
+            speedMenu
+              .querySelectorAll(".speed-opt")
+              .forEach((b) => b.classList.remove("active"));
+            this.classList.add("active");
+            speedMenu.classList.remove("show");
+            speedBtn.setAttribute("aria-expanded", "false");
+          }
+        });
+      });
+    }
+
+    if (pipBtn) {
+      if (document.pictureInPictureEnabled) {
+        pipBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          if (document.pictureInPictureElement) {
+            document
+              .exitPictureInPicture()
+              .catch((err) => console.log("PiP exit err:", err));
+          } else if (lightboxVideo) {
+            lightboxVideo
+              .requestPictureInPicture()
+              .catch((err) => console.log("PiP request err:", err));
+          }
+        });
+      } else {
+        pipBtn.style.display = "none";
+      }
+    }
+
+    function toggleFullscreen() {
+      if (!lightboxVideoWrapper) return;
+      if (!document.fullscreenElement) {
+        lightboxVideoWrapper
+          .requestFullscreen()
+          .catch((err) => console.log("Fullscreen err:", err));
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    if (fullscreenBtn) {
+      fullscreenBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleFullscreen();
+      });
+    }
+
+    document.addEventListener("fullscreenchange", function () {
+      if (!fullscreenBtn) return;
+      const icon = fullscreenBtn.querySelector("i");
+      if (document.fullscreenElement) {
+        icon.className = "bi bi-fullscreen-exit";
+      } else {
+        icon.className = "bi bi-fullscreen";
+      }
+    });
+
+    let controlsTimeout = null;
+
+    function showControls() {
+      if (!lightboxVideoWrapper) return;
+      lightboxVideoWrapper.classList.add("controls-visible");
+      clearTimeout(controlsTimeout);
+      if (lightboxVideo && !lightboxVideo.paused) {
+        controlsTimeout = setTimeout(hideControls, 2200);
+      }
+    }
+
+    function showControlsInstant() {
+      if (!lightboxVideoWrapper) return;
+      lightboxVideoWrapper.classList.add("controls-visible");
+      clearTimeout(controlsTimeout);
+    }
+
+    function hideControls() {
+      if (!lightboxVideoWrapper || (lightboxVideo && lightboxVideo.paused))
+        return;
+      lightboxVideoWrapper.classList.remove("controls-visible");
+    }
+
+    if (lightboxVideoWrapper) {
+      lightboxVideoWrapper.addEventListener("mousemove", showControls);
+      lightboxVideoWrapper.addEventListener("mouseenter", showControls);
+      lightboxVideoWrapper.addEventListener("mouseleave", function () {
+        if (lightboxVideo && !lightboxVideo.paused) {
+          hideControls();
+        }
+      });
+      lightboxVideoWrapper.addEventListener("dblclick", function (e) {
+        e.preventDefault();
+        toggleFullscreen();
+      });
+    }
+
+    if (lightboxVideo) {
+      lightboxVideo.addEventListener("click", function (e) {
+        e.stopPropagation();
+        togglePlay();
+        triggerCenterPlayAnimation();
+      });
+
+      lightboxVideo.addEventListener("play", function () {
+        updatePlayPauseUI();
+        showControls();
+      });
+
+      lightboxVideo.addEventListener("pause", function () {
+        updatePlayPauseUI();
+        showControlsInstant();
+      });
+
+      lightboxVideo.addEventListener("timeupdate", updateProgress);
+
+      lightboxVideo.addEventListener("loadedmetadata", function () {
+        if (timeDuration)
+          timeDuration.textContent = formatTime(lightboxVideo.duration);
+        updateProgress();
+      });
+    }
+
+    if (playPauseBtn) {
+      playPauseBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        togglePlay();
+        triggerCenterPlayAnimation();
+      });
+    }
+
+    if (muteBtn) {
+      muteBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleMute();
+      });
+    }
+
+    function resetCustomVideoControls() {
+      if (!lightboxVideo) return;
+      lightboxVideo.playbackRate = 1.0;
+      if (speedBtn) speedBtn.textContent = "1.0x";
+      if (speedMenu) {
+        speedMenu.querySelectorAll(".speed-opt").forEach((opt) => {
+          opt.classList.toggle(
+            "active",
+            opt.getAttribute("data-speed") === "1.0",
+          );
+        });
+      }
+      if (progressFilled) progressFilled.style.width = "0%";
+      if (progressBuffered) progressBuffered.style.width = "0%";
+      if (timeCurrent) timeCurrent.textContent = "0:00";
+      if (timeDuration) timeDuration.textContent = "0:00";
+      updateVolumeUI();
+      updatePlayPauseUI();
+      showControlsInstant();
+    }
+
+    function renderDots() {
+      lightboxDots.innerHTML = "";
+      lightboxDots.setAttribute(
+        "aria-hidden",
+        galleryImages.length <= 1 ? "true" : "false",
+      );
+      for (let i = 0; i < galleryImages.length; i++) {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className =
+          "gallery-lightbox__dot" + (i === currentIndex ? " is-active" : "");
+        dot.setAttribute("aria-label", "Go to image " + (i + 1));
+        dot.addEventListener("click", function () {
+          showSlide(i);
+        });
+        lightboxDots.appendChild(dot);
+      }
+    }
+
+    function showSlide(index, skipFade) {
+      if (!galleryImages.length) return;
+      currentIndex = (index + galleryImages.length) % galleryImages.length;
+      const nextSrc = galleryImages[currentIndex];
+
+      // Stop any playing video
+      if (lightboxVideo) {
+        lightboxVideo.pause();
+        lightboxVideo.removeAttribute("src");
+      }
+      if (lightboxVideoWrapper) {
+        lightboxVideoWrapper.classList.add("d-none");
+      }
+
+      const isVid = isVideoFile(nextSrc);
+
+      function applySlide() {
+        const frame = document.querySelector(".gallery-lightbox__frame");
+        if (isVid) {
+          if (frame) frame.classList.add("is-video");
+          if (lightboxImg) lightboxImg.classList.add("d-none");
+          if (lightboxVideoWrapper && lightboxVideo) {
+            lightboxVideo.src = nextSrc;
+            lightboxVideoWrapper.classList.remove("d-none");
+            resetCustomVideoControls();
+            lightboxVideo
+              .play()
+              .catch((e) => console.log("Video autoplay blocked:", e));
+          }
+        } else {
+          if (frame) frame.classList.remove("is-video");
+          if (lightboxImg) {
+            lightboxImg.src = nextSrc;
+            lightboxImg.alt =
+              "Gallery image " +
+              (currentIndex + 1) +
+              " of " +
+              galleryImages.length;
+            lightboxImg.classList.remove("d-none");
+          }
+        }
+        if (lightboxImg) lightboxImg.classList.remove("is-fading");
+      }
+
+      if (skipFade) {
+        applySlide();
+      } else {
+        if (lightboxImg) lightboxImg.classList.add("is-fading");
+        window.setTimeout(applySlide, 120);
+      }
+
+      lightboxCounter.innerHTML =
+        '<i class="bi bi-images"></i> ' +
+        (currentIndex + 1) +
+        " / " +
+        galleryImages.length;
+      lightboxPrev.disabled = galleryImages.length <= 1;
+      lightboxNext.disabled = galleryImages.length <= 1;
+      lightboxDots
+        .querySelectorAll(".gallery-lightbox__dot")
+        .forEach(function (dot, i) {
+          dot.classList.toggle("is-active", i === currentIndex);
+        });
+    }
+
+    function openGallery(images, startIndex) {
+      galleryImages = images;
+      if (!galleryImages.length) return;
+      currentIndex = Math.max(
+        0,
+        Math.min(startIndex, galleryImages.length - 1),
+      );
+      renderDots();
+      showSlide(currentIndex, true);
+      lightbox.classList.add("is-open");
+      lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeGallery() {
+      lightbox.classList.remove("is-open");
+      lightbox.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+      const frame = document.querySelector(".gallery-lightbox__frame");
+      if (frame) frame.classList.remove("is-video");
+      if (lightboxImg) {
+        lightboxImg.classList.remove("is-fading");
+        lightboxImg.removeAttribute("src");
+      }
+      if (lightboxVideo) {
+        lightboxVideo.pause();
+        lightboxVideo.removeAttribute("src");
+      }
+      if (lightboxVideoWrapper) {
+        lightboxVideoWrapper.classList.add("d-none");
+      }
+    }
+
+    lightboxPrev.addEventListener("click", function (e) {
+      e.stopPropagation();
+      showSlide(currentIndex - 1);
+    });
+
+    lightboxNext.addEventListener("click", function (e) {
+      e.stopPropagation();
+      showSlide(currentIndex + 1);
+    });
+
+    document
+      .getElementById("galleryLightboxClose")
+      .addEventListener("click", function (e) {
+        e.stopPropagation();
+        closeGallery();
+      });
+
+    lightbox
+      .querySelectorAll("[data-gallery-interactive]")
+      .forEach(function (el) {
+        el.addEventListener("click", function (e) {
+          e.stopPropagation();
+        });
+      });
+
+    lightbox.addEventListener("click", function () {
+      if (!lightbox.classList.contains("is-open")) return;
+      closeGallery();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (!lightbox.classList.contains("is-open")) return;
+      if (e.key === "Escape") closeGallery();
+      if (e.key === "ArrowLeft") showSlide(currentIndex - 1);
+      if (e.key === "ArrowRight") showSlide(currentIndex + 1);
+    });
+
+    feedPostsEl.addEventListener("click", function (e) {
+      const mosaic = e.target.closest(".js-post-gallery-mosaic");
+      if (!mosaic || !feedPostsEl.contains(mosaic)) return;
+      const images = parseGalleryImages(mosaic);
+      if (!images.length) return;
+      const cell = e.target.closest("[data-gallery-index]");
+      const startIndex = cell
+        ? parseInt(cell.getAttribute("data-gallery-index"), 10)
+        : 0;
+      openGallery(images, isNaN(startIndex) ? 0 : startIndex);
+    });
+
+    feedPostsEl.addEventListener("keydown", function (e) {
+      const mosaic = e.target.closest(".js-post-gallery-mosaic");
+      if (!mosaic || !feedPostsEl.contains(mosaic)) return;
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        const images = parseGalleryImages(mosaic);
+        openGallery(images, 0);
+      }
+    });
+
+    // Follow button functionality for suggested politicians
+    document.addEventListener("click", function (e) {
+      const followBtn = e.target.closest(
+        ".btn-follow, .btn-follow-minimal-pill",
+      );
+      if (!followBtn) return;
+
+      const politicianId =
+        followBtn.dataset.politicianId || followBtn.dataset.user;
+      if (!politicianId) return;
+
+      e.preventDefault();
+      followBtn.disabled = true;
+
+      const isCurrentlyFollowing = followBtn.textContent
+        .trim()
+        .includes("Following");
+      if (isCurrentlyFollowing) {
+        followBtn.innerHTML =
+          '<i class="bi bi-hourglass-split"></i> Unfollowing...';
+      } else {
+        followBtn.innerHTML =
+          '<i class="bi bi-hourglass-split"></i> Following...';
+      }
+
+      fetch("/follow-user/", {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": csrftoken,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: "user_id=" + politicianId,
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          followBtn.disabled = false;
+          if (data.status === "followed") {
+            followBtn.classList.add("active");
+            if (followBtn.classList.contains("btn-follow-minimal-pill")) {
+              followBtn.style.background = "white";
+              followBtn.style.color = "#ca8a04";
+              followBtn.innerHTML = "Following";
+            } else {
+              followBtn.innerHTML =
+                '<i class="bi bi-person-check-fill"></i> Following';
+            }
+          } else if (data.status === "unfollowed") {
+            followBtn.classList.remove("active");
+            if (followBtn.classList.contains("btn-follow-minimal-pill")) {
+              followBtn.style.background = "#ca8a04";
+              followBtn.style.color = "white";
+              followBtn.innerHTML = "Follow";
+            } else {
+              followBtn.innerHTML =
+                '<i class="bi bi-person-plus-fill"></i> Follow';
+            }
+          } else if (data.status === "error") {
+            followBtn.innerHTML = isCurrentlyFollowing ? "Following" : "Follow";
+            alert("Please log in to follow politicians");
+            window.location.href = "/login/";
+          }
+        })
+        .catch((error) => {
+          console.error("Error:", error);
+          followBtn.disabled = false;
+          followBtn.innerHTML = isCurrentlyFollowing ? "Following" : "Follow";
+          alert("An error occurred. Please try again.");
+        });
+    });
+  });
+</script>
+{% endblock %}

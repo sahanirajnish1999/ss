@@ -1,0 +1,637 @@
+{% extends "web-admin/dashboard_base.html" %} {% block extra_head %}
+<style>
+  /* ── Page Header ──────────────────────────────────────────────── */
+  .page-header-card {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border-radius: 16px;
+    padding: 28px 32px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .page-header-card::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 200px;
+    height: 200px;
+    background: rgba(197, 160, 89, 0.15);
+    border-radius: 50%;
+  }
+  .page-header-card::after {
+    content: "";
+    position: absolute;
+    bottom: -60px;
+    right: 60px;
+    width: 140px;
+    height: 140px;
+    background: rgba(197, 160, 89, 0.08);
+    border-radius: 50%;
+  }
+  .page-header-card .state-initial-badge {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #c5a059, #e8c97e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 4px 16px rgba(197, 160, 89, 0.4);
+    text-transform: uppercase;
+  }
+  .page-header-card .back-btn {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+  }
+  .page-header-card .back-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+  .page-header-card h4 {
+    font-weight: 800;
+    font-size: 1.5rem;
+    margin: 0;
+    letter-spacing: -0.3px;
+  }
+  .page-header-card .state-meta {
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.65);
+    margin-top: 4px;
+  }
+  .gold-text {
+    color: #e8c97e;
+  }
+
+  /* ── Districts Table Card ─────────────────────────────────────── */
+  .districts-card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid #e8edf2;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  }
+  .districts-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .districts-card-header h6 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0;
+  }
+  .districts-card-header .count-pill {
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 0.78rem;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 3px 12px;
+    margin-left: 10px;
+  }
+
+  /* ── Premium Districts Table ──────────────────────────────────── */
+  .district-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .district-table thead tr {
+    background: #f8fafc;
+  }
+  .district-table thead th {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: #64748b;
+    padding: 11px 20px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .district-table tbody tr {
+    border-bottom: 1px solid #f1f5f9;
+    transition: background 0.12s;
+  }
+  .district-table tbody tr:last-child {
+    border-bottom: none;
+  }
+  .district-table tbody tr:hover {
+    background: #fef9ee;
+  }
+  .district-table tbody td {
+    padding: 13px 20px;
+    font-size: 0.9rem;
+    color: #1e293b;
+    font-weight: 500;
+    vertical-align: middle;
+  }
+  .district-table td:last-child {
+    text-align: right;
+  }
+  .district-index {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    font-weight: 600;
+    min-width: 28px;
+    display: inline-block;
+  }
+
+  /* ── Empty state ──────────────────────────────────────────────── */
+  .empty-districts {
+    text-align: center;
+    padding: 64px 24px;
+    color: #94a3b8;
+  }
+  .empty-districts-icon {
+    width: 72px;
+    height: 72px;
+    background: #f1f5f9;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 1.6rem;
+    color: #cbd5e1;
+  }
+  .empty-districts h6 {
+    font-weight: 700;
+    color: #64748b;
+    margin-bottom: 6px;
+  }
+  .empty-districts p {
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  /* ── Chips ────────────────────────────────────────────────────── */
+  .chips-container {
+    background: #f8fafc;
+    border: 1.5px dashed #cbd5e1 !important;
+    border-radius: 12px;
+    padding: 12px !important;
+    min-height: 110px;
+    max-height: 200px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+    transition: border-color 0.2s;
+  }
+  .chips-container:focus-within {
+    border-color: #c5a059 !important;
+    background: #fff;
+  }
+  .premium-chip {
+    background: rgba(197, 160, 89, 0.12);
+    color: #854d0e;
+    border: 1px solid rgba(197, 160, 89, 0.25);
+    font-weight: 600;
+    font-size: 0.83rem;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s;
+  }
+  .premium-chip:hover {
+    background: rgba(197, 160, 89, 0.22);
+    transform: translateY(-1px);
+  }
+  .premium-chip-remove {
+    background: none;
+    border: none;
+    color: #ca8a04;
+    cursor: pointer;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    transition: all 0.15s;
+  }
+  .premium-chip-remove:hover {
+    background: rgba(202, 138, 4, 0.2);
+    color: #854d0e;
+  }
+
+  /* ── Inline search ────────────────────────────────────────────── */
+  .district-search-wrap {
+    position: relative;
+    max-width: 260px;
+  }
+  .district-search-wrap input {
+    border: 1px solid #e2e8f0;
+    border-radius: 9999px;
+    padding: 7px 14px 7px 36px;
+    font-size: 0.83rem;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .district-search-wrap input:focus {
+    border-color: #c5a059;
+  }
+  .district-search-wrap .s-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 0.72rem;
+    pointer-events: none;
+  }
+</style>
+{% endblock %} {% block content %}
+<section>
+  <!-- Page Header -->
+  <div class="page-header-card">
+    <div class="d-flex align-items-center gap-3 mb-3">
+      <a
+        href="{% url 'master_data_management' %}?tab=Districts"
+        class="back-btn"
+      >
+        <i class="fas fa-arrow-left"></i> Back to Districts
+      </a>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      <div class="state-initial-badge">{{ state.name|slice:":1" }}</div>
+      <div>
+        <h4>{{ state.name }} <span class="gold-text">Districts</span></h4>
+        <p class="state-meta">
+          <i class="fas fa-map-marker-alt me-1"></i>
+          {{ districts.count }} district{{ districts.count|pluralize }} in this
+          state
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Districts Card -->
+  <div class="districts-card">
+    <div class="districts-card-header">
+      <div class="d-flex align-items-center">
+        <h6>All Districts</h6>
+        <span class="count-pill">{{ districts.count }}</span>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <!-- Inline search -->
+        <div class="district-search-wrap">
+          <i class="fas fa-search s-icon"></i>
+          <input
+            type="text"
+            id="districtSearchInput"
+            placeholder="Search district..."
+          />
+        </div>
+        <!-- Add button -->
+        <button
+          class="btn btn-primary btn-sm px-4 rounded-pill"
+          onclick="openAddDistrictModal()"
+        >
+          <i class="fas fa-plus me-1"></i> Add District
+        </button>
+      </div>
+    </div>
+
+    {% if districts %}
+    <div class="table-responsive">
+      <table class="district-table" id="districtsTable">
+        <thead>
+          <tr>
+            <th style="width: 50px">#</th>
+            <th>District Name</th>
+            <th style="width: 140px; text-align: right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for district in districts %}
+          <tr class="district-data-row">
+            <td><span class="district-index">{{ forloop.counter }}</span></td>
+            <td>{{ district.name }}</td>
+            <td>
+              <div class="d-flex justify-content-end gap-2">
+                <button
+                  class="btn btn-sm btn-outline-primary"
+                  onclick="openEditDistrictModal('{{ district.id }}', '{{ district.name|escapejs }}')"
+                >
+                  <i class="fas fa-edit"></i>
+                </button>
+                <form
+                  method="post"
+                  action="{% url 'district_delete' district.id %}"
+                  class="d-inline"
+                >
+                  {% csrf_token %}
+                  <button
+                    class="btn btn-sm btn-outline-danger"
+                    onclick="return confirm('Delete {{ district.name|escapejs }}?')"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-districts">
+      <div class="empty-districts-icon"><i class="fas fa-map"></i></div>
+      <h6>No Districts Yet</h6>
+      <p>
+        Click "Add District" to start adding districts for {{ state.name }}.
+      </p>
+    </div>
+    {% endif %}
+
+    <!-- No search result row -->
+    <div id="noDistrictSearchMsg" class="empty-districts d-none">
+      <div class="empty-districts-icon"><i class="fas fa-search"></i></div>
+      <h6>No Match Found</h6>
+      <p>No district matches your search.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── Add / Edit District Modal ──────────────────────────────────────── -->
+<div class="modal fade" id="districtModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 rounded-4 shadow">
+      <div class="modal-header border-bottom">
+        <h5 class="modal-title fw-bold" id="districtModalTitle">
+          Add Districts
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body p-4">
+        <form
+          method="post"
+          action="{% url 'state_districts' state.id %}"
+          id="districtForm"
+          onsubmit="return handleDistrictSubmit(event);"
+        >
+          {% csrf_token %}
+          <input type="hidden" name="model_type" value="district" />
+          <input type="hidden" name="record_id" id="districtRecordId" />
+
+          <!-- Single mode (edit) -->
+          <div id="districtSingleBlock" class="d-none">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">District Name</label>
+              <input
+                type="text"
+                class="form-control form-control-lg"
+                name="name"
+                id="districtSingleName"
+                placeholder="Enter district name"
+              />
+            </div>
+          </div>
+
+          <!-- Bulk mode (create multiple) -->
+          <div id="districtBulkBlock">
+            <div class="mb-3 form-check form-switch">
+              <input
+                class="form-check-input"
+                type="checkbox"
+                id="bulkToggle"
+                checked
+                onchange="toggleBulkMode(this.checked)"
+              />
+              <label class="form-check-label fw-semibold" for="bulkToggle">
+                Bulk add districts
+              </label>
+            </div>
+            <div id="bulkInputArea">
+              <label class="form-label fw-semibold">District Names</label>
+              <p class="text-muted small mb-2">
+                Type a name and press <kbd>Enter</kbd> or <kbd>,</kbd> to add.
+                Each name becomes a separate district.
+              </p>
+              <input
+                type="text"
+                class="form-control form-control-lg mb-3"
+                id="districtBulkInput"
+                placeholder="e.g. Agra, Mathura, Lucknow ..."
+                autocomplete="off"
+              />
+              <div id="districtBulkChips" class="chips-container"></div>
+            </div>
+          </div>
+
+          <div class="text-center mt-4">
+            <button
+              type="submit"
+              class="btn btn-primary btn-lg px-5"
+              id="districtSubmitBtn"
+            >
+              Save Districts
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  // ── Chip helpers ─────────────────────────────────────────────────────────
+
+  function createChip(name) {
+    const chip = document.createElement("span");
+    chip.className = "premium-chip";
+    chip.textContent = name;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "premium-chip-remove";
+    btn.innerHTML = '<i class="fas fa-times"></i>';
+    btn.addEventListener("click", () => chip.remove());
+    chip.appendChild(btn);
+    return chip;
+  }
+
+  function addChip(name) {
+    const trimmed = name.trim().replace(/\b\w/g, (c) => c.toUpperCase());
+    if (!trimmed) return;
+    const container = document.getElementById("districtBulkChips");
+    if (
+      Array.from(container.children).some(
+        (c) => c.firstChild.textContent === trimmed,
+      )
+    )
+      return;
+    container.appendChild(createChip(trimmed));
+  }
+
+  function clearChips() {
+    document.getElementById("districtBulkChips").innerHTML = "";
+  }
+
+  // ── Bulk mode toggle ─────────────────────────────────────────────────────
+
+  function toggleBulkMode(on) {
+    document.getElementById("bulkInputArea").style.display = on ? "" : "none";
+  }
+
+  // ── Modal open helpers ───────────────────────────────────────────────────
+
+  function openAddDistrictModal() {
+    document.getElementById("districtModalTitle").textContent = "Add Districts";
+    document.getElementById("districtRecordId").value = "";
+    document.getElementById("districtSingleName").value = "";
+    document.getElementById("districtBulkInput").value = "";
+    clearChips();
+    // Show bulk mode
+    document.getElementById("districtSingleBlock").classList.add("d-none");
+    document.getElementById("districtBulkBlock").style.display = "";
+    document.getElementById("bulkToggle").checked = true;
+    toggleBulkMode(true);
+    document.getElementById("districtSubmitBtn").textContent = "Save Districts";
+    new bootstrap.Modal(document.getElementById("districtModal")).show();
+  }
+
+  function openEditDistrictModal(id, name) {
+    document.getElementById("districtModalTitle").textContent = "Edit District";
+    document.getElementById("districtRecordId").value = id;
+    document.getElementById("districtSingleName").value = name;
+    clearChips();
+    // Show single mode
+    document.getElementById("districtSingleBlock").classList.remove("d-none");
+    document.getElementById("districtBulkBlock").style.display = "none";
+    document.getElementById("districtSubmitBtn").textContent =
+      "Update District";
+    new bootstrap.Modal(document.getElementById("districtModal")).show();
+  }
+
+  // ── Form submit ──────────────────────────────────────────────────────────
+
+  async function handleDistrictSubmit(event) {
+    event.preventDefault();
+
+    const recordId = document.getElementById("districtRecordId").value;
+    const form = document.getElementById("districtForm");
+    const csrfToken = form.querySelector('[name="csrfmiddlewaretoken"]').value;
+    const submitBtn = document.getElementById("districtSubmitBtn");
+
+    // Single edit mode
+    if (recordId) {
+      form.submit();
+      return;
+    }
+
+    // Bulk create mode — flush any remaining text in the input
+    const bulkInput = document.getElementById("districtBulkInput");
+    if (bulkInput.value.trim()) {
+      bulkInput.value.split(",").forEach((p) => addChip(p));
+      bulkInput.value = "";
+    }
+
+    const chips = Array.from(
+      document.getElementById("districtBulkChips").children,
+    );
+    const names = chips
+      .map((c) => c.firstChild.textContent.trim())
+      .filter(Boolean);
+
+    if (!names.length) {
+      alert("Please add at least one district name.");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Saving…';
+
+    for (const name of names) {
+      const data = new FormData();
+      data.append("model_type", "district");
+      data.append("name", name);
+      data.append("csrfmiddlewaretoken", csrfToken);
+      await fetch(form.action, {
+        method: "POST",
+        body: data,
+        credentials: "same-origin",
+      });
+    }
+
+    window.location.reload();
+  }
+
+  // ── Bulk input events ────────────────────────────────────────────────────
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("districtBulkInput");
+    if (!input) return;
+
+    input.addEventListener("input", function () {
+      if (this.value.includes(",")) {
+        const parts = this.value.split(",");
+        parts.slice(0, -1).forEach((p) => addChip(p));
+        this.value = parts[parts.length - 1];
+      }
+    });
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        this.value.split(",").forEach((p) => addChip(p));
+        this.value = "";
+      }
+    });
+
+    input.addEventListener("blur", function () {
+      if (this.value.trim()) {
+        this.value.split(",").forEach((p) => addChip(p));
+        this.value = "";
+      }
+    });
+
+    // ── District search filter ───────────────────────────────────────────
+    const searchInput = document.getElementById("districtSearchInput");
+    if (searchInput) {
+      searchInput.addEventListener("input", function () {
+        const term = this.value.toLowerCase().trim();
+        let visible = 0;
+        document.querySelectorAll(".district-data-row").forEach((row) => {
+          const name = row
+            .querySelector("td:nth-child(2)")
+            .textContent.toLowerCase();
+          const show = name.includes(term);
+          row.style.display = show ? "" : "none";
+          if (show) visible++;
+        });
+        const noMsg = document.getElementById("noDistrictSearchMsg");
+        if (noMsg) noMsg.classList.toggle("d-none", visible > 0 || !term);
+      });
+    }
+  });
+</script>
+{% endblock %}

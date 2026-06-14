@@ -1,0 +1,1260 @@
+{% extends "website/website_base.html" %} {% load static %} {% block title %}My
+Complaints{% endblock %} {% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/custom.css' %}" />
+{% endblock %} {% block content %}
+<style>
+  :root {
+    --premium-gold: #c5a059;
+    --premium-gold-dark: #854d0e;
+    --gold-gradient: linear-gradient(135deg, #c5a059 0%, #854d0e 100%);
+    --glass-bg: rgba(255, 255, 255, 0.8);
+    --glass-border: rgba(197, 160, 89, 0.2);
+  }
+
+  .complaints-shell {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .dashboard_text {
+    font-size: 28px !important;
+    font-weight: 100;
+  }
+
+  /* Override white header text and dark background from portal base to match admin view */
+  .table-premium thead th {
+    background: #dfdfdf !important;
+    color: #334155 !important;
+  }
+
+  /* Remove alternating blue/white rows from portal base */
+  .datatable tbody tr.odd,
+  .datatable tbody tr.even {
+    background-color: transparent !important;
+  }
+
+  /* DataTable Toolbar & Search Input Styling */
+  .dataTables_wrapper > .dt-toolbar,
+  .dataTables_wrapper > .d-flex:first-of-type {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    width: 100%;
+    min-height: 52px;
+    margin-bottom: 0 !important;
+  }
+
+  .dataTables_wrapper .dataTables_filter {
+    float: none !important;
+    text-align: left !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dataTables_wrapper .dataTables_filter label {
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    width: 100%;
+    max-width: 320px;
+    font-size: 0 !important;
+  }
+
+  .dataTables_wrapper .dt-search-inner {
+    display: flex;
+    margin: 15px;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 14px 0 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+
+  .dataTables_wrapper .dt-search-inner:focus-within {
+    border-color: #ca8a04;
+    box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.12);
+    background: #fff;
+  }
+
+  .dataTables_wrapper .dt-search-inner > i {
+    font-size: 15px;
+    color: #ca8a04;
+    flex-shrink: 0;
+  }
+
+  .dataTables_wrapper .dataTables_filter input {
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    margin: 0 !important;
+    padding: 8px 0 !important;
+    width: 100% !important;
+    min-width: 0;
+    font-size: 13px !important;
+    color: #334155;
+    height: 40px;
+    line-height: 40px;
+  }
+
+  /* Pagination Disabled buttons style */
+  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover,
+  .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:active {
+    opacity: 0.3 !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+    color: #94a3b8 !important;
+  }
+
+  /* Modal Styling */
+  .modal-backdrop.show {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    background-color: rgba(255, 255, 255, 0.6);
+  }
+
+  .dossier-content {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(197, 160, 89, 0.4) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 25px 50px -12px rgba(197, 160, 89, 0.15);
+    color: #1e293b;
+    overflow: hidden;
+  }
+
+  .dossier-header {
+    background: linear-gradient(
+      135deg,
+      rgba(197, 160, 89, 0.05) 0%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    border-bottom: 1px solid rgba(197, 160, 89, 0.2);
+    padding: 24px 32px;
+  }
+
+  .dossier-body {
+    padding: 32px;
+  }
+
+  .dossier-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: rgba(30, 41, 59, 0.5);
+    font-weight: 400;
+    margin-bottom: 4px;
+  }
+
+  .dossier-value {
+    font-size: 15px;
+    font-weight: 300;
+    color: #1e293b;
+  }
+
+  .history-card-premium {
+    background: #ffffff;
+    border: 1px solid rgba(197, 160, 89, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+  }
+
+  .history-card-premium:hover {
+    border-color: rgba(197, 160, 89, 0.4);
+    box-shadow: 0 10px 15px -3px rgba(197, 160, 89, 0.05);
+  }
+
+  .reference-id {
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+    color: var(--premium-gold-dark);
+    background: rgba(197, 160, 89, 0.1);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .complaint-title-cell {
+    max-width: 300px;
+  }
+
+  .complaint-title-text {
+    color: #0f172a;
+    display: block;
+    margin-bottom: 1px;
+    font-size: 15px;
+  }
+
+  .complaint-meta {
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .officer-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    width: fit-content;
+  }
+
+  .progress-track {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    width: 80px;
+    overflow: hidden;
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold-gradient);
+    border-radius: 10px;
+    transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .badge-status,
+  .badge-premium {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 1px solid transparent;
+    display: inline-block;
+  }
+
+  .status-active {
+    background: #ecfdf5;
+    color: #059669;
+    border-color: #10b98133;
+  }
+  .status-resolved {
+    background: #f1f5f9;
+    color: #64748b;
+    border-color: #e2e8f0;
+  }
+
+  .priority-high {
+    background: #fef2f2;
+    color: #dc2626;
+    border-color: #fecaca;
+  }
+  .priority-medium {
+    background: #fffbeb;
+    color: #d97706;
+    border-color: #fef3c7;
+  }
+  .priority-low {
+    background: #f0f9ff;
+    color: #0284c7;
+    border-color: #e0f2fe;
+  }
+
+  .btn-action-premium {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    color: #0f172a;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+  }
+
+  .btn-action-premium:hover {
+    border-color: var(--premium-gold);
+    color: var(--premium-gold-dark);
+    background: rgba(197, 160, 89, 0.1);
+    transform: translateY(-1px);
+  }
+
+  /* ===== RESPONSIVE OVERRIDES ===== */
+  @media (max-width: 991px) {
+    .complaints-shell {
+      padding: 0.5rem 1rem 3rem !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .complaints-shell .d-flex.align-items-center.justify-content-between {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 1rem !important;
+    }
+
+    .complaints-shell h1 {
+      font-size: 20px !important;
+    }
+
+    .btn-premium {
+      width: 100% !important;
+      justify-content: center !important;
+      border-radius: 12px !important;
+      padding: 0.75rem 1.25rem !important;
+      font-size: 13px !important;
+    }
+  }
+</style>
+
+<div class="container-fluid px-4 pt-0 pb-5 complaints-shell">
+  <!-- STATS OVERVIEW -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+          <i class="bi bi-chat-left-text"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted small text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Total Grievances
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ all_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted small text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Active Grievances
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ active_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+          <i class="bi bi-shield-check"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted small text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Resolved Cases
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ resolved_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-danger bg-opacity-10 text-danger">
+          <i class="bi bi-lightning-charge"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted small text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            High Priority
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ high_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER & FILTERS -->
+  <div
+    class="premium-card mb-3"
+    style="padding: 1rem 1.25rem !important; z-index: 10"
+  >
+    <div
+      class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+    >
+      <div>
+        <h5
+          class="mb-0 text-slate-900 fw-black"
+          style="
+            font-size: 16px;
+            letter-spacing: -0.01em;
+            text-transform: uppercase;
+          "
+        >
+          Complaints
+        </h5>
+        <p class="text-muted extra-small mb-0" style="font-size: 11px">
+          Review and track the resolution lifecycle of your filed complaints.
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="nav-pills-premium">
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('active', this)"
+            class="pill-item active"
+            >Active</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('resolved', this)"
+            class="pill-item"
+            >Resolved</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('high', this)"
+            class="pill-item"
+            >High Priority</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('all', this)"
+            class="pill-item"
+            >All</a
+          >
+        </div>
+
+        <div class="vr mx-2 d-none d-lg-block"></div>
+
+        <a href="/new_complaint/" class="btn btn-gold-gradient rounded-pill">
+          <i class="bi bi-plus-circle me-2"></i> File New Grievance
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="complaint-table-card">
+    <div class="table-responsive">
+      <table class="table table-premium table-hover align-middle datatable">
+        <thead>
+          <tr class="text-uppercase" style="font-size: 15px">
+            <th
+              class="fw-light text-center"
+              style="width: 1%; white-space: nowrap; font-weight: 300"
+            >
+              S.No.
+            </th>
+            <th
+              class="fw-light"
+              style="width: 10%; white-space: nowrap; font-weight: 300"
+            >
+              Reference
+            </th>
+            <th
+              class="fw-light"
+              style="width: 25%; white-space: nowrap; font-weight: 300"
+            >
+              Complaint Details
+            </th>
+            <th
+              class="fw-light"
+              style="width: 12%; white-space: nowrap; font-weight: 300"
+            >
+              Region
+            </th>
+            <th
+              class="fw-light"
+              style="width: 20%; white-space: nowrap; font-weight: 300"
+            >
+              Reporting Officer
+            </th>
+            <th
+              class="fw-light"
+              style="width: 10%; white-space: nowrap; font-weight: 300"
+            >
+              Priority
+            </th>
+            <th
+              class="fw-light"
+              style="width: 12%; white-space: nowrap; font-weight: 300"
+            >
+              Resolution Status
+            </th>
+            <th
+              class="fw-light text-center"
+              style="width: 1%; white-space: nowrap; font-weight: 300"
+            >
+              Status
+            </th>
+            <th
+              class="fw-light text-end"
+              style="width: 1%; white-space: nowrap; font-weight: 300"
+            >
+              Action
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in complaints %}
+          <tr
+            data-status="{% if c.status %}active{% else %}resolved{% endif %}"
+            data-priority="{{ c.priority|lower }}"
+          >
+            <td
+              class="text-muted text-center"
+              style="width: 1%; padding: 0.5rem 0.4rem !important"
+            >
+              {{ forloop.counter }}
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important">
+              <span class="reference-id">#{{ c.id|stringformat:"04d" }}</span>
+            </td>
+            <td
+              class="complaint-title-cell"
+              style="padding: 0.5rem 0.4rem !important; max-width: 300px"
+            >
+              <span
+                class="complaint-title-text text-truncate"
+                style="max-width: 280px"
+                title="{{ c.title }}"
+                >{{ c.title }}</span
+              >
+              <span class="complaint-meta"
+                >SUBMITTED: {{ c.created_at|date:"d M Y" }}</span
+              >
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important">
+              <div
+                class="text-slate-900"
+                style="font-size: 13px; font-weight: 300"
+              >
+                {{ c.region.name }}
+              </div>
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important; max-width: 200px">
+              <div
+                class="d-flex align-items-center gap-1"
+                style="white-space: nowrap"
+              >
+                <div class="appointment-user-avatar rounded-circle">
+                  {% if c.officer_incharge.profile_photo %}
+                  <img
+                    src="{{ c.officer_incharge.profile_photo.url }}"
+                    alt="{{ c.officer_incharge.first_name }} {{ c.officer_incharge.last_name }}"
+                  />
+                  {% else %}
+                  <div
+                    class="bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle"
+                    style="font-size: 9px; font-weight: 700"
+                  >
+                    {{c.officer_incharge.first_name|slice:":1"}}{{c.officer_incharge.last_name|slice:":1"}}
+                  </div>
+                  {% endif %}
+                </div>
+                <div
+                  class="text-truncate"
+                  style="line-height: 1.2; max-width: 140px"
+                >
+                  <div
+                    class="text-slate-900"
+                    style="font-size: 13px; font-weight: 300"
+                  >
+                    {{ c.officer_incharge.first_name }}
+                    {{c.officer_incharge.last_name|default:"Unassigned" }}
+                  </div>
+                  <small
+                    class="text-muted d-block"
+                    style="font-size: 10px; font-weight: 300"
+                  >
+                    {{ c.officer_incharge.position|upper|default:"OFFICER" }}
+                  </small>
+                </div>
+              </div>
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important">
+              <span
+                class="badge-status {% if c.priority|lower == 'high' %}priority-high{% elif c.priority|lower == 'medium' %}priority-medium{% else %}priority-low{% endif %}"
+              >
+                {{ c.priority|upper|default:"NORMAL" }}
+              </span>
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important">
+              <div class="d-flex align-items-center gap-2">
+                <div class="progress-track" style="width: 80px">
+                  <div
+                    class="progress-fill"
+                    style="width: {{ c.progress|default:0 }}%;"
+                  ></div>
+                </div>
+                <span class="text-slate-900" style="font-size: 12px"
+                  >{{ c.progress|default:0 }}%</span
+                >
+              </div>
+            </td>
+            <td style="width: 1%; padding: 0.5rem 0.4rem !important">
+              <div class="d-flex justify-content-center">
+                {% if c.status %}
+                <div
+                  class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    border: 1px solid rgba(40, 167, 69, 0.2);
+                  "
+                  title="Active"
+                >
+                  <i
+                    class="bi bi-flag-fill text-success"
+                    style="font-size: 11px"
+                  ></i>
+                </div>
+                {% else %}
+                <div
+                  class="bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                  style="
+                    width: 24px;
+                    height: 24px;
+                    background-color: rgba(139, 69, 19, 0.1);
+                    border: 1px solid rgba(139, 69, 19, 0.2);
+                  "
+                  title="Resolved"
+                >
+                  <i
+                    class="bi bi-flag-fill"
+                    style="font-size: 11px; color: #8b4513"
+                  ></i>
+                </div>
+                {% endif %}
+              </div>
+            </td>
+            <td
+              class="text-end"
+              style="
+                width: 1%;
+                white-space: nowrap;
+                padding: 0.5rem 0.75rem 0.5rem 0.25rem !important;
+              "
+            >
+              <button
+                class="action-btn text-primary border-primary border-opacity-25 btn-complaint-trigger"
+                title="View Dossier"
+                data-id="{{ c.id|escapejs }}"
+                data-title="{{ c.title|escapejs }}"
+                data-desc="{{ c.description|escapejs }}"
+                data-region="{{ c.region.name|escapejs }}"
+                data-officer="{{ c.officer_incharge.first_name|escapejs }} {{ c.officer_incharge.last_name|default:'Unassigned'|escapejs }}"
+                data-officer-position="{{ c.officer_incharge.position|upper|default:'OFFICER'|escapejs }}"
+                data-officer-photo="{% if c.officer_incharge.profile_photo %}{{ c.officer_incharge.profile_photo.url }}{% endif %}"
+                data-priority="{{ c.priority|escapejs }}"
+                data-progress="{{ c.progress|escapejs }}"
+                data-start="{{ c.start_date|date:'d M Y'|escapejs }}"
+                data-delivery="{{ c.delivery_date|date:'d M Y'|escapejs }}"
+                data-created="{{ c.created_at|date:'d M Y H:i'|escapejs }}"
+                data-updated="{{ c.updated_at|date:'d M Y H:i'|escapejs }}"
+                data-status="{{ c.status|escapejs }}"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- DETAILED MODAL -->
+<div class="modal fade" id="complaintDetailModal">
+  <div class="modal-dialog modal-xl modal-dialog-centered">
+    <div class="modal-content dossier-content">
+      <div
+        class="dossier-header d-flex justify-content-between align-items-center"
+      >
+        <div>
+          <div
+            class="dossier-label"
+            style="color: var(--premium-gold); font-weight: 500"
+          >
+            Investigation Clearance
+          </div>
+          <div id="m_status_badge" style="font-weight: 300">-</div>
+        </div>
+        <div
+          class="text-end d-flex align-items-center justify-content-end gap-3"
+        >
+          <div>
+            <div class="dossier-label">Assigned Officer</div>
+            <div
+              id="m_officer"
+              style="
+                font-size: 20px;
+                font-weight: 400;
+                letter-spacing: -0.02em;
+                color: #1e293b;
+              "
+            >
+              -
+            </div>
+            <div
+              id="m_officer_position"
+              style="
+                font-size: 12px;
+                color: rgba(30, 41, 59, 0.6);
+                font-weight: 300;
+              "
+            >
+              -
+            </div>
+          </div>
+          <div class="position-relative flex-shrink-0">
+            <img
+              id="m_officer_photo"
+              src=""
+              alt="Officer"
+              class="rounded-circle border shadow-sm"
+              style="width: 56px; height: 56px; object-fit: cover"
+              onerror="
+                this.classList.add('d-none');
+                document
+                  .getElementById('m_officer_icon')
+                  .classList.remove('d-none');
+                document
+                  .getElementById('m_officer_icon')
+                  .classList.add('d-flex');
+              "
+            />
+            <div
+              id="m_officer_icon"
+              class="rounded-circle bg-secondary bg-opacity-10 text-secondary d-none align-items-center justify-content-center"
+              style="width: 56px; height: 56px"
+            >
+              <i class="bi bi-person-fill fs-2"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dossier-body">
+        <div class="row g-5">
+          <!-- LEFT COLUMN: Complaint Data -->
+          <div class="col-lg-7">
+            <div class="dossier-label">Complaint Title</div>
+            <div
+              id="m_title"
+              style="
+                font-size: 18px;
+                font-weight: 400;
+                line-height: 1.2;
+                color: #1e293b;
+              "
+              class="mb-4"
+            >
+              -
+            </div>
+
+            <div class="dossier-label">Issue Description</div>
+            <div
+              class="text-slate-600"
+              id="m_desc"
+              style="
+                font-size: 14px;
+                line-height: 1.6;
+                white-space: pre-line;
+                font-weight: 300;
+              "
+            >
+              -
+            </div>
+
+            <hr
+              class="my-5"
+              style="border-top: 1px solid rgba(197, 160, 89, 0.2)"
+            />
+
+            <h6
+              class="text-slate-900 mb-4"
+              style="font-size: 18px; font-weight: 100"
+            >
+              Resolution Timeline & Updates
+            </h6>
+            <div id="replies-container">
+              {% for c in complaints %}
+              <div class="complaint-history d-none" id="history-{{ c.id }}">
+                {% for r in c.replies.all %}
+                <div class="history-card-premium">
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-3"
+                  >
+                    <div class="d-flex align-items-center gap-2">
+                      <div
+                        class="bg-slate-200 rounded-pill px-2 py-1"
+                        style="font-size: 10px"
+                      >
+                        <i class="bi bi-shield-check text-slate-500"></i>
+                      </div>
+                      <span class="text-slate-900" style="font-size: 13px"
+                        >{{ r.update_by.first_name }} {{ r.update_by.last_name }}</span
+                      >
+                    </div>
+                    <span class="text-slate-400 small"
+                      >{{ r.created_at|date:"d M Y H:i" }}</span
+                    >
+                  </div>
+                  <div
+                    class="text-slate-600 mb-3"
+                    style="font-size: 14px; font-weight: 300"
+                  >
+                    {{ r.description }}
+                  </div>
+                  <div class="d-flex align-items-center gap-3">
+                    <div
+                      class="progress-pill"
+                      style="
+                        width: 60px;
+                        height: 6px;
+                        background-color: #e2e8f0;
+                        border-radius: 3px;
+                        overflow: hidden;
+                      "
+                    >
+                      <div
+                        class="progress-pill-inner"
+                        style="width: {{ r.progress|default:0 }}%; height: 100%; background: var(--gold-gradient);"
+                      ></div>
+                    </div>
+                    <span class="text-slate-900" style="font-size: 12px"
+                      >{{ r.progress|default:0 }}% Resolved</span
+                    >
+                    {% if r.document %}
+                    <a
+                      href="{{ r.document.url }}"
+                      target="_blank"
+                      class="ms-auto btn-action-premium py-1 px-3"
+                    >
+                      <i class="bi bi-file-earmark-text"></i>
+                      View Attachment
+                    </a>
+                    {% endif %}
+                  </div>
+                </div>
+                {% empty %}
+                <div
+                  class="text-center py-4 bg-slate-50 rounded-4 border border-dashed"
+                  style="border-color: rgba(197, 160, 89, 0.2)"
+                >
+                  <div class="text-slate-300 mb-2">
+                    <i
+                      class="bi bi-clock-history"
+                      style="font-size: 24px; color: var(--premium-gold)"
+                    ></i>
+                  </div>
+                  <div class="text-slate-400 small">
+                    No investigation updates recorded yet.
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Metadata Panel -->
+          <div class="col-lg-5">
+            <div
+              class="bg-white bg-opacity-70 rounded-4 p-4 border"
+              style="border-color: rgba(197, 160, 89, 0.2) !important"
+            >
+              <h6
+                class="text-slate-900 mb-4"
+                style="font-size: 16px; font-weight: 400; color: #1e293b"
+              >
+                Information
+              </h6>
+
+              <div class="row g-4">
+                <div class="col-6">
+                  <div class="dossier-label">Status</div>
+                  <div id="m_status_val">-</div>
+                </div>
+                <div class="col-6">
+                  <div class="dossier-label">Priority</div>
+                  <div id="m_priority_val">-</div>
+                </div>
+                <div class="col-12">
+                  <div class="dossier-label">Region</div>
+                  <div class="dossier-value" id="m_region">-</div>
+                </div>
+                <div class="col-6">
+                  <div class="dossier-label">Start Date</div>
+                  <div class="dossier-value" id="m_start">-</div>
+                </div>
+                <div class="col-6">
+                  <div class="dossier-label">Estimated Resolution</div>
+                  <div class="dossier-value" id="m_delivery">-</div>
+                </div>
+                <div class="col-12 pt-3">
+                  <div
+                    class="p-3 bg-white border rounded-3 d-flex align-items-center gap-3"
+                    style="border-color: rgba(197, 160, 89, 0.15) !important"
+                  >
+                    <div
+                      class="progress"
+                      style="
+                        width: 100px;
+                        height: 10px;
+                        border-radius: 5px;
+                        background: #e2e8f0;
+                        overflow: hidden;
+                      "
+                    >
+                      <div
+                        id="m_progress_bar"
+                        class="progress-bar"
+                        style="
+                          width: 0%;
+                          height: 100%;
+                          transition: width 0.6s ease;
+                          background: var(--gold-gradient) !important;
+                        "
+                      ></div>
+                    </div>
+                    <div class="ms-auto">
+                      <span
+                        id="m_progress_text"
+                        class="text-slate-900"
+                        style="font-size: 18px; font-weight: 300"
+                        >0%</span
+                      >
+                    </div>
+                  </div>
+                  <div class="text-center mt-2">
+                    <span class="dossier-label">TOTAL RESOLUTION PROGRESS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 text-center">
+          <button
+            type="button"
+            class="btn btn-outline-dark px-5 py-2"
+            style="
+              border-radius: 20px;
+              font-weight: 400;
+              letter-spacing: 1px;
+              border-color: rgba(0, 0, 0, 0.1);
+            "
+            data-bs-dismiss="modal"
+          >
+            CLOSE
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  const complaintColumnFilters = {
+    status: "",
+    priority: "",
+  };
+
+  let complaintFilterSearchAttached = false;
+
+  function attachComplaintFilterSearch() {
+    if (complaintFilterSearchAttached) return;
+    complaintFilterSearchAttached = true;
+
+    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+      const tableNode = settings.nTable;
+      if (!tableNode || !tableNode.closest(".complaint-table-card")) {
+        return true;
+      }
+
+      const api = new $.fn.dataTable.Api(settings);
+      const row = api.row(dataIndex).node();
+      if (!row) return true;
+
+      const f = complaintColumnFilters;
+      if (f.status) {
+        if (row.getAttribute("data-status") !== f.status) {
+          return false;
+        }
+      }
+
+      if (f.priority) {
+        if (row.getAttribute("data-priority") !== f.priority) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+  }
+
+  function applyComplaintTableFilters() {
+    const $table = $(".complaint-table-card table.datatable");
+    if ($table.length && $.fn.DataTable.isDataTable($table[0])) {
+      $table.DataTable().draw();
+    }
+  }
+
+  function filterTable(filterType, el) {
+    const pills = document.querySelectorAll(".pill-item");
+
+    pills.forEach((p) => p.classList.remove("active"));
+    if (el) el.classList.add("active");
+
+    if (filterType === "all") {
+      complaintColumnFilters.status = "";
+      complaintColumnFilters.priority = "";
+    } else if (filterType === "active") {
+      complaintColumnFilters.status = "active";
+      complaintColumnFilters.priority = "";
+    } else if (filterType === "resolved") {
+      complaintColumnFilters.status = "resolved";
+      complaintColumnFilters.priority = "";
+    } else if (filterType === "high") {
+      complaintColumnFilters.status = "";
+      complaintColumnFilters.priority = "high";
+    }
+
+    applyComplaintTableFilters();
+  }
+
+  $(document).ready(function () {
+    var $table = $(".datatable");
+
+    // Destroy global instance created by base template
+    if ($.fn.DataTable.isDataTable($table)) {
+      $table.DataTable().destroy();
+    }
+
+    // Re-initialize to match the design of appointments.html
+    $table.DataTable({
+      pageLength: 10,
+      ordering: true,
+      searching: true,
+      lengthChange: false,
+      autoWidth: false,
+      dom: '<"dt-toolbar d-flex justify-content-between align-items-center mb-3"f>rtip',
+      language: {
+        search: "",
+        searchPlaceholder: "Search complaints...",
+        paginate: {
+          previous: "‹ Prev",
+          next: "Next ›",
+        },
+      },
+      columns: [
+        { orderable: false }, // S.No.
+        { orderable: true }, // Reference
+        { orderable: true }, // Complaint Details
+        { orderable: true }, // Region
+        { orderable: true }, // Reporting Officer
+        { orderable: true }, // Priority
+        { orderable: true }, // Resolution Status
+        { orderable: true }, // State
+        { orderable: false }, // Action — no sorting
+      ],
+    });
+
+    // Attach dynamic table filters search
+    attachComplaintFilterSearch();
+
+    // Listen for draw events to update sequential S.No numbers
+    if ($table.length) {
+      $table.on("draw.dt", function () {
+        let i = 1;
+        const dtApi = $table.DataTable();
+        dtApi
+          .rows({ search: "applied" })
+          .nodes()
+          .each(function (row) {
+            $(row).find("td:eq(0)").text(i);
+            i++;
+          });
+      });
+    }
+
+    // Wrap the search input in the same custom container as appointments.html
+    function polishTableToolbar() {
+      const $card = $(".complaint-table-card");
+      if (!$card.length) return;
+
+      const $filter = $card.find(".dataTables_filter");
+      const $input = $filter.find("input");
+      if (
+        $filter.length &&
+        $input.length &&
+        !$filter.find(".dt-search-inner").length
+      ) {
+        $filter
+          .find("label")
+          .contents()
+          .filter(function () {
+            return this.nodeType === 3;
+          })
+          .remove();
+        $input.detach();
+        $filter
+          .find("label")
+          .append(
+            $('<div class="dt-search-inner">')
+              .append('<i class="bi bi-search" aria-hidden="true"></i>')
+              .append($input),
+          );
+      }
+    }
+
+    setTimeout(polishTableToolbar, 50);
+    setTimeout(polishTableToolbar, 350);
+
+    // Apply initial filter (Active is default matching pill-item active or all)
+    const defaultPill = Array.from(
+      document.querySelectorAll(".pill-item"),
+    ).find((p) => p.getAttribute("onclick").includes("'active'"));
+    if (defaultPill) filterTable("active", defaultPill);
+  });
+
+  document.querySelectorAll(".btn-complaint-trigger").forEach((btn) => {
+    btn.addEventListener("click", function () {
+      const d = this.dataset;
+      viewComplaint(
+        d.id,
+        d.title,
+        d.desc,
+        d.region,
+        d.officer,
+        d.officerPosition,
+        d.officerPhoto,
+        d.priority,
+        d.progress,
+        d.start,
+        d.delivery,
+        d.created,
+        d.updated,
+        d.status,
+      );
+    });
+  });
+
+  function viewComplaint(
+    id,
+    title,
+    desc,
+    region,
+    officer,
+    officerPosition,
+    officerPhoto,
+    priority,
+    progress,
+    start,
+    delivery,
+    created,
+    updated,
+    status,
+  ) {
+    // SET DATA
+    document.getElementById("m_officer").innerText = officer || "-";
+    document.getElementById("m_officer_position").innerText =
+      officerPosition || "OFFICER";
+
+    let photoEl = document.getElementById("m_officer_photo");
+    if (officerPhoto) {
+      photoEl.src = officerPhoto;
+      photoEl.classList.remove("d-none");
+      let iconEl = document.getElementById("m_officer_icon");
+      iconEl.classList.add("d-none");
+      iconEl.classList.remove("d-flex");
+    } else {
+      photoEl.classList.add("d-none");
+      let iconEl = document.getElementById("m_officer_icon");
+      iconEl.classList.remove("d-none");
+      iconEl.classList.add("d-flex");
+    }
+
+    document.getElementById("m_title").innerText = title || "-";
+    document.getElementById("m_desc").innerText = desc || "-";
+    document.getElementById("m_region").innerText = region || "-";
+    document.getElementById("m_start").innerText = start || "-";
+    document.getElementById("m_delivery").innerText = delivery || "TBD";
+
+    // Progress
+    document.getElementById("m_progress_bar").style.width = progress + "%";
+    document.getElementById("m_progress_text").innerText = progress + "%";
+
+    // Priority Badge
+    let pClass =
+      "bg-info bg-opacity-10 text-info border-info border-opacity-20";
+    if (priority.toLowerCase() === "high")
+      pClass =
+        "bg-danger bg-opacity-10 text-danger border-danger border-opacity-20";
+    else if (priority.toLowerCase() === "medium")
+      pClass =
+        "bg-warning bg-opacity-10 text-warning border-warning border-opacity-20";
+    document.getElementById("m_priority_val").innerHTML =
+      `<span class="badge-premium ${pClass}">${priority.toUpperCase()}</span>`;
+
+    // Status Badges
+    let isActive = status === "True" || status === true;
+    let sHtml = `<div class="d-flex align-items-center gap-2" style="font-size: 16px; color: #10b981;"><i class="bi bi-check-circle-fill"></i> <span>RESOLVED</span></div>`;
+    let valHtml = `<span class="badge-premium bg-slate-100 text-slate-400 border border-slate-200">RESOLVED</span>`;
+    if (isActive) {
+      sHtml = `<div class="d-flex align-items-center gap-2 text-slate-800" style="font-size: 16px;"><i class="bi bi-hourglass-split"></i> <span>ACTIVE REVIEW</span></div>`;
+      valHtml = `<span class="badge-premium bg-success bg-opacity-10 text-success border border-success border-opacity-25">ACTIVE</span>`;
+    }
+    document.getElementById("m_status_badge").innerHTML = sHtml;
+    document.getElementById("m_status_val").innerHTML = valHtml;
+
+    // HIDE ALL HISTORIES
+    document.querySelectorAll(".complaint-history").forEach((el) => {
+      el.classList.add("d-none");
+    });
+
+    // SHOW SELECTED HISTORY
+    let target = document.getElementById("history-" + id);
+    if (target) {
+      target.classList.remove("d-none");
+    }
+
+    // OPEN MODAL
+    new bootstrap.Modal(document.getElementById("complaintDetailModal")).show();
+  }
+</script>
+{% endblock %}

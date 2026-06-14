@@ -1,0 +1,646 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+{% block title %}Notifications{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dt-buttons, .dt-export-group, .btn-excel, .btn-pdf, .buttons-excel, .buttons-pdf {
+        display: none !important;
+    }
+    .btn-gold-gradient {
+        background: var(--poi-gold) !important;
+        border: none !important;
+    }
+    .btn-gold-gradient:hover {
+        background: var(--poi-gold-dark) !important;
+        box-shadow: 0 6px 15px rgba(197, 160, 89, 0.4) !important;
+    }
+    .pill-item {
+        font-size: 12px !important;
+    }
+    .btn-submit-gold {
+        border: none !important;
+        background: var(--poi-gold) !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        padding: 12px 24px;
+        border-radius: 8px;
+        color: #fff !important;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .btn-submit-gold:hover {
+        background: var(--poi-gold-dark) !important;
+        transform: translateY(-2px);
+    }
+    .btn-reset-outline {
+        background: transparent !important;
+        border: 1px solid var(--slate-300, #cbd5e1) !important;
+        color: var(--slate-600, #475569) !important;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+    .btn-reset-outline:hover {
+        background: var(--slate-50, #f8fafc) !important;
+        color: var(--slate-800, #1e293b) !important;
+    }
+    .modal-footer .btn-submit-gold,
+    .modal-footer .btn-reset-outline {
+        width: 180px !important;
+        height: 46px !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+    }
+
+    /* Module badge style */
+    .badge-module-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .badge-module-pill.general {
+        background: rgba(202, 138, 4, 0.1);
+        color: #854d0e;
+        border: 1px solid rgba(202, 138, 4, 0.2);
+    }
+    .badge-module-pill.appointment {
+        background: rgba(59, 130, 246, 0.1);
+        color: #2563eb;
+        border: 1px solid rgba(59, 130, 246, 0.2);
+    }
+    .badge-module-pill.agenda {
+        background: rgba(73, 69, 229, 0.1);
+        color: #4945e5;
+        border: 1px solid rgba(73, 69, 229, 0.2);
+    }
+    .badge-module-pill.complaint {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+        border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+    .badge-module-pill.suggestion {
+        background: rgba(21, 128, 61, 0.1);
+        color: #15803d;
+        border: 1px solid rgba(21, 128, 61, 0.2);
+    }
+    .badge-module-pill.birthday {
+        background: rgba(168, 85, 247, 0.1);
+        color: #8b5cf6;
+        border: 1px solid rgba(168, 85, 247, 0.2);
+    }
+
+    .action-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #f1f5f9;
+        background: #ffffff;
+        color: #64748b;
+        transition: all 0.2s ease;
+    }
+    .action-btn:hover {
+        background: #f8fafc;
+        color: var(--theme-primary, #c8952b);
+        border-color: var(--theme-primary, #c8952b);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+    }
+    .btn-back-gold {
+        background: rgba(200, 149, 43, 0.1);
+        color: #c8952b;
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s ease;
+    }
+    .btn-back-gold:hover {
+        background: #c8952b;
+        color: #fff;
+    }
+
+    .custom-select-trigger.disabled {
+        background-color: var(--slate-100) !important;
+        color: var(--slate-400) !important;
+        cursor: not-allowed !important;
+        border-color: var(--slate-200) !important;
+        opacity: 0.7;
+    }
+    .custom-select-chip {
+        background-color: rgba(200, 149, 43, 0.08);
+        border: 1px solid rgba(200, 149, 43, 0.2);
+        border-radius: 6px;
+        color: #854d0e;
+        padding: 2px 6px;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        z-index: 2;
+        margin: 2px 0;
+        white-space: nowrap;
+    }
+    .custom-select-chip-remove {
+        cursor: pointer;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .custom-select-chip-remove:hover {
+        color: #a16207;
+    }
+    .custom-select-trigger .custom-dropdown-arrow {
+        color: #c8952b;
+        margin-left: 10px;
+    }
+    
+    .custom-select-menu {
+        border-radius: 16px !important;
+        border: 1px solid #f1f5f9 !important;
+        box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1), 0 8px 15px -6px rgba(0, 0, 0, 0.1) !important;
+        padding: 12px !important;
+        background: #fff !important;
+        margin-top: 6px !important;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        display: none !important;
+    }
+    .custom-select-menu.show {
+        display: block !important;
+    }
+    
+    .custom-select-search-container {
+        position: relative;
+        margin-bottom: 12px;
+    }
+    .custom-select-search-container i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+    .custom-select-search-input {
+        width: 100%;
+        border-radius: 20px !important;
+        border: 1px solid #c8952b !important;
+        padding: 10px 14px 10px 38px !important;
+        outline: none !important;
+        font-size: 14px !important;
+    }
+    .custom-select-search-input:focus {
+        box-shadow: 0 0 0 3px rgba(200, 149, 43, 0.1) !important;
+    }
+    
+    .custom-select-options-container {
+        max-height: 250px;
+        overflow-y: auto;
+    }
+    .custom-select-options-container::-webkit-scrollbar {
+        width: 4px;
+    }
+    .custom-select-options-container::-webkit-scrollbar-thumb {
+        background: rgba(200, 149, 43, 0.2);
+        border-radius: 10px;
+    }
+    
+    .custom-select-item {
+        padding: 12px 14px !important;
+        border-radius: 8px !important;
+        margin-bottom: 2px !important;
+        font-size: 14.5px !important;
+        color: #1e293b !important;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+    .custom-select-item:hover {
+        background-color: #f8fafc !important;
+        color: #c8952b !important;
+    }
+    .custom-select-item.selected {
+        background-color: rgba(200, 149, 43, 0.05) !important;
+        color: #c8952b !important;
+        font-weight: 500 !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+
+    <!-- SEND NOTIFICATION FORM (IF PERMITTED) -->
+    {% if can_send_notification %}
+    <div class="premium-card mb-4" style="padding: 1.5rem !important;">
+        <h5 class="mb-3 text-slate-900"><i class="bi bi-send me-2 text-gold"></i>Send Notification</h5>
+        <form method="post">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-4 position-relative">
+                    <label class="form-label-premium">User Group</label>
+                    <select name="recipient_group" id="recipient_group" class="form-select-premium" data-placeholder="Select a group...">
+                        <option value="">No group selected</option>
+                        <option value="all_users">All Users</option>
+                        <option value="all_politicians">All Politicians</option>
+                        <option value="all_members">All Active Members</option>
+                        {% for region in regions %}
+                        <option value="region:{{ region.id }}">Region: {{ region.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-8 position-relative">
+                    <label class="form-label-premium">Individual Recipients</label>
+                    <select name="recipient_ids" id="recipient_ids" class="form-select-premium" multiple data-placeholder="Choose individual recipients...">
+                        {% for user in users %}
+                        <option value="{{ user.id }}">{{ user.first_name }} {{ user.last_name }}{% if user.role %} ({{ user.role }}){% endif %}</option>
+                        {% endfor %}
+                    </select>
+                    <div class="form-text mt-1 text-muted" style="font-size: 11px;">You can choose a group, individuals, or both.</div>
+                </div>
+                <div class="col-md-3 position-relative">
+                    <label class="form-label-premium">Module</label>
+                    <select name="module" id="module" class="form-select-premium">
+                        <option value="general">General</option>
+                        <option value="appointment">Appointment</option>
+                        <option value="agenda">Agenda</option>
+                        <option value="complaint">Complaint</option>
+                        <option value="suggestion">Suggestion</option>
+                        <option value="birthday">Birthday</option>
+                    </select>
+                </div>
+                <div class="col-md-9">
+                    <label class="form-label-premium">Title</label>
+                    <div class="input-wrapper">
+                        <input type="text" name="title" class="input-premium-new" placeholder="Enter notification title..." required>
+                        <i class="bi bi-fonts input-icon-left"></i>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <label class="form-label-premium">Message</label>
+                    <textarea name="message" rows="3" class="form-control-premium" placeholder="Write your notification message here..." required></textarea>
+                </div>
+                <div class="col-12">
+                    <label class="form-label-premium">Action URL <span class="text-muted">(Optional)</span></label>
+                    <div class="input-wrapper">
+                        <input type="text" name="action_url" class="input-premium-new" placeholder="e.g. /notifications/ or /appointments/">
+                        <i class="bi bi-link-45deg input-icon-left"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-4 text-end">
+                <button type="submit" class="btn-submit-gold px-4">
+                    <span>Send Notification</span>
+                    <i class="bi bi-send-fill ms-2"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- HEADER & FILTERS -->
+    <div class="premium-card mb-3" style="padding: 1rem 1.25rem !important; z-index: 10;">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <h5 class="mb-0 text-slate-900">Notification Center</h5>
+                <p class="text-muted extra-small mb-0" style="font-size: 11px;">View system and modules operational updates.</p>
+            </div>
+
+            <div class="d-flex align-items-center gap-3 flex-nowrap overflow-x-auto filters-scroll-container" style="scrollbar-width: none; -ms-overflow-style: none; max-width: 100%;">
+                <style>
+                    .filters-scroll-container::-webkit-scrollbar {
+                        display: none !important;
+                    }
+                </style>
+                <div class="nav-pills-premium flex-shrink-0" id="moduleFilterPills">
+                    <a href="javascript:void(0)" onclick="filterByModule('all', this)" class="pill-item active">All</a>
+                    <a href="javascript:void(0)" onclick="filterByModule('general', this)" class="pill-item">General</a>
+                    <a href="javascript:void(0)" onclick="filterByModule('appointment', this)" class="pill-item">Appointments</a>
+                    <a href="javascript:void(0)" onclick="filterByModule('agenda', this)" class="pill-item">Agenda</a>
+                    <a href="javascript:void(0)" onclick="filterByModule('complaint', this)" class="pill-item">Complaints</a>
+                    <a href="javascript:void(0)" onclick="filterByModule('suggestion', this)" class="pill-item">Suggestions</a>
+                    <a href="javascript:void(0)" onclick="filterByModule('birthday', this)" class="pill-item">Birthdays</a>
+                </div>
+
+                <div class="vr mx-1 flex-shrink-0"></div>
+
+                <div class="nav-pills-premium flex-shrink-0" id="statusFilterPills">
+                    <a href="javascript:void(0)" onclick="filterByStatus('all', this)" class="pill-item active">All Status</a>
+                    <a href="javascript:void(0)" onclick="filterByStatus('unread', this)" class="pill-item">Unread</a>
+                    <a href="javascript:void(0)" onclick="filterByStatus('read', this)" class="pill-item">Read</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="appointment-table-card">
+        <div class="table-responsive">
+            <table class="table table-premium table-hover align-middle mb-0 datatable notification-table">
+                <thead>
+                    <tr class="text-uppercase" style="font-size: 15px;">
+                        <th class="fw-light" style="width: 1%; white-space: nowrap; font-weight: 300;">S.No</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300; width: 20%;">From</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300; width: 10%;">Module</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300; width: 20%;">Title</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300; width: 30%;">Message</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300; width: 10%;">Status</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300; width: 10%;">Time</th>
+                        <th class="fw-light text-end no-export" style="white-space: nowrap; font-weight: 300; width: 5%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in notifications %}
+                    <tr data-module="{{ item.module }}" data-is-read="{% if item.is_read %}read{% else %}unread{% endif %}">
+                        <!-- S.No -->
+                        <td style="width: 1%; padding: 0.5rem 0.4rem !important;" class="text-muted">
+                            {{ forloop.counter }}
+                        </td>
+                        
+                        <!-- From -->
+                        <td style="padding: 0.5rem 0.4rem !important;">
+                            <div class="d-flex align-items-center gap-2" style="white-space: nowrap;">
+                                <div class="appointment-user-avatar rounded-circle">
+                                    {% if item.sender and item.sender.profile_photo %}
+                                    <img src="{{ item.sender.profile_photo.url }}" alt="">
+                                    {% else %}
+                                    <div class="bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle" style="font-size: 10px; font-weight: 700;">
+                                        {% if item.sender %}
+                                        {{ item.sender.first_name|slice:":1" }}{{ item.sender.last_name|slice:":1" }}
+                                        {% else %}
+                                        SYS
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div style="line-height: 1.2;">
+                                    <div class="text-slate-900" style="font-size: 14px; font-weight: 500;">
+                                        {% if item.sender %}
+                                        {{ item.sender.first_name }} {{ item.sender.last_name }}
+                                        {% else %}
+                                        System
+                                        {% endif %}
+                                    </div>
+                                    <small class="text-muted d-block" style="font-size: 11px;">
+                                        {% if item.sender %}{{ item.sender.role|title }}{% else %}Automated{% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                        </td>
+
+                        <!-- Module -->
+                        <td style="padding: 0.5rem 0.4rem !important;">
+                            <span class="badge-module-pill {{ item.module }}">
+                                {{ item.module }}
+                            </span>
+                        </td>
+
+                        <!-- Title -->
+                        <td style="padding: 0.5rem 0.4rem !important;">
+                            <span class="text-slate-900 fw-semibold" style="font-size: 13.5px;">{{ item.title }}</span>
+                        </td>
+
+                        <!-- Message -->
+                        <td style="padding: 0.5rem 0.4rem !important;">
+                            <span class="text-slate-700" style="font-size: 13px;">{{ item.message }}</span>
+                        </td>
+
+                        <!-- Status -->
+                        <td style="padding: 0.5rem 0.4rem !important;">
+                            {% if item.is_read %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-2 py-1" style="font-size: 11px;">Read</span>
+                            {% else %}
+                            <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-2 py-1" style="font-size: 11px;">Unread</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Time -->
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; white-space: nowrap;">
+                            <div class="text-slate-900" style="font-size: 13px;">{{ item.created_at|date:"M d, Y" }}</div>
+                            <small class="text-muted d-block" style="font-size: 12px;">{{ item.created_at|date:"h:i A" }}</small>
+                        </td>
+
+                        <!-- Action -->
+                        <td class="text-end no-export" style="padding: 0.5rem 0.75rem 0.5rem 0.25rem !important; white-space: nowrap;">
+                            <div class="d-flex gap-1 justify-content-end">
+                                {% if item.action_url %}
+                                <a class="action-btn text-primary border-primary border-opacity-25" href="{{ item.action_url }}" title="Open Link">
+                                    <i class="bi bi-box-arrow-up-right"></i>
+                                </a>
+                                {% endif %}
+                                {% if item.module == 'birthday' %}
+                                {% if item.reference_type == 'birthday_schedule' or item.reference_type == 'birthday_wish' %}
+                                <button type="button" class="action-btn text-warning border-warning border-opacity-25 open-birthday-reply" data-reference="{{ item.reference_id }}" data-reference-type="{{ item.reference_type }}" title="Reply">
+                                    <i class="bi bi-reply-fill"></i>
+                                </button>
+                                {% endif %}
+                                {% endif %}
+                                {% if not item.action_url and item.module != 'birthday' %}
+                                <span class="text-muted small italic" style="font-size: 11px;">No link</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-4">No notifications available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ================= BIRTHDAY REPLY MODAL ================= -->
+<div class="modal fade" id="birthdayReplyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-5 overflow-hidden">
+            <div class="modal-header border-0 bg-transparent py-3 px-4">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-back-gold" data-bs-dismiss="modal">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h4 class="modal-title mb-0 text-slate-900">Reply to Birthday Wish</h4>
+                        <p class="text-muted small mb-0">Express your gratitude for the warm birthday wishes.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="birthdayReplyReferenceId">
+                <textarea class="form-control-premium" id="birthdayReplyMessage" rows="4" placeholder="Write your reply..."></textarea>
+            </div>
+            <div class="modal-footer border-0 px-4 pb-4 d-flex justify-content-center gap-3">
+                <button type="button" class="btn-reset-outline" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg"></i> Cancel
+                </button>
+                <button type="button" class="btn-submit-gold" id="submitBirthdayReply">
+                    <span>Send Reply</span>
+                    <i class="bi bi-send-fill ms-2"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const notificationFilters = {
+        module: 'all',
+        status: 'all'
+    };
+
+    function filterByModule(module, el) {
+        const pills = document.querySelectorAll('#moduleFilterPills .pill-item');
+        pills.forEach(p => p.classList.remove('active'));
+        if (el) el.classList.add('active');
+
+        notificationFilters.module = module;
+        applyNotificationFilters();
+    }
+
+    function filterByStatus(status, el) {
+        const pills = document.querySelectorAll('#statusFilterPills .pill-item');
+        pills.forEach(p => p.classList.remove('active'));
+        if (el) el.classList.add('active');
+
+        notificationFilters.status = status;
+        applyNotificationFilters();
+    }
+
+    function applyNotificationFilters() {
+        const $table = $('.notification-table');
+        if ($table.length && $.fn.DataTable.isDataTable($table[0])) {
+            $table.DataTable().draw();
+        }
+    }
+
+    function polishNotificationsTableToolbar() {
+        const $card = $('.appointment-table-card');
+        if (!$card.length) return;
+
+        const $filter = $card.find('.dataTables_filter');
+        const $input = $filter.find('input');
+        if ($filter.length && $input.length && !$filter.find('.dt-search-inner').length) {
+            $filter.find('label').contents().filter(function () {
+                return this.nodeType === 3;
+            }).remove();
+            $input.detach();
+            $filter.find('label').append(
+                $('<div class="dt-search-inner">')
+                    .append('<i class="bi bi-search" aria-hidden="true"></i>')
+                    .append($input)
+            );
+        }
+    }
+
+    $(document).ready(function () {
+        // Initialize custom selects in send form
+        if (typeof convertSelectToCustomDropdown === 'function') {
+            convertSelectToCustomDropdown('recipient_group');
+            convertSelectToCustomDropdown('recipient_ids');
+            convertSelectToCustomDropdown('module');
+        }
+
+        // Polish table search layout
+        setTimeout(polishNotificationsTableToolbar, 50);
+        setTimeout(polishNotificationsTableToolbar, 350);
+
+        // Hook up datatable search filters
+        $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+            const tableNode = settings.nTable;
+            if (!tableNode || !tableNode.classList.contains('notification-table')) {
+                return true;
+            }
+
+            const row = settings.aoData[dataIndex].nTr;
+            const rowModule = row.getAttribute('data-module') || '';
+            const rowIsRead = row.getAttribute('data-is-read') || '';
+
+            if (notificationFilters.module !== 'all' && rowModule !== notificationFilters.module) {
+                return false;
+            }
+            if (notificationFilters.status !== 'all' && rowIsRead !== notificationFilters.status) {
+                return false;
+            }
+            return true;
+        });
+
+        // Recalculate row indices on draw event (to keep S.No sequential when filtering)
+        const $table = $('.notification-table');
+        if ($table.length) {
+            $table.on('draw.dt', function () {
+                let i = 1;
+                const dtApi = $table.DataTable();
+                dtApi.rows({ search: 'applied' }).nodes().each(function (row) {
+                    $(row).find('td:eq(0)').text(i);
+                    i++;
+                });
+            });
+        }
+
+        // Close custom select dropdowns when clicking outside
+        $(document).on('click', function (e) {
+            if (!$(e.target).closest('.custom-select-trigger, .custom-select-menu').length) {
+                $('.custom-select-menu').removeClass('show');
+                $('.custom-select-trigger').removeClass('active');
+                $('.z-index-active').removeClass('z-index-active');
+            }
+        });
+    });
+
+    // Birthday Reply Modal Logic
+    const birthdayReplyModal = new bootstrap.Modal(document.getElementById('birthdayReplyModal'));
+
+    document.querySelectorAll('.open-birthday-reply').forEach(button => {
+        button.addEventListener('click', () => {
+            const target = document.getElementById('birthdayReplyReferenceId');
+            target.value = button.dataset.reference;
+            target.dataset.referenceType = button.dataset.referenceType;
+            document.getElementById('birthdayReplyMessage').value = '';
+            birthdayReplyModal.show();
+        });
+    });
+
+    document.getElementById('submitBirthdayReply')?.addEventListener('click', () => {
+        const referenceInput = document.getElementById('birthdayReplyReferenceId');
+        const message = document.getElementById('birthdayReplyMessage').value.trim();
+
+        if (!message) {
+            return;
+        }
+
+        fetch("{% url 'reply_wish' %}", {
+            method: "POST",
+            headers: { "X-CSRFToken": "{{ csrf_token }}" },
+            body: new URLSearchParams({
+                reference_id: referenceInput.value,
+                wish_type: referenceInput.dataset.referenceType || 'birthday_schedule',
+                message: message
+            })
+        }).then(() => window.location.reload());
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,489 @@
+{% extends "website/website_base.html" %}
+{% load static %}
+
+{% block title %}User Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dashboard-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        border-radius: 16px;
+        padding: 2.5rem;
+        color: white;
+        margin-bottom: 1.5rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .dashboard-hero::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 400px;
+        height: 400px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50%;
+        filter: blur(60px);
+    }
+
+    .stat-card {
+        background: white;
+        border-radius: 16px;
+        padding: 1.25rem 1.5rem;
+        border: 1.5px solid #f1f5f9;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        height: 100%;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
+        border-color: var(--primary-gold);
+    }
+
+    .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .icon-blue {
+        background: #f0f7ff;
+        color: #2563eb;
+        border: 1px solid #dbeafe;
+    }
+
+    .icon-orange {
+        background: #fff7ed;
+        color: #ea580c;
+        border: 1px solid #ffedd5;
+    }
+
+    .icon-green {
+        background: #f0fdf4;
+        color: #16a34a;
+        border: 1px solid #dcfce7;
+    }
+
+    .icon-purple {
+        background: #faf5ff;
+        color: #9333ea;
+        border: 1px solid #f3e8ff;
+    }
+
+    .card-title-sm {
+        font-size: 0.875rem;
+        color: #64748b;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .card-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .recent-activity-card {
+        background: white;
+        border-radius: 16px;
+        border: 1.5px solid #f1f5f9;
+        overflow: hidden;
+        margin-top: 1.5rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+    }
+
+    .card-header-premium {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .nav-pills-premium {
+        gap: 0.5rem;
+        padding: 0.4rem;
+        background: #f1f5f9;
+        border-radius: 12px;
+        display: inline-flex;
+    }
+
+    .nav-pills-premium .nav-link {
+        border-radius: 8px;
+        padding: 0.5rem 1.25rem;
+        font-weight: 700;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        transition: all 0.2s;
+        border: none;
+    }
+
+    .nav-pills-premium .nav-link.active {
+        background: #0f172a;
+        color: white;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2);
+    }
+
+    .table-premium th {
+        background: #0f172a !important;
+        color: #f8fafc !important;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 1rem 1.5rem !important;
+        border: none !important;
+    }
+
+    .table-premium td {
+        padding: 0.75rem 1.5rem !important;
+        vertical-align: middle;
+        font-size: 14px;
+        font-weight: 500;
+        color: #334155;
+    }
+
+    .status-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-pending {
+        background: #fff7ed;
+        color: #c2410c;
+    }
+
+    .badge-completed {
+        background: #f0fdf4;
+        color: #15803d;
+    }
+
+    .badge-ongoing {
+        background: #eff6ff;
+        color: #1d4ed8;
+    }
+
+    .badge-rejected {
+        background: #fef2f2;
+        color: #991b1b;
+    }
+
+    .quick-action-btn {
+        background: #fff;
+        border: 1.5px solid #f1f5f9;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        text-align: left;
+        transition: all 0.2s;
+        text-decoration: none;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .quick-action-btn:hover {
+        background: #f8fafc;
+        border-color: var(--primary-gold);
+        transform: translateX(5px);
+    }
+
+    .quick-action-btn i {
+        font-size: 1.25rem;
+        display: block;
+    }
+
+    .quick-action-btn span {
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .demo-badge {
+        font-size: 10px;
+        background: #f1f5f9;
+        color: #94a3b8;
+        padding: 2px 6px;
+        border-radius: 4px;
+        margin-left: 8px;
+        font-weight: normal;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="dashboard-hero">
+        <div class="row align-items-center">
+            <div class="col-md-9">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="badge bg-white bg-opacity-10 text-white px-3 py-2 rounded-pill fw-bold"
+                        style="font-size: 10px; letter-spacing: 1px; border: 1px solid rgba(255,255,255,0.1);">CITIZEN PORTAL</span>
+                    <h1 class="fw-black m-0" style="font-size: 2.25rem; letter-spacing: -0.04em;">Welcome back, {{ user.first_name }}!</h1>
+                </div>
+                <p class="text-white text-opacity-60 fw-medium mb-4" style="max-width: 600px;">Centralized command for your appointments, suggestions, and situational dispatches.</p>
+                <div class="d-flex gap-3">
+                    <a href="/request_appointment/" class="btn btn-white rounded-pill px-4 py-2 fw-bold" style="background: white; color: #0f172a; border: none; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">
+                        <i class="bi bi-calendar-plus-fill me-2"></i>Schedule Session
+                    </a>
+                    <a href="/new_suggestion/" class="btn btn-outline-white rounded-pill px-4 py-2 fw-bold border-white border-opacity-25" style="color: white; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;">
+                        <i class="bi bi-lightbulb-fill me-2"></i>New Initiative
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-3 d-none d-md-block text-end">
+                <img src="{% static 'images/poi_logo_golden.png' %}" alt="Logo" style="height: 100px; opacity: 0.9; filter: drop-shadow(0 0 20px rgba(0,0,0,0.2));">
+            </div>
+        </div>
+    </div>
+ 
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon icon-blue">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+                <div>
+                    <div class="card-title-sm">Appointments</div>
+                    <div class="card-value" style="font-size: 1.25rem;">{{ appointments_count|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon icon-orange">
+                    <i class="bi bi-lightbulb-fill"></i>
+                </div>
+                <div>
+                    <div class="card-title-sm">Suggestions</div>
+                    <div class="card-value" style="font-size: 1.25rem;">{{ suggestions_count|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon icon-green">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div>
+                    <div class="card-title-sm">Complaints</div>
+                    <div class="card-value" style="font-size: 1.25rem;">{{ complaints_count|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon icon-purple">
+                    <i class="bi bi-bell-fill"></i>
+                </div>
+                <div>
+                    <div class="card-title-sm">Notifications</div>
+                    <div class="card-value" style="font-size: 1.25rem;">{{ header_notification_count|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-xl-9">
+            <div class="recent-activity-card">
+                <div class="card-header-premium bg-white border-0 pb-0">
+                    <ul class="nav nav-pills nav-pills-premium" id="pills-tab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="pills-appointment-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-appointment" type="button" role="tab">Appointments</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pills-suggestion-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-suggestion" type="button" role="tab">Suggestions</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="pills-complaint-tab" data-bs-toggle="pill"
+                                data-bs-target="#pills-complaint" type="button" role="tab">Complaints</button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="tab-content" id="pills-tabContent"> 
+                    <div class="tab-pane fade show active" id="pills-appointment" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-premium mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Politician</th>
+                                        <th>Date & Time</th>
+                                        <th>Status</th>
+                                        <th>Location</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if recent_appointments %}
+                                    {% for appt in recent_appointments %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-slate-900">{{ appt.politician.first_name }} {{ appt.politician.last_name }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-slate-900 fw-medium">{{ appt.visit_date }}</div>
+                                            <div class="text-slate-500 small">{{ appt.visit_time }}</div>
+                                        </td>
+                                        <td>
+                                            <span class="status-badge 
+                                                    {% if appt.status == 'pending' %}badge-pending
+                                                    {% elif appt.status == 'approved' %}badge-completed
+                                                    {% elif appt.status == 'rejected' %}badge-rejected
+                                                    {% else %}badge-ongoing{% endif %}">
+                                                {{ appt.status|title }}
+                                            </span>
+                                        </td>
+                                        <td><span class="text-slate-500">{{ appt.location|default:"N/A" }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %} 
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-slate-500">No appointments found</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+ 
+                    <div class="tab-pane fade" id="pills-suggestion" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-premium mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Submitted On</th>
+                                        <th>Progress</th>
+                                        <th>Officer</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if recent_suggestions %}
+                                    {% for sug in recent_suggestions %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-slate-900">{{ sug.title }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-slate-500">{{ sug.created_at|date:"M d, Y" }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 6px; width: 100px;">
+                                                <div class="progress-bar bg-success" role="progressbar"
+                                                    style="width: {{ sug.progress|default:0 }}%;"
+                                                    aria-valuenow="{{ sug.progress|default:0 }}" aria-valuemin="0"
+                                                    aria-valuemax="100"></div>
+                                            </div>
+                                            <span class="small text-slate-500">{{ sug.progress|default:0 }}%
+                                                Complete</span>
+                                        </td>
+                                        <td><span class="text-slate-500">{{ sug.officer_incharge.first_name|default:"Unassigned" }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %} 
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-slate-500">No suggestions found</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+ 
+                    <div class="tab-pane fade" id="pills-complaint" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-premium mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Priority</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if recent_complaints %}
+                                    {% for comp in recent_complaints %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-slate-900">{{ comp.title }}</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-slate-500">{{ comp.created_at|date:"M d, Y" }}</div>
+                                        </td>
+                                        <td>
+                                            <span
+                                                class="status-badge {% if comp.status %}badge-completed{% else %}badge-pending{% endif %}">
+                                                {% if comp.status %}Resolved{% else %}Pending{% endif %}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="text-uppercase fw-bold"
+                                                style="font-size: 0.7rem; color: {% if comp.priority|lower == 'high' %}#ef4444{% elif comp.priority|lower == 'medium' %}#f59e0b{% else %}#10b981{% endif %};">
+                                                {{ comp.priority|default:"low" }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %} 
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-slate-500">No complaints found</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+ 
+        <div class="col-xl-3">
+            <div class="recent-activity-card p-4">
+                <h6 class="mb-4 fw-black text-uppercase" style="font-size: 11px; letter-spacing: 1px; color: #64748b;">Quick Commands</h6>
+                <div class="d-flex flex-column gap-2">
+                    <a href="/new_suggestion/" class="quick-action-btn">
+                        <i class="bi bi-lightbulb-fill text-warning"></i>
+                        <span>New Suggestion</span>
+                    </a>
+                    <a href="/new_complaint/" class="quick-action-btn">
+                        <i class="bi bi-file-earmark-text-fill text-danger"></i>
+                        <span>New Complaint</span>
+                    </a>
+                    <a href="/request_appointment/" class="quick-action-btn">
+                        <i class="bi bi-calendar-plus-fill text-primary"></i>
+                        <span>Request Appointment</span>
+                    </a>
+                </div>
+
+                <div class="mt-4 p-3 rounded-3" style="background: #f8fafc; border: 1.5px dashed #e2e8f0;">
+                    <h6 class="fw-bold mb-3" style="font-size: 12px;">Security Resources</h6>
+                    <ul class="list-unstyled small text-slate-600 mb-0 d-flex flex-column gap-2">
+                        <li><i class="bi bi-shield-lock me-2 text-primary"></i>Tracking Protocol</li>
+                        <li><i class="bi bi-shield-lock me-2 text-primary"></i>Session Guidelines</li>
+                        <li><i class="bi bi-shield-lock me-2 text-primary"></i>Contact Intelligence</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

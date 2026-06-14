@@ -1,0 +1,200 @@
+{
+  "categories": [
+    { "code": "AP", "name": "Andhra Pradesh", "total_seats": 11 },
+    { "code": "AR", "name": "Arunachal Pradesh", "total_seats": 1 },
+    { "code": "AS", "name": "Assam", "total_seats": 7 },
+    { "code": "BR", "name": "Bihar", "total_seats": 16 },
+    { "code": "CG", "name": "Chhattisgarh", "total_seats": 5 },
+    { "code": "DL", "name": "Delhi (NCT)", "total_seats": 3 },
+    { "code": "GA", "name": "Goa", "total_seats": 1 },
+    { "code": "GJ", "name": "Gujarat", "total_seats": 11 },
+    { "code": "HR", "name": "Haryana", "total_seats": 5 },
+    { "code": "HP", "name": "Himachal Pradesh", "total_seats": 3 },
+    { "code": "JK", "name": "Jammu and Kashmir", "total_seats": 4 },
+    { "code": "JH", "name": "Jharkhand", "total_seats": 6 },
+    { "code": "KA", "name": "Karnataka", "total_seats": 12 },
+    { "code": "KL", "name": "Kerala", "total_seats": 9 },
+    { "code": "MP", "name": "Madhya Pradesh", "total_seats": 11 },
+    { "code": "MH", "name": "Maharashtra", "total_seats": 19 },
+    { "code": "MN", "name": "Manipur", "total_seats": 1 },
+    { "code": "ML", "name": "Meghalaya", "total_seats": 1 },
+    { "code": "MZ", "name": "Mizoram", "total_seats": 1 },
+    { "code": "NL", "name": "Nagaland", "total_seats": 1 },
+    { "code": "OD", "name": "Odisha", "total_seats": 10 },
+    { "code": "PY", "name": "Puducherry", "total_seats": 1 },
+    { "code": "PB", "name": "Punjab", "total_seats": 7 },
+    { "code": "RJ", "name": "Rajasthan", "total_seats": 10 },
+    { "code": "SK", "name": "Sikkim", "total_seats": 1 },
+    { "code": "TN", "name": "Tamil Nadu", "total_seats": 18 },
+    { "code": "TS", "name": "Telangana", "total_seats": 7 },
+    { "code": "TR", "name": "Tripura", "total_seats": 1 },
+    { "code": "UP", "name": "Uttar Pradesh", "total_seats": 31 },
+    { "code": "UK", "name": "Uttarakhand", "total_seats": 3 },
+    { "code": "WB", "name": "West Bengal", "total_seats": 16 },
+    { "code": "NOM", "name": "Nominated Members", "total_seats": 12 }
+  ],
+  "seats": {
+    "AP": [
+      { "id": "AP-01", "label": "Seat 1" }, { "id": "AP-02", "label": "Seat 2" }, { "id": "AP-03", "label": "Seat 3" },
+      { "id": "AP-04", "label": "Seat 4" }, { "id": "AP-05", "label": "Seat 5" }, { "id": "AP-06", "label": "Seat 6" },
+      { "id": "AP-07", "label": "Seat 7" }, { "id": "AP-08", "label": "Seat 8" }, { "id": "AP-09", "label": "Seat 9" },
+      { "id": "AP-10", "label": "Seat 10" }, { "id": "AP-11", "label": "Seat 11" }
+    ],
+    "AR": [
+      { "id": "AR-01", "label": "Seat 1" }
+    ],
+    "AS": [
+      { "id": "AS-01", "label": "Seat 1" }, { "id": "AS-02", "label": "Seat 2" }, { "id": "AS-03", "label": "Seat 3" },
+      { "id": "AS-04", "label": "Seat 4" }, { "id": "AS-05", "label": "Seat 5" }, { "id": "AS-06", "label": "Seat 6" },
+      { "id": "AS-07", "label": "Seat 7" }
+    ],
+    "BR": [
+      { "id": "BR-01", "label": "Seat 1" }, { "id": "BR-02", "label": "Seat 2" }, { "id": "BR-03", "label": "Seat 3" },
+      { "id": "BR-04", "label": "Seat 4" }, { "id": "BR-05", "label": "Seat 5" }, { "id": "BR-06", "label": "Seat 6" },
+      { "id": "BR-07", "label": "Seat 7" }, { "id": "BR-08", "label": "Seat 8" }, { "id": "BR-09", "label": "Seat 9" },
+      { "id": "BR-10", "label": "Seat 10" }, { "id": "BR-11", "label": "Seat 11" }, { "id": "BR-12", "label": "Seat 12" },
+      { "id": "BR-13", "label": "Seat 13" }, { "id": "BR-14", "label": "Seat 14" }, { "id": "BR-15", "label": "Seat 15" },
+      { "id": "BR-16", "label": "Seat 16" }
+    ],
+    "CG": [
+      { "id": "CG-01", "label": "Seat 1" }, { "id": "CG-02", "label": "Seat 2" }, { "id": "CG-03", "label": "Seat 3" },
+      { "id": "CG-04", "label": "Seat 4" }, { "id": "CG-05", "label": "Seat 5" }
+    ],
+    "DL": [
+      { "id": "DL-01", "label": "Seat 1" }, { "id": "DL-02", "label": "Seat 2" }, { "id": "DL-03", "label": "Seat 3" }
+    ],
+    "GA": [
+      { "id": "GA-01", "label": "Seat 1" }
+    ],
+    "GJ": [
+      { "id": "GJ-01", "label": "Seat 1" }, { "id": "GJ-02", "label": "Seat 2" }, { "id": "GJ-03", "label": "Seat 3" },
+      { "id": "GJ-04", "label": "Seat 4" }, { "id": "GJ-05", "label": "Seat 5" }, { "id": "GJ-06", "label": "Seat 6" },
+      { "id": "GJ-07", "label": "Seat 7" }, { "id": "GJ-08", "label": "Seat 8" }, { "id": "GJ-09", "label": "Seat 9" },
+      { "id": "GJ-10", "label": "Seat 10" }, { "id": "GJ-11", "label": "Seat 11" }
+    ],
+    "HR": [
+      { "id": "HR-01", "label": "Seat 1" }, { "id": "HR-02", "label": "Seat 2" }, { "id": "HR-03", "label": "Seat 3" },
+      { "id": "HR-04", "label": "Seat 4" }, { "id": "HR-05", "label": "Seat 5" }
+    ],
+    "HP": [
+      { "id": "HP-01", "label": "Seat 1" }, { "id": "HP-02", "label": "Seat 2" }, { "id": "HP-03", "label": "Seat 3" }
+    ],
+    "JK": [
+      { "id": "JK-01", "label": "Seat 1" }, { "id": "JK-02", "label": "Seat 2" }, { "id": "JK-03", "label": "Seat 3" },
+      { "id": "JK-04", "label": "Seat 4" }
+    ],
+    "JH": [
+      { "id": "JH-01", "label": "Seat 1" }, { "id": "JH-02", "label": "Seat 2" }, { "id": "JH-03", "label": "Seat 3" },
+      { "id": "JH-04", "label": "Seat 4" }, { "id": "JH-05", "label": "Seat 5" }, { "id": "JH-06", "label": "Seat 6" }
+    ],
+    "KA": [
+      { "id": "KA-01", "label": "Seat 1" }, { "id": "KA-02", "label": "Seat 2" }, { "id": "KA-03", "label": "Seat 3" },
+      { "id": "KA-04", "label": "Seat 4" }, { "id": "KA-05", "label": "Seat 5" }, { "id": "KA-06", "label": "Seat 6" },
+      { "id": "KA-07", "label": "Seat 7" }, { "id": "KA-08", "label": "Seat 8" }, { "id": "KA-09", "label": "Seat 9" },
+      { "id": "KA-10", "label": "Seat 10" }, { "id": "KA-11", "label": "Seat 11" }, { "id": "KA-12", "label": "Seat 12" }
+    ],
+    "KL": [
+      { "id": "KL-01", "label": "Seat 1" }, { "id": "KL-02", "label": "Seat 2" }, { "id": "KL-03", "label": "Seat 3" },
+      { "id": "KL-04", "label": "Seat 4" }, { "id": "KL-05", "label": "Seat 5" }, { "id": "KL-06", "label": "Seat 6" },
+      { "id": "KL-07", "label": "Seat 7" }, { "id": "KL-08", "label": "Seat 8" }, { "id": "KL-09", "label": "Seat 9" }
+    ],
+    "MP": [
+      { "id": "MP-01", "label": "Seat 1" }, { "id": "MP-02", "label": "Seat 2" }, { "id": "MP-03", "label": "Seat 3" },
+      { "id": "MP-04", "label": "Seat 4" }, { "id": "MP-05", "label": "Seat 5" }, { "id": "MP-06", "label": "Seat 6" },
+      { "id": "MP-07", "label": "Seat 7" }, { "id": "MP-08", "label": "Seat 8" }, { "id": "MP-09", "label": "Seat 9" },
+      { "id": "MP-10", "label": "Seat 10" }, { "id": "MP-11", "label": "Seat 11" }
+    ],
+    "MH": [
+      { "id": "MH-01", "label": "Seat 1" }, { "id": "MH-02", "label": "Seat 2" }, { "id": "MH-03", "label": "Seat 3" },
+      { "id": "MH-04", "label": "Seat 4" }, { "id": "MH-05", "label": "Seat 5" }, { "id": "MH-06", "label": "Seat 6" },
+      { "id": "MH-07", "label": "Seat 7" }, { "id": "MH-08", "label": "Seat 8" }, { "id": "MH-09", "label": "Seat 9" },
+      { "id": "MH-10", "label": "Seat 10" }, { "id": "MH-11", "label": "Seat 11" }, { "id": "MH-12", "label": "Seat 12" },
+      { "id": "MH-13", "label": "Seat 13" }, { "id": "MH-14", "label": "Seat 14" }, { "id": "MH-15", "label": "Seat 15" },
+      { "id": "MH-16", "label": "Seat 16" }, { "id": "MH-17", "label": "Seat 17" }, { "id": "MH-18", "label": "Seat 18" },
+      { "id": "MH-19", "label": "Seat 19" }
+    ],
+    "MN": [
+      { "id": "MN-01", "label": "Seat 1" }
+    ],
+    "ML": [
+      { "id": "ML-01", "label": "Seat 1" }
+    ],
+    "MZ": [
+      { "id": "MZ-01", "label": "Seat 1" }
+    ],
+    "NL": [
+      { "id": "NL-01", "label": "Seat 1" }
+    ],
+    "OD": [
+      { "id": "OD-01", "label": "Seat 1" }, { "id": "OD-02", "label": "Seat 2" }, { "id": "OD-03", "label": "Seat 3" },
+      { "id": "OD-04", "label": "Seat 4" }, { "id": "OD-05", "label": "Seat 5" }, { "id": "OD-06", "label": "Seat 6" },
+      { "id": "OD-07", "label": "Seat 7" }, { "id": "OD-08", "label": "Seat 8" }, { "id": "OD-09", "label": "Seat 9" },
+      { "id": "OD-10", "label": "Seat 10" }
+    ],
+    "PY": [
+      { "id": "PY-01", "label": "Seat 1" }
+    ],
+    "PB": [
+      { "id": "PB-01", "label": "Seat 1" }, { "id": "PB-02", "label": "Seat 2" }, { "id": "PB-03", "label": "Seat 3" },
+      { "id": "PB-04", "label": "Seat 4" }, { "id": "PB-05", "label": "Seat 5" }, { "id": "PB-06", "label": "Seat 6" },
+      { "id": "PB-07", "label": "Seat 7" }
+    ],
+    "RJ": [
+      { "id": "RJ-01", "label": "Seat 1" }, { "id": "RJ-02", "label": "Seat 2" }, { "id": "RJ-03", "label": "Seat 3" },
+      { "id": "RJ-04", "label": "Seat 4" }, { "id": "RJ-05", "label": "Seat 5" }, { "id": "RJ-06", "label": "Seat 6" },
+      { "id": "RJ-07", "label": "Seat 7" }, { "id": "RJ-08", "label": "Seat 8" }, { "id": "RJ-09", "label": "Seat 9" },
+      { "id": "RJ-10", "label": "Seat 10" }
+    ],
+    "SK": [
+      { "id": "SK-01", "label": "Seat 1" }
+    ],
+    "TN": [
+      { "id": "TN-01", "label": "Seat 1" }, { "id": "TN-02", "label": "Seat 2" }, { "id": "TN-03", "label": "Seat 3" },
+      { "id": "TN-04", "label": "Seat 4" }, { "id": "TN-05", "label": "Seat 5" }, { "id": "TN-06", "label": "Seat 6" },
+      { "id": "TN-07", "label": "Seat 7" }, { "id": "TN-08", "label": "Seat 8" }, { "id": "TN-09", "label": "Seat 9" },
+      { "id": "TN-10", "label": "Seat 10" }, { "id": "TN-11", "label": "Seat 11" }, { "id": "TN-12", "label": "Seat 12" },
+      { "id": "TN-13", "label": "Seat 13" }, { "id": "TN-14", "label": "Seat 14" }, { "id": "TN-15", "label": "Seat 15" },
+      { "id": "TN-16", "label": "Seat 16" }, { "id": "TN-17", "label": "Seat 17" }, { "id": "TN-18", "label": "Seat 18" }
+    ],
+    "TS": [
+      { "id": "TS-01", "label": "Seat 1" }, { "id": "TS-02", "label": "Seat 2" }, { "id": "TS-03", "label": "Seat 3" },
+      { "id": "TS-04", "label": "Seat 4" }, { "id": "TS-05", "label": "Seat 5" }, { "id": "TS-06", "label": "Seat 6" },
+      { "id": "TS-07", "label": "Seat 7" }
+    ],
+    "TR": [
+      { "id": "TR-01", "label": "Seat 1" }
+    ],
+    "UP": [
+      { "id": "UP-01", "label": "Seat 1" }, { "id": "UP-02", "label": "Seat 2" }, { "id": "UP-03", "label": "Seat 3" },
+      { "id": "UP-04", "label": "Seat 4" }, { "id": "UP-05", "label": "Seat 5" }, { "id": "UP-06", "label": "Seat 6" },
+      { "id": "UP-07", "label": "Seat 7" }, { "id": "UP-08", "label": "Seat 8" }, { "id": "UP-09", "label": "Seat 9" },
+      { "id": "UP-10", "label": "Seat 10" }, { "id": "UP-11", "label": "Seat 11" }, { "id": "UP-12", "label": "Seat 12" },
+      { "id": "UP-13", "label": "Seat 13" }, { "id": "UP-14", "label": "Seat 14" }, { "id": "UP-15", "label": "Seat 15" },
+      { "id": "UP-16", "label": "Seat 16" }, { "id": "UP-17", "label": "Seat 17" }, { "id": "UP-18", "label": "Seat 18" },
+      { "id": "UP-19", "label": "Seat 19" }, { "id": "UP-20", "label": "Seat 20" }, { "id": "UP-21", "label": "Seat 21" },
+      { "id": "UP-22", "label": "Seat 22" }, { "id": "UP-23", "label": "Seat 23" }, { "id": "UP-24", "label": "Seat 24" },
+      { "id": "UP-25", "label": "Seat 25" }, { "id": "UP-26", "label": "Seat 26" }, { "id": "UP-27", "label": "Seat 27" },
+      { "id": "UP-28", "label": "Seat 28" }, { "id": "UP-29", "label": "Seat 29" }, { "id": "UP-30", "label": "Seat 30" },
+      { "id": "UP-31", "label": "Seat 31" }
+    ],
+    "UK": [
+      { "id": "UK-01", "label": "Seat 1" }, { "id": "UK-02", "label": "Seat 2" }, { "id": "UK-03", "label": "Seat 3" }
+    ],
+    "WB": [
+      { "id": "WB-01", "label": "Seat 1" }, { "id": "WB-02", "label": "Seat 2" }, { "id": "WB-03", "label": "Seat 3" },
+      { "id": "WB-04", "label": "Seat 4" }, { "id": "WB-05", "label": "Seat 5" }, { "id": "WB-06", "label": "Seat 6" },
+      { "id": "WB-07", "label": "Seat 7" }, { "id": "WB-08", "label": "Seat 8" }, { "id": "WB-09", "label": "Seat 9" },
+      { "id": "WB-10", "label": "Seat 10" }, { "id": "WB-11", "label": "Seat 11" }, { "id": "WB-12", "label": "Seat 12" },
+      { "id": "WB-13", "label": "Seat 13" }, { "id": "WB-14", "label": "Seat 14" }, { "id": "WB-15", "label": "Seat 15" },
+      { "id": "WB-16", "label": "Seat 16" }
+    ],
+    "NOM": [
+      { "id": "NOM-01", "label": "Nominated Seat 1" }, { "id": "NOM-02", "label": "Nominated Seat 2" },
+      { "id": "NOM-03", "label": "Nominated Seat 3" }, { "id": "NOM-04", "label": "Nominated Seat 4" },
+      { "id": "NOM-05", "label": "Nominated Seat 5" }, { "id": "NOM-06", "label": "Nominated Seat 6" },
+      { "id": "NOM-07", "label": "Nominated Seat 7" }, { "id": "NOM-08", "label": "Nominated Seat 8" },
+      { "id": "NOM-09", "label": "Nominated Seat 9" }, { "id": "NOM-10", "label": "Nominated Seat 10" },
+      { "id": "NOM-11", "label": "Nominated Seat 11" }, { "id": "NOM-12", "label": "Nominated Seat 12" }
+    ]
+  }
+}

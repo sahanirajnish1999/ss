@@ -1,0 +1,657 @@
+{% extends "web-admin/dashboard_base.html" %} {% load static %}
+{% block extra_head %}
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+/>
+<style>
+  :root {
+    --primary-gold: #c5a059;
+    --primary-gold-dark: #b08d4b;
+    --slate-900: #0f172a;
+    --slate-800: #1e293b;
+    --slate-700: #334155;
+  }
+
+  .visitor-allow-row {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .visitor-allow-row:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 15px -3px rgba(0, 0, 0, 0.05),
+      0 4px 6px -4px rgba(0, 0, 0, 0.05) !important;
+  }
+
+  .visitor-allow-row.denied {
+    opacity: 0.6;
+    background-color: #fef2f2 !important;
+    border-color: #fee2e2 !important;
+  }
+
+  .visitor-allow-row.denied .visitor-name {
+    text-decoration: line-through;
+    color: #94a3b8;
+  }
+
+  .allow-checkbox {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--primary-gold);
+    cursor: pointer;
+    border-radius: 6px;
+  }
+
+  .premium-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid rgba(241, 245, 249, 1);
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.02),
+      0 2px 4px -1px rgba(0, 0, 0, 0.01);
+  }
+
+  .form-control-premium {
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+    background-color: #f8fafc;
+  }
+
+  .form-control-premium:focus {
+    background-color: #fff;
+    border-color: var(--primary-gold);
+    box-shadow: 0 0 0 3px rgba(197, 160, 89, 0.15);
+    outline: none;
+  }
+
+  .input-icon-group {
+    position: relative;
+  }
+
+  .input-icon-group i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 1rem;
+  }
+
+  .input-icon-group .form-control-premium {
+    padding-left: 38px;
+  }
+
+  .btn-gold-sm {
+    background-color: rgba(197, 160, 89, 0.1);
+    color: var(--primary-gold-dark);
+    border: 1px solid rgba(197, 160, 89, 0.2);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+
+  .btn-gold-sm:hover {
+    background-color: var(--primary-gold);
+    color: #fff;
+  }
+
+  .btn-submit-gold {
+    background: linear-gradient(
+      135deg,
+      var(--primary-gold) 0%,
+      var(--primary-gold-dark) 100%
+    );
+    color: white;
+    border: none;
+    padding: 0.75rem 2.5rem;
+    border-radius: 12px;
+    font-weight: 600;
+    box-shadow: 0 4px 14px rgba(197, 160, 89, 0.3);
+    transition: all 0.2s;
+  }
+
+  .btn-submit-gold:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(197, 160, 89, 0.4);
+    color: white;
+  }
+
+  /* Custom Input Premium Styles matching my_profile Date of Birth */
+  .input-wrapper {
+    position: relative;
+  }
+
+  .input-icon-left {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 1rem;
+    pointer-events: none;
+    transition: color 0.3s ease;
+  }
+
+  .input-premium-new {
+    width: 100%;
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.6rem 0.85rem 0.6rem 2.25rem;
+    font-size: 14px;
+    font-weight: 300;
+    color: #334155;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .input-premium-new:focus {
+    border-color: var(--primary-gold, #c5a059);
+    box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
+    outline: none;
+  }
+
+  .input-premium-new:focus ~ .input-icon-left {
+    color: var(--primary-gold, #c5a059);
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container-fluid py-4" style="max-width: 1400px">
+  <!-- Top Header Card -->
+  <div class="premium-card mb-4 p-4">
+    <div
+      class="d-flex flex-wrap align-items-center justify-content-between gap-3"
+    >
+      <div class="d-flex align-items-center gap-3">
+        <a
+          href="/appointments/"
+          class="btn-back-gold text-decoration-none d-flex align-items-center justify-content-center rounded-3"
+          style="
+            width: 40px;
+            height: 40px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            color: var(--primary-gold);
+          "
+        >
+          <i class="bi bi-arrow-left fs-5"></i>
+        </a>
+        <div>
+          <h4
+            class="mb-1 text-slate-900 fw-black"
+            style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;"
+          >
+            Reschedule Appointment
+          </h4>
+          <p class="text-muted small mb-0">
+            Update execution schedule, manage attendees, and customize visit
+            credentials.
+          </p>
+        </div>
+      </div>
+      <span
+        class="badge rounded-pill px-3 py-2 text-capitalize border fw-semibold tracking-wide {% if appointment.status == 'approved' %}bg-success bg-opacity-10 text-success border-success border-opacity-20 {% elif appointment.status == 'rejected' %}bg-danger bg-opacity-10 text-danger border-danger border-opacity-20 {% else %}bg-warning bg-opacity-10 text-warning border-warning border-opacity-20{% endif %}"
+      >
+        <i
+          class="bi bi-circle-fill me-1"
+          style="font-size: 6px; vertical-align: middle"
+        ></i>
+        {{ appointment.status }}
+      </span>
+    </div>
+  </div>
+
+  <form method="post" action="" id="rescheduleForm">
+    {% csrf_token %}
+
+    <div class="row g-4">
+      <!-- Left Hand Summary Pane -->
+      <div class="col-lg-4">
+        <div
+          class="premium-card p-4 h-100 d-flex flex-column justify-content-between"
+        >
+          <div>
+            <div
+              class="text-uppercase tracking-wider text-muted fw-bold mb-3"
+              style="font-size: 11px"
+            >
+              Primary Applicant
+            </div>
+            <div
+              class="d-flex align-items-center gap-3 mb-4 p-3 rounded-3"
+              style="background-color: #f8fafc; border: 1px solid #f1f5f9"
+            >
+              <div
+                class="rounded-circle bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center shadow-sm"
+                style="
+                  width: 52px;
+                  height: 52px;
+                  font-weight: 800;
+                  font-size: 1.1rem;
+                  border: 2px solid #fff;
+                "
+              >
+                {{ appointment.user.first_name|slice:":1" }}{{ appointment.user.last_name|slice:":1" }}
+              </div>
+              <div>
+                <div class="fw-bold text-slate-900 fs-6">
+                  {{ appointment.user.first_name }} {{ appointment.user.last_name }}
+                </div>
+                <small class="text-muted d-block"
+                  ><i class="bi bi-telephone me-1"></i> {{ appointment.user.contact_no|default:"-" }}</small
+                >
+                <span
+                  class="badge bg-white text-primary border border-primary border-opacity-20 mt-1 small"
+                  style="font-size: 11px"
+                  >{{ appointment.user.designation|default:"Applicant" }}</span
+                >
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <div
+                class="text-uppercase tracking-wider text-muted fw-bold mb-2"
+                style="font-size: 11px"
+              >
+                Purpose of Visit
+              </div>
+              <div
+                class="p-3 rounded-3 text-slate-800 bg-light-subtle border"
+                style="font-size: 13px; line-height: 1.5; min-height: 60px"
+              >
+                {{ appointment.purpose|default:"No description provided." }}
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-top border-light">
+            <div class="row g-3 text-start">
+              <div class="col-6">
+                <span class="text-muted d-block small mb-1"
+                  ><i class="bi bi-calendar-event me-1"></i> Requested
+                  Date</span
+                >
+                <span class="fw-semibold text-slate-800" style="font-size: 13px"
+                  >{{ appointment.requested_visit_date|date:"d M, Y" }}</span
+                >
+              </div>
+              <div class="col-6">
+                <span class="text-muted d-block small mb-1"
+                  ><i class="bi bi-geo-alt me-1"></i> Location</span
+                >
+                <span
+                  class="fw-semibold text-slate-800 text-truncate d-block"
+                  style="font-size: 13px"
+                  title="{{ appointment.requested_location }}"
+                  >{{ appointment.requested_location|default:"-" }}</span
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Hand Allocation Pane -->
+      <div class="col-lg-8">
+        <div class="premium-card p-4 h-100">
+          <div
+            class="text-uppercase tracking-wider text-muted fw-bold mb-3"
+            style="font-size: 11px"
+          >
+            New Logistics Config
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-slate-700 small mb-2"
+                >Visit Date <span class="text-danger">*</span></label
+              >
+              <div class="input-wrapper">
+                <input
+                  type="date"
+                  name="visit_date"
+                  class="input-premium-new w-100"
+                  required
+                  value="{{ display_date|date:'Y-m-d' }}"
+                />
+                <i class="bi bi-calendar3 input-icon-left"></i>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-slate-700 small mb-2"
+                >Visit Time <span class="text-danger">*</span></label
+              >
+              <div class="input-wrapper">
+                <input
+                  type="time"
+                  name="visit_time"
+                  class="input-premium-new w-100"
+                  required
+                  value="{% if display_time %}{{ display_time|time:'H:i' }}{% else %}12:00{% endif %}"
+                />
+                <i class="bi bi-clock input-icon-left"></i>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-slate-700 small mb-2"
+                >Duration (Minutes)</label
+              >
+              <div class="input-wrapper">
+                <input
+                  type="number"
+                  name="duration"
+                  class="input-premium-new w-100"
+                  min="1"
+                  value="{{ appointment.duration|default:30 }}"
+                />
+                <i class="bi bi-hourglass-split input-icon-left"></i>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold text-slate-700 small mb-2"
+                >Final Destination Venue</label
+              >
+              <div class="input-wrapper">
+                <input
+                  type="text"
+                  name="location"
+                  class="input-premium-new w-100"
+                  value="{{ appointment.location|default:appointment.requested_location }}"
+                  placeholder="Final venue or room assignment"
+                />
+                <i class="bi bi-building input-icon-left"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Management Matrix for Co-Visitors -->
+    <div class="premium-card p-4 mt-4">
+      <div
+        class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+      >
+        <div>
+          <div
+            class="text-uppercase tracking-wider text-muted fw-bold"
+            style="font-size: 11px"
+          >
+            Clearance Matrix
+          </div>
+          <p class="text-muted small mb-0">
+            Toggle switches below to permit or exclude selected group entries
+            from this specific block appointment.
+          </p>
+        </div>
+        <span
+          class="badge bg-slate-900 text-white rounded-pill px-3 py-2 small fw-normal"
+        >
+          {{ visitors|length }} Manifested
+        </span>
+      </div>
+
+      {% if visitors %}
+      <div class="row g-3" id="existingVisitorsList">
+        {% for v in visitors %}
+        <div class="col-md-6">
+          <div
+            class="visitor-allow-row d-flex align-items-center gap-3 bg-white rounded-4 p-3 shadow-sm {% if not v.is_allowed %}denied{% endif %}"
+            data-row-id="{{ v.id }}"
+          >
+            <div class="form-check m-0 p-0 ps-2 d-flex align-items-center">
+              <input
+                type="checkbox"
+                class="allow-checkbox"
+                name="visitor_allow_{{ v.id }}"
+                id="visitor_allow_{{ v.id }}"
+                {%
+                if
+                v.is_allowed
+                %}checked{%
+                endif
+                %}
+                onchange="toggleVisitorAllowRow(this)"
+              />
+            </div>
+            <label
+              for="visitor_allow_{{ v.id }}"
+              class="flex-grow-1 mb-0 user-select-none"
+              style="cursor: pointer"
+            >
+              <div class="d-flex align-items-center gap-2">
+                <span
+                  class="visitor-status-dot flex-shrink-0"
+                  style="width: 10px; height: 10px; border-radius: 50%; background: {% if v.is_allowed %}#10b981{% else %}#ef4444{% endif %}; box-shadow: 0 0 8px {% if v.is_allowed %}rgba(16,185,129,0.4){% else %}rgba(239,68,68,0.4){% endif %};"
+                ></span>
+                <div>
+                  <div
+                    class="visitor-name fw-bold text-slate-900"
+                    style="font-size: 14px"
+                  >
+                    {{ v.name }}
+                  </div>
+                  <div class="text-muted small mt-0.5">
+                    {{ v.designation|default:"Visitor" }} &middot;
+                    <span class="text-slate-700">{{ v.mobile }}</span>
+                  </div>
+                  <div
+                    class="text-muted font-monospace mt-1"
+                    style="font-size: 11px"
+                  >
+                    <span class="bg-light px-1.5 py-0.5 rounded text-secondary"
+                      >Loc: {{ v.location|default:"N/A" }}</span
+                    >
+                    <span
+                      class="bg-light px-1.5 py-0.5 rounded text-secondary ms-1"
+                      >ID: [Aadhaar Redacted]</span
+                    >
+                  </div>
+                </div>
+              </div>
+            </label>
+            <span
+              class="badge rounded-pill px-2.5 py-1.5 allow-label align-self-start {% if v.is_allowed %}bg-success bg-opacity-10 text-success{% else %}bg-danger bg-opacity-10 text-danger{% endif %}"
+              style="font-size: 11px; font-weight: 600"
+            >
+              {% if v.is_allowed %}Allowed{% else %}Denied{% endif %}
+            </span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div
+        class="text-center py-5 text-muted small rounded-4 bg-light border border-dashed"
+      >
+        <i class="bi bi-people fs-2 d-block mb-2 text-neutral-400"></i>
+        No accompanying co-visitors found on this manifest. Add new personnel
+        rows below if required.
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Incremental Registrations -->
+    <div class="premium-card p-4 mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <div
+            class="text-uppercase tracking-wider text-muted fw-bold"
+            style="font-size: 11px"
+          >
+            Append Registrations
+          </div>
+          <p class="text-muted small mb-0">
+            Newly appended rows default directly into permitted states on save
+            processing.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="btn btn-gold-sm d-flex align-items-center gap-1"
+          onclick="addRescheduleVisitor()"
+        >
+          <i class="bi bi-plus-lg"></i> Append Individual Row
+        </button>
+      </div>
+      <div
+        class="table-responsive rounded-4 border bg-white"
+        style="max-height: 320px; overflow-y: auto"
+      >
+        <table class="table table-hover align-middle mb-0">
+          <thead
+            class="table-light small text-muted text-uppercase"
+            style="position: sticky; top: 0; z-index: 2"
+          >
+            <tr>
+              <th
+                class="ps-4 py-3"
+                style="font-size: 11px; font-weight: 700; width: 60px"
+              >
+                Allow
+              </th>
+              <th class="py-3" style="font-size: 11px; font-weight: 700">
+                Full Name
+              </th>
+              <th class="py-3" style="font-size: 11px; font-weight: 700">
+                Designation
+              </th>
+              <th class="py-3" style="font-size: 11px; font-weight: 700">
+                Mobile String
+              </th>
+              <th class="py-3" style="font-size: 11px; font-weight: 700">
+                Govt Identification
+              </th>
+              <th class="py-3" style="font-size: 11px; font-weight: 700">
+                Origin Location
+              </th>
+              <th class="pe-4 py-3 text-end" width="60"></th>
+            </tr>
+          </thead>
+          <tbody id="newVisitorsBody" class="border-top-0"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Submission Trigger -->
+    <div class="text-center mt-4 mb-3">
+      <button
+        type="submit"
+        class="btn btn-submit-gold px-5 d-inline-flex align-items-center gap-2"
+      >
+        <span>Commit Schedule Updates</span>
+        <i class="bi bi-check2-circle fs-5"></i>
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %} {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const dateOpts = {
+      dateFormat: "Y-m-d",
+      altInput: true,
+      altFormat: "d / m / Y",
+      allowInput: true,
+      disableMobile: false,
+    };
+    flatpickr("input[name='visit_date']", dateOpts);
+  });
+</script>
+<script>
+  function toggleVisitorAllowRow(checkbox) {
+    const row = checkbox.closest(".visitor-allow-row");
+    const dot = row.querySelector(".visitor-status-dot");
+    const label = row.querySelector(".allow-label");
+    if (checkbox.checked) {
+      row.classList.remove("denied");
+      dot.style.background = "#10b981";
+      dot.style.boxShadow = "0 0 8px rgba(16,185,129,0.4)";
+      label.textContent = "Allowed";
+      label.className =
+        "badge rounded-pill px-2.5 py-1.5 allow-label align-self-start bg-success bg-opacity-10 text-success";
+    } else {
+      row.classList.add("denied");
+      dot.style.background = "#ef4444";
+      dot.style.boxShadow = "0 0 8px rgba(239,68,68,0.4)";
+      label.textContent = "Denied";
+      label.className =
+        "badge rounded-pill px-2.5 py-1.5 allow-label align-self-start bg-danger bg-opacity-10 text-danger";
+    }
+  }
+
+  let newVisitorIndex = 0;
+  function addRescheduleVisitor() {
+    newVisitorIndex++;
+    const tbody = document.getElementById("newVisitorsBody");
+    const tr = document.createElement("tr");
+    tr.className = "border-bottom border-light animate-fade-in";
+    tr.innerHTML = `
+            <td class="ps-4 py-3 text-center">
+                <input type="hidden" name="new_visitor_allow_${newVisitorIndex}" value="on">
+                <input type="checkbox" class="form-check-input m-0" onchange="this.previousElementSibling.value = this.checked ? 'on' : 'off'" checked title="Allow to visit">
+            </td>
+            <td class="py-3">
+                <input type="hidden" name="new_visitor_index[]" value="${newVisitorIndex}">
+                <input class="form-control-premium py-1.5 px-3 fs-7" name="visitor_name[]" placeholder="e.g. John Doe" style="font-size:13px;">
+            </td>
+            <td class="py-3">
+                <input class="form-control-premium py-1.5 px-3 fs-7" name="visitor_designation[]" placeholder="e.g. Executive" style="font-size:13px;">
+            </td>
+            <td class="py-3">
+                <input class="form-control-premium py-1.5 px-3 fs-7" name="visitor_mobile[]" placeholder="10 Digits" maxlength="10"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')" style="font-size:13px;">
+            </td>
+            <td class="py-3">
+                <input class="form-control-premium py-1.5 px-3 fs-7" name="visitor_aadhar[]" placeholder="UID/No" maxlength="14" style="font-size:13px;">
+            </td>
+            <td class="py-3">
+                <input class="form-control-premium py-1.5 px-3 fs-7" name="visitor_location[]" placeholder="City Address" style="font-size:13px;">
+            </td>
+            <td class="pe-4 py-3 text-end">
+                <button type="button" class="btn btn-outline-danger border-0 p-2 rounded-3 d-inline-flex align-items-center justify-content-center" onclick="this.closest('tr').remove()" style="width:34px; height:34px;">
+                    <i class="bi bi-trash3"></i>
+                </button>
+            </td>`;
+    tbody.appendChild(tr);
+    tr.querySelector('input[name="visitor_name[]"]')?.focus();
+  }
+
+  document
+    .getElementById("rescheduleForm")
+    .addEventListener("submit", function (e) {
+      const rows = document.querySelectorAll("#newVisitorsBody tr");
+      for (const row of rows) {
+        const name = row
+          .querySelector('[name="visitor_name[]"]')
+          ?.value?.trim();
+        const mobile = row
+          .querySelector('[name="visitor_mobile[]"]')
+          ?.value?.trim();
+        if (name && (!mobile || mobile.length !== 10)) {
+          e.preventDefault();
+          alert(
+            "New visitors require a completed valid 10-digit mobile sequence.",
+          );
+          return;
+        }
+        if (
+          !name &&
+          (mobile ||
+            row.querySelector('[name="visitor_aadhar[]"]')?.value?.trim())
+        ) {
+          e.preventDefault();
+          alert(
+            "A valid matching configuration name is required for each active row entry.",
+          );
+          return;
+        }
+      }
+    });
+</script>
+{% endblock %}

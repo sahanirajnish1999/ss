@@ -1,0 +1,1030 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+
+{% block title %}Birthday Management{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+/* ── Base ─────────────────────────────────────── */
+.bday-page { margin: 0 auto; padding: 1.5rem 1rem; }
+
+/* ── Stats Row ────────────────────────────────── */
+.bday-stats { display: flex; gap: 12px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.bday-stat {
+  flex: 1 1 140px;
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.bday-stat-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.bday-stat-num { font-size: 22px; font-weight: 700; color: #1e293b; line-height: 1; }
+.bday-stat-label { font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin-top: 2px; }
+
+/* ── Page Header ──────────────────────────────── */
+.bday-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px;
+}
+.bday-header h4 { font-size: 15px; font-weight: 700; color: #1e293b; margin: 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.bday-header p { font-size: 11px; color: #94a3b8; margin: 2px 0 0; }
+
+/* ── Groups Grid ──────────────────────────────── */
+.groups-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 1.5rem; }
+.group-tile {
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex; align-items: center; gap: 12px;
+  min-width: 180px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.group-tile:hover, .group-tile.active {
+  border-color: var(--poi-gold, #c8952b);
+  background: rgba(200,149,43,0.04);
+  box-shadow: 0 4px 14px rgba(200,149,43,0.15);
+}
+.group-tile-icon {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: rgba(200,149,43,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; color: var(--poi-gold, #c8952b); flex-shrink: 0;
+}
+.group-tile-name { font-size: 13px; font-weight: 700; color: #1e293b; }
+.group-tile-count { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+
+/* Add group tile */
+.group-tile-add {
+  border-style: dashed;
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+}
+.group-tile-add:hover {
+  border-color: var(--poi-gold, #c8952b);
+  background: rgba(200,149,43,0.04);
+}
+.group-tile-add .group-tile-icon {
+  background: #f1f5f9;
+  color: #94a3b8;
+}
+
+/* ── Users in Group Panel ─────────────────────── */
+.group-panel {
+  background: #fff;
+  border: 1px solid #f1f5f9;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+  display: none;
+  margin-bottom: 1.5rem;
+}
+.group-panel.open { display: block; }
+.group-panel-header {
+  padding: 14px 20px;
+  background: #f8fafc;
+  border-bottom: 1px solid #f1f5f9;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.group-panel-title { font-size: 13px; font-weight: 700; color: #1e293b; }
+
+/* ── User Row ─────────────────────────────────── */
+.user-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #f8fafc;
+  transition: background 0.15s;
+}
+.user-row:hover { background: #fafbfc; }
+.user-row:last-child { border-bottom: none; }
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 10px;
+  object-fit: cover; flex-shrink: 0;
+  border: 2px solid #f1f5f9;
+}
+.user-name { font-size: 13px; font-weight: 600; color: #1e293b; }
+.user-meta { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+.user-dob { font-size: 11px; color: #64748b; white-space: nowrap; margin-left: auto; }
+.today-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #10b981; flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgba(16,185,129,0.2);
+}
+
+/* ── Group reassign select inside row ────────── */
+.user-group-select {
+  font-size: 11px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 3px 8px;
+  color: #475569;
+  background: #f8fafc;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.user-group-select:focus { border-color: var(--poi-gold, #c8952b); }
+
+/* ── Send Wishes FAB ──────────────────────────── */
+.send-fab {
+  position: fixed; bottom: 28px; right: 28px;
+  background: var(--poi-gold, #c8952b);
+  color: #fff;
+  border: none;
+  border-radius: 100px;
+  padding: 14px 28px;
+  font-size: 14px; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(200,149,43,0.4);
+  cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  transition: all 0.25s ease;
+  z-index: 1050;
+}
+.send-fab:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(200,149,43,0.5); }
+.send-fab .fab-count {
+  background: rgba(255,255,255,0.25);
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 12px;
+  display: none;
+}
+.send-fab.has-selection .fab-count { display: inline; }
+
+/* ── Selection bar (top of group panel) ──────── */
+.selection-bar {
+  padding: 10px 20px;
+  background: rgba(200,149,43,0.06);
+  border-bottom: 1px solid rgba(200,149,43,0.15);
+  display: flex; align-items: center; gap: 10px;
+  display: none;
+}
+.selection-bar.show { display: flex; }
+.selection-bar-text { font-size: 12px; font-weight: 600; color: #c8952b; }
+
+/* ── Templates section ────────────────────────── */
+.templates-bar {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  padding: 14px 20px;
+  background: #f8fafc;
+  border-bottom: 1px solid #f1f5f9;
+  align-items: center;
+}
+.template-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #fff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 99px;
+  padding: 5px 14px;
+  font-size: 12px; font-weight: 600; color: #475569;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.template-chip:hover, .template-chip.active {
+  border-color: var(--poi-gold, #c8952b);
+  color: var(--poi-gold, #c8952b);
+  background: rgba(200,149,43,0.05);
+}
+.template-chip-add {
+  border-style: dashed;
+  color: #94a3b8;
+}
+.template-chip-add:hover {
+  color: var(--poi-gold, #c8952b);
+  border-color: var(--poi-gold, #c8952b);
+}
+.templates-label {
+  font-size: 10px; font-weight: 700; color: #94a3b8;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* ── Modal styles ─────────────────────────────── */
+.bday-modal .modal-content {
+  border-radius: 20px !important;
+  border: 1px solid rgba(200,149,43,0.15) !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.12) !important;
+  overflow: hidden;
+}
+.bday-modal .modal-header {
+  background: #f8fafc;
+  border-bottom: 1px solid #f1f5f9;
+  padding: 16px 20px;
+}
+.bday-modal .modal-body { padding: 20px; }
+.bday-modal .modal-footer { border-top: 1px solid #f1f5f9; padding: 14px 20px; }
+.bday-modal .modal-title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ── Form controls ────────────────────────────── */
+.bday-input {
+  width: 100%;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px; color: #334155;
+  outline: none;
+  transition: all 0.2s;
+}
+.bday-input:focus {
+  border-color: var(--poi-gold, #c8952b);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(200,149,43,0.1);
+}
+.bday-label {
+  font-size: 10px; font-weight: 700; color: #94a3b8;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  display: block; margin-bottom: 6px;
+}
+
+/* ── Wish type selector ───────────────────────── */
+.wish-type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 1rem; }
+.wish-type-card {
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #f8fafc;
+}
+.wish-type-card:hover, .wish-type-card.active {
+  border-color: var(--poi-gold, #c8952b);
+  background: rgba(200,149,43,0.05);
+}
+.wish-type-card .wt-icon { font-size: 20px; margin-bottom: 6px; }
+.wish-type-card .wt-label { font-size: 11px; font-weight: 700; color: #475569; }
+.wish-type-card.active .wt-label { color: var(--poi-gold, #c8952b); }
+
+/* ── Template preview ─────────────────────────── */
+.template-preview {
+  background: rgba(200,149,43,0.05);
+  border: 1px solid rgba(200,149,43,0.2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px; color: #475569; line-height: 1.5;
+  margin-bottom: 12px;
+  display: none;
+}
+.template-preview.show { display: block; }
+
+/* ── Add user search ──────────────────────────── */
+.search-result-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.search-result-item:hover { background: rgba(200,149,43,0.05); }
+
+/* ── Responsive ───────────────────────────────── */
+@media (max-width: 576px) {
+  .bday-stats { gap: 8px; }
+  .bday-stat { flex: 1 1 120px; padding: 10px 12px; }
+  .group-tile { min-width: calc(50% - 6px); }
+  .send-fab { bottom: 16px; right: 16px; padding: 12px 20px; font-size: 13px; }
+  .wish-type-grid { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bday-page">
+
+  <!-- ── Stats ───────────────────────────────── -->
+  <div class="bday-stats">
+    <div class="bday-stat">
+      <div class="bday-stat-icon" style="background:rgba(16,185,129,0.1); color:#10b981"><i class="bi bi-cake2"></i></div>
+      <div>
+        <div class="bday-stat-num">{{ today_birthday|length|default:"0" }}</div>
+        <div class="bday-stat-label">Today</div>
+      </div>
+    </div>
+    <div class="bday-stat">
+      <div class="bday-stat-icon" style="background:rgba(59,130,246,0.1); color:#3b82f6"><i class="bi bi-calendar-event"></i></div>
+      <div>
+        <div class="bday-stat-num">{{ upcoming_birthdays|length|default:"0" }}</div>
+        <div class="bday-stat-label">Upcoming</div>
+      </div>
+    </div>
+    <div class="bday-stat">
+      <div class="bday-stat-icon" style="background:rgba(245,158,11,0.1); color:#f59e0b"><i class="bi bi-star-fill"></i></div>
+      <div>
+        <div class="bday-stat-num">{{ favorite_birthdays|length|default:"0" }}</div>
+        <div class="bday-stat-label">Favorites</div>
+      </div>
+    </div>
+    <div class="bday-stat">
+      <div class="bday-stat-icon" style="background:rgba(139,92,246,0.1); color:#8b5cf6"><i class="bi bi-people"></i></div>
+      <div>
+        <div class="bday-stat-num">{{ wish_groups|length|default:"0" }}</div>
+        <div class="bday-stat-label">Groups</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Header ──────────────────────────────── -->
+  <div class="bday-header">
+    <div>
+      <h4>Birthday Wishes</h4>
+      <p>Tap a group to see members · Select members · Send wishes</p>
+    </div>
+    <button class="btn btn-gold-gradient rounded-pill" style="font-size:12px" data-bs-toggle="modal" data-bs-target="#createTemplateModal">
+      <i class="bi bi-envelope-paper me-1"></i> Templates
+    </button>
+  </div>
+
+  <!-- ── Templates Bar (always visible) ─────── -->
+  <div style="background:#fff; border:1px solid #f1f5f9; border-radius:16px; margin-bottom:1.25rem; overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.04)">
+    <div class="templates-bar">
+      <span class="templates-label">Templates</span>
+      {% for template in wish_templates %}
+      <div class="template-chip" data-template-id="{{ template.id }}" data-template-msg="{{ template.message|escapejs }}" onclick="selectTemplate(this)">
+        <i class="bi bi-envelope-heart" style="font-size:11px"></i> {{ template.name }}
+      </div>
+      {% endfor %}
+      <div class="template-chip template-chip-add" data-bs-toggle="modal" data-bs-target="#createTemplateModal">
+        <i class="bi bi-plus-circle" style="font-size:11px"></i> New
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Groups Grid ──────────────────────────── -->
+  <div class="groups-grid" id="groupsGrid">
+    {% for group in wish_groups %}
+    <div class="group-tile" data-group-id="{{ group.id }}" data-group-name="{{ group.name }}" onclick="openGroup(this)">
+      <div class="group-tile-icon"><i class="bi bi-people-fill"></i></div>
+      <div>
+        <div class="group-tile-name">{{ group.name }}</div>
+        <div class="group-tile-count">Tap to view</div>
+      </div>
+    </div>
+    {% endfor %}
+    <div class="group-tile group-tile-add" data-bs-toggle="modal" data-bs-target="#createGroupModal">
+      <div class="group-tile-icon"><i class="bi bi-plus-lg"></i></div>
+      <div>
+        <div class="group-tile-name">New Group</div>
+        <div class="group-tile-count">Create a group</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Group Members Panel ──────────────────── -->
+  <div class="group-panel" id="groupPanel">
+
+    <!-- Panel Header -->
+    <div class="group-panel-header">
+      <div>
+        <div class="group-panel-title" id="groupPanelTitle">Group Members</div>
+        <div style="font-size:11px; color:#94a3b8; margin-top:2px" id="groupPanelSub"></div>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-secondary btn-sm rounded-pill" style="font-size:11px" onclick="openAddUser()">
+          <i class="bi bi-person-plus me-1"></i> Add Member
+        </button>
+        <button class="btn btn-sm rounded-pill" style="font-size:11px; background:#f1f5f9; border:none; color:#64748b" onclick="closeGroup()">
+          <i class="bi bi-x"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Selection bar -->
+    <div class="selection-bar" id="selectionBar">
+      <i class="bi bi-check-circle-fill" style="color:var(--poi-gold,#c8952b)"></i>
+      <span class="selection-bar-text" id="selectionBarText">0 selected</span>
+      <button class="btn btn-sm rounded-pill ms-auto" style="font-size:11px; background:#f1f5f9; border:none; color:#64748b" onclick="clearSelection()">Clear</button>
+    </div>
+
+    <!-- Members List -->
+    <div id="groupMembersList">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Empty state -->
+    <div id="groupEmptyState" style="padding:40px; text-align:center; display:none">
+      <div style="font-size:36px; opacity:0.2; margin-bottom:10px"><i class="bi bi-people"></i></div>
+      <div style="font-size:13px; color:#94a3b8; font-weight:600">No members yet</div>
+      <button class="btn btn-gold-gradient rounded-pill mt-3" style="font-size:12px" onclick="openAddUser()">
+        <i class="bi bi-person-plus me-1"></i> Add First Member
+      </button>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ── Send Wishes FAB ────────────────────────── -->
+<button class="send-fab" id="sendFab" onclick="openSendWishModal()">
+  <i class="bi bi-send-fill"></i>
+  Send Wishes
+  <span class="fab-count" id="fabCount">0</span>
+</button>
+
+<!-- ================================================================
+     MODALS
+================================================================ -->
+
+<!-- Send Wish Modal -->
+<div class="modal fade bday-modal" id="sendWishModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-envelope-heart me-2" style="color:var(--poi-gold,#c8952b)"></i>Send Birthday Wish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+
+        <!-- Recipients summary -->
+        <div style="background:rgba(200,149,43,0.06); border:1px solid rgba(200,149,43,0.15); border-radius:12px; padding:12px 16px; margin-bottom:1.25rem;">
+          <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.08em">To</div>
+          <div style="font-size:14px; font-weight:700; color:#1e293b; margin-top:4px" id="wishRecipients">—</div>
+        </div>
+
+        <!-- Wish type -->
+        <label class="bday-label">Choose wish type</label>
+        <div class="wish-type-grid mb-3">
+          <div class="wish-type-card active" data-type="template" onclick="setWishType('template', this)">
+            <div class="wt-icon">📋</div>
+            <div class="wt-label">Template</div>
+          </div>
+          <div class="wish-type-card" data-type="custom" onclick="setWishType('custom', this)">
+            <div class="wt-icon">✍️</div>
+            <div class="wt-label">Custom</div>
+          </div>
+          <div class="wish-type-card" data-type="create" onclick="setWishType('create', this)">
+            <div class="wt-icon">➕</div>
+            <div class="wt-label">Create</div>
+          </div>
+        </div>
+
+        <!-- Template picker (shown when type=template) -->
+        <div id="wishTypeTemplate">
+          <label class="bday-label">Select template</label>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px">
+            {% for template in wish_templates %}
+            <div class="template-chip" data-template-id="{{ template.id }}" data-template-msg="{{ template.message|escapejs }}"
+                 onclick="pickWishTemplate(this)" style="margin:0">
+              {{ template.name }}
+            </div>
+            {% empty %}
+            <div style="font-size:12px; color:#94a3b8">No templates yet. Create one above.</div>
+            {% endfor %}
+          </div>
+          <div class="template-preview" id="wishTemplatePreview"></div>
+          <input type="hidden" id="wishTemplateId" value="">
+        </div>
+
+        <!-- Custom message (shown when type=custom) -->
+        <div id="wishTypeCustom" style="display:none">
+          <label class="bday-label">Your message</label>
+          <textarea class="bday-input" rows="4" id="wishCustomMessage" placeholder="Write your birthday message..."></textarea>
+        </div>
+
+        <!-- Create new template (shown when type=create) -->
+        <div id="wishTypeCreate" style="display:none">
+          <div class="mb-3">
+            <label class="bday-label">Template Name</label>
+            <input type="text" class="bday-input" id="newTemplateName" placeholder="e.g. Formal Birthday Blessing">
+          </div>
+          <div class="mb-3">
+            <label class="bday-label">Message</label>
+            <textarea class="bday-input" rows="4" id="newTemplateMessage" placeholder="Write the reusable message..."></textarea>
+          </div>
+          <button class="btn btn-outline-secondary btn-sm rounded-pill" style="font-size:12px" onclick="saveNewTemplate()">
+            <i class="bi bi-save me-1"></i> Save & Use Template
+          </button>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-gold-gradient rounded-pill w-100" id="submitWishBtn" onclick="submitWish()">
+          <i class="bi bi-send me-1"></i> Send Now
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Member Modal -->
+<div class="modal fade bday-modal" id="addMemberModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-person-plus me-2" style="color:var(--poi-gold,#c8952b)"></i>Add Member</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <label class="bday-label">Search by Mobile No. or Name</label>
+        <div style="position:relative; margin-bottom:14px">
+          <input type="text" class="bday-input" id="memberSearchInput" placeholder="Enter mobile number or name..." oninput="searchMembers(this.value)" style="padding-right:40px">
+          <i class="bi bi-search" style="position:absolute; right:14px; top:50%; transform:translateY(-50%); color:#94a3b8; font-size:14px; pointer-events:none"></i>
+        </div>
+        <div id="memberSearchResults" style="max-height:280px; overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Create Group Modal -->
+<div class="modal fade bday-modal" id="createGroupModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{% url 'create_wishgroup' %}">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-folder-plus me-2" style="color:var(--poi-gold,#c8952b)"></i>Create Group</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <label class="bday-label">Group Name</label>
+          <input type="text" name="name" class="bday-input" placeholder="e.g. Core Team, VIP Clients..." required>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-gold-gradient rounded-pill w-100">Create Group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Create Template Modal -->
+<div class="modal fade bday-modal" id="createTemplateModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create_template">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-envelope-paper me-2" style="color:var(--poi-gold,#c8952b)"></i>Create Template</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="bday-label">Template Name</label>
+            <input type="text" name="name" class="bday-input" placeholder="e.g. Formal Birthday Blessing" required>
+          </div>
+          <div>
+            <label class="bday-label">Message</label>
+            <textarea name="message" class="bday-input" rows="5" placeholder="Write your reusable birthday message..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-gold-gradient rounded-pill w-100">Save Template</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Single Send Wish Modal (from row button) -->
+<div class="modal fade bday-modal" id="singleWishModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-envelope-heart me-2" style="color:var(--poi-gold,#c8952b)"></i>Send Wish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div style="background:rgba(200,149,43,0.06); border:1px solid rgba(200,149,43,0.15); border-radius:12px; padding:12px 16px; margin-bottom:1.25rem;">
+          <div style="font-size:10px; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:0.08em">To</div>
+          <div style="font-size:14px; font-weight:700; color:#1e293b; margin-top:4px" id="singleWishName"></div>
+        </div>
+        <input type="hidden" id="singleWishBirthdayId">
+        <label class="bday-label mb-2">Template</label>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px">
+          {% for template in wish_templates %}
+          <div class="template-chip" data-template-id="{{ template.id }}" data-template-msg="{{ template.message|escapejs }}"
+               onclick="pickSingleTemplate(this)" style="margin:0">
+            {{ template.name }}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="template-preview" id="singleTemplatePreview"></div>
+        <input type="hidden" id="singleWishTemplateId" value="">
+        <label class="bday-label">Custom Message <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional override)</span></label>
+        <textarea class="bday-input" rows="3" id="singleWishMessage" placeholder="Leave blank to use template..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-gold-gradient rounded-pill w-100" id="submitSingleWishBtn" onclick="submitSingleWish()">
+          <i class="bi bi-send me-1"></i> Send Wish
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data from Django ──────────────────────────────────────────────
+const CSRF = "{{ csrf_token }}";
+const SEND_WISH_URL = "{% url 'send_wish' %}";
+const TOGGLE_FAV_URL = "{% url 'toggle_favorite' %}";
+
+// Birthday data per group — build from Django context
+const groupBirthdays = {
+  {% for group in wish_groups %}
+  "{{ group.id }}": [
+    {% for b in group.birthday_set.all %}
+    {
+      id: "{{ b.id }}",
+      name: "{{ b.user.first_name }} {{ b.user.last_name }}",
+      username: "@{{ b.user.username }}",
+      designation: "{{ b.user.designation|default:'' }}",
+      dob: "{{ b.user.dob|date:'M d' }}",
+      photo: "{% if b.user.profile_photo %}{{ b.user.profile_photo.url }}{% else %}{% static 'images/logo.png' %}{% endif %}",
+      isToday: {% if b.user.dob.month == today.month and b.user.dob.day == today.day %}true{% else %}false{% endif %},
+      isFavorite: {% if b.is_favorite %}true{% else %}false{% endif %},
+      groupId: "{{ b.wishgroup.id }}"
+    },
+    {% endfor %}
+  ],
+  {% endfor %}
+};
+
+const allGroups = {
+  {% for group in wish_groups %}
+  "{{ group.id }}": "{{ group.name }}",
+  {% endfor %}
+};
+
+const templatesMap = {
+  {% for template in wish_templates %}
+  "{{ template.id }}": `{{ template.message|escapejs }}`,
+  {% endfor %}
+};
+
+// ── State ─────────────────────────────────────────────────────────
+let activeGroupId = null;
+let selectedBirthdayIds = new Set();
+let currentWishType = 'template';
+let selectedWishTemplateId = '';
+
+// ── Group open/close ──────────────────────────────────────────────
+function openGroup(tile) {
+  // Deactivate all tiles
+  document.querySelectorAll('.group-tile').forEach(t => t.classList.remove('active'));
+  tile.classList.add('active');
+
+  activeGroupId = tile.dataset.groupId;
+  const groupName = tile.dataset.groupName;
+
+  document.getElementById('groupPanelTitle').innerText = groupName;
+  selectedBirthdayIds.clear();
+  updateSelectionBar();
+
+  renderMembers(activeGroupId);
+
+  const panel = document.getElementById('groupPanel');
+  panel.classList.add('open');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeGroup() {
+  document.getElementById('groupPanel').classList.remove('open');
+  document.querySelectorAll('.group-tile').forEach(t => t.classList.remove('active'));
+  activeGroupId = null;
+  selectedBirthdayIds.clear();
+  updateFab();
+}
+
+// ── Render members ────────────────────────────────────────────────
+function renderMembers(groupId) {
+  const members = groupBirthdays[groupId] || [];
+  const list = document.getElementById('groupMembersList');
+  const empty = document.getElementById('groupEmptyState');
+
+  document.getElementById('groupPanelSub').innerText = `${members.length} member${members.length !== 1 ? 's' : ''}`;
+
+  if (!members.length) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  // Build group options for reassign
+  const groupOptions = Object.entries(allGroups).map(([id, name]) =>
+    `<option value="${id}">${name}</option>`
+  ).join('');
+
+  list.innerHTML = members.map(m => `
+    <div class="user-row" data-birthday-id="${m.id}">
+      <input type="checkbox" class="form-check-input member-check" value="${m.id}"
+             onchange="toggleSelect('${m.id}')" style="width:16px;height:16px;margin:0;cursor:pointer;border-radius:5px">
+      ${m.isToday ? `<div class="today-dot" title="Birthday today!"></div>` : ''}
+      <img class="user-avatar" src="${m.photo}" alt="${m.name}">
+      <div style="flex:1;min-width:0">
+        <div class="user-name">${m.name}</div>
+        <div class="user-meta">${m.designation || m.username}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+        <div class="user-dob">${m.dob}</div>
+        <select class="user-group-select" title="Move to group" onchange="reassignUser('${m.id}', this.value)">
+          ${Object.entries(allGroups).map(([id, name]) =>
+            `<option value="${id}" ${id === m.groupId ? 'selected' : ''}>${name}</option>`
+          ).join('')}
+        </select>
+        <button class="btn btn-sm" style="padding:4px 10px;font-size:11px;border-radius:99px;background:rgba(200,149,43,0.1);border:1px solid rgba(200,149,43,0.2);color:#c8952b;font-weight:600;white-space:nowrap"
+                onclick="openSingleWish('${m.id}', '${m.name}')">
+          <i class="bi bi-envelope-heart"></i>
+        </button>
+        <button class="favorite-btn ${m.isFavorite ? 'favorite-on' : ''}" data-birthday="${m.id}" title="Favorite"
+                onclick="toggleFavorite('${m.id}', this)">
+          <i class="bi bi-star-fill"></i>
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Selection ─────────────────────────────────────────────────────
+function toggleSelect(id) {
+  if (selectedBirthdayIds.has(id)) {
+    selectedBirthdayIds.delete(id);
+  } else {
+    selectedBirthdayIds.add(id);
+  }
+  updateSelectionBar();
+  updateFab();
+}
+
+function clearSelection() {
+  selectedBirthdayIds.clear();
+  document.querySelectorAll('.member-check').forEach(cb => cb.checked = false);
+  updateSelectionBar();
+  updateFab();
+}
+
+function updateSelectionBar() {
+  const bar = document.getElementById('selectionBar');
+  const text = document.getElementById('selectionBarText');
+  const count = selectedBirthdayIds.size;
+  if (count > 0) {
+    bar.classList.add('show');
+    text.innerText = `${count} selected`;
+  } else {
+    bar.classList.remove('show');
+  }
+}
+
+function updateFab() {
+  const fab = document.getElementById('sendFab');
+  const count = document.getElementById('fabCount');
+  const n = selectedBirthdayIds.size;
+  if (n > 0) {
+    fab.classList.add('has-selection');
+    count.innerText = n;
+  } else {
+    fab.classList.remove('has-selection');
+  }
+}
+
+// ── Send Wish Modal (bulk) ────────────────────────────────────────
+const sendWishModalEl = new bootstrap.Modal(document.getElementById('sendWishModal'));
+
+function openSendWishModal() {
+  const ids = [...selectedBirthdayIds];
+  if (!ids.length) {
+    Swal.fire({ icon: 'info', title: 'Select members first', text: 'Tick the checkboxes next to members you want to wish.', customClass: { popup: 'rounded-4' } });
+    return;
+  }
+
+  // Get names
+  const members = groupBirthdays[activeGroupId] || [];
+  const names = members.filter(m => ids.includes(m.id)).map(m => m.name);
+  document.getElementById('wishRecipients').innerText = names.length <= 3 ? names.join(', ') : `${names.slice(0,3).join(', ')} +${names.length-3} more`;
+
+  setWishType('template', document.querySelector('.wish-type-card[data-type="template"]'));
+  sendWishModalEl.show();
+}
+
+// ── Wish type toggle ──────────────────────────────────────────────
+function setWishType(type, el) {
+  currentWishType = type;
+  document.querySelectorAll('#sendWishModal .wish-type-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('wishTypeTemplate').style.display = type === 'template' ? 'block' : 'none';
+  document.getElementById('wishTypeCustom').style.display  = type === 'custom'   ? 'block' : 'none';
+  document.getElementById('wishTypeCreate').style.display  = type === 'create'   ? 'block' : 'none';
+}
+
+function pickWishTemplate(chip) {
+  document.querySelectorAll('#wishTypeTemplate .template-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  const msg = chip.dataset.templateMsg;
+  const id = chip.dataset.templateId;
+  document.getElementById('wishTemplateId').value = id;
+  const preview = document.getElementById('wishTemplatePreview');
+  preview.innerText = msg;
+  preview.classList.add('show');
+}
+
+// ── Submit bulk wish ──────────────────────────────────────────────
+function submitWish() {
+  const btn = document.getElementById('submitWishBtn');
+  let templateId = '', message = '';
+
+  if (currentWishType === 'template') {
+    templateId = document.getElementById('wishTemplateId').value;
+    if (!templateId) { Swal.fire({ icon:'warning', title:'Pick a template', customClass:{popup:'rounded-4'} }); return; }
+  } else if (currentWishType === 'custom') {
+    message = document.getElementById('wishCustomMessage').value.trim();
+    if (!message) { Swal.fire({ icon:'warning', title:'Write a message', customClass:{popup:'rounded-4'} }); return; }
+  } else {
+    Swal.fire({ icon:'info', title:'Save template first', text:'Click "Save & Use Template" before sending.', customClass:{popup:'rounded-4'} });
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending...';
+
+  const body = new URLSearchParams();
+  body.append('target_mode', 'selected');
+  body.append('template_id', templateId);
+  body.append('message', message);
+  [...selectedBirthdayIds].forEach(id => body.append('birthday_ids', id));
+
+  fetch(SEND_WISH_URL, { method:'POST', headers:{'X-CSRFToken':CSRF}, body })
+    .then(r => r.json())
+    .then(data => {
+      if (data.status !== 'success') throw new Error(data.message);
+      sendWishModalEl.hide();
+      clearSelection();
+      Swal.fire({ icon:'success', title:'Wishes Sent!', timer:1800, showConfirmButton:false, customClass:{popup:'rounded-4'} })
+        .then(() => location.reload());
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-send me-1"></i> Send Now';
+      Swal.fire({ icon:'error', title:'Failed', text:err.message, customClass:{popup:'rounded-4'} });
+    });
+}
+
+// ── Single wish (row button) ──────────────────────────────────────
+const singleWishModalEl = new bootstrap.Modal(document.getElementById('singleWishModal'));
+
+function openSingleWish(birthdayId, name) {
+  document.getElementById('singleWishBirthdayId').value = birthdayId;
+  document.getElementById('singleWishName').innerText = name;
+  document.getElementById('singleWishMessage').value = '';
+  document.getElementById('singleWishTemplateId').value = '';
+  document.getElementById('singleTemplatePreview').classList.remove('show');
+  document.querySelectorAll('#singleWishModal .template-chip').forEach(c => c.classList.remove('active'));
+  singleWishModalEl.show();
+}
+
+function pickSingleTemplate(chip) {
+  document.querySelectorAll('#singleWishModal .template-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  document.getElementById('singleWishTemplateId').value = chip.dataset.templateId;
+  const preview = document.getElementById('singleTemplatePreview');
+  preview.innerText = chip.dataset.templateMsg;
+  preview.classList.add('show');
+}
+
+function submitSingleWish() {
+  const btn = document.getElementById('submitSingleWishBtn');
+  const birthdayId = document.getElementById('singleWishBirthdayId').value;
+  const templateId = document.getElementById('singleWishTemplateId').value;
+  const message = document.getElementById('singleWishMessage').value.trim();
+
+  if (!templateId && !message) {
+    Swal.fire({ icon:'warning', title:'Pick a template or write a message', customClass:{popup:'rounded-4'} });
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending...';
+
+  const body = new URLSearchParams({ birthday_id: birthdayId, template_id: templateId, message });
+
+  fetch(SEND_WISH_URL, { method:'POST', headers:{'X-CSRFToken':CSRF}, body })
+    .then(r => r.json())
+    .then(data => {
+      if (data.status !== 'success') throw new Error(data.message);
+      singleWishModalEl.hide();
+      Swal.fire({ icon:'success', title:'Wish Sent!', timer:1500, showConfirmButton:false, customClass:{popup:'rounded-4'} });
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="bi bi-send me-1"></i> Send Wish';
+      Swal.fire({ icon:'error', title:'Failed', text:err.message, customClass:{popup:'rounded-4'} });
+    });
+}
+
+// ── Reassign user to group ────────────────────────────────────────
+function reassignUser(birthdayId, newGroupId) {
+  fetch("{% url 'assign_group_single' %}", {
+    method: 'POST',
+    headers: { 'X-CSRFToken': CSRF },
+    body: new URLSearchParams({ birthday_id: birthdayId, wishgroup: newGroupId })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'success') {
+      Swal.fire({ icon:'success', title:'Group updated', timer:1200, showConfirmButton:false, customClass:{popup:'rounded-4'} });
+    }
+  })
+  .catch(() => Swal.fire({ icon:'error', title:'Failed to update group', customClass:{popup:'rounded-4'} }));
+}
+
+// ── Favorite toggle ───────────────────────────────────────────────
+function toggleFavorite(birthdayId, btn) {
+  fetch(TOGGLE_FAV_URL, {
+    method: 'POST',
+    headers: { 'X-CSRFToken': CSRF },
+    body: new URLSearchParams({ birthday_id: birthdayId })
+  }).then(() => btn.classList.toggle('favorite-on'));
+}
+
+// ── Add member search ─────────────────────────────────────────────
+const addMemberModal = new bootstrap.Modal(document.getElementById('addMemberModal'));
+
+function openAddUser() {
+  document.getElementById('memberSearchInput').value = '';
+  document.getElementById('memberSearchResults').innerHTML = '';
+  addMemberModal.show();
+}
+
+function searchMembers(query) {
+  if (query.length < 2) { document.getElementById('memberSearchResults').innerHTML = ''; return; }
+  fetch(`/birthday/search-user/?q=${encodeURIComponent(query)}&group_id=${activeGroupId}`)
+    .then(r => r.json())
+    .then(data => {
+      const results = document.getElementById('memberSearchResults');
+      if (!data.users || !data.users.length) {
+        results.innerHTML = '<div style="text-align:center;padding:20px;font-size:13px;color:#94a3b8">No users found</div>';
+        return;
+      }
+      results.innerHTML = data.users.map(u => `
+        <div class="search-result-item" onclick="addMemberToGroup(${u.id}, '${u.name}')">
+          <img src="${u.photo}" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:2px solid #f1f5f9">
+          <div>
+            <div style="font-size:13px;font-weight:600;color:#1e293b">${u.name}</div>
+            <div style="font-size:11px;color:#94a3b8">${u.mobile || u.username}</div>
+          </div>
+          <button class="btn btn-sm ms-auto rounded-pill" style="font-size:11px;background:rgba(200,149,43,0.1);border:1px solid rgba(200,149,43,0.2);color:#c8952b;font-weight:600">Add</button>
+        </div>
+      `).join('');
+    });
+}
+
+function addMemberToGroup(userId, name) {
+  fetch('/birthday/add-member/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': CSRF },
+    body: new URLSearchParams({ user_id: userId, group_id: activeGroupId })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'success') {
+      addMemberModal.hide();
+      Swal.fire({ icon:'success', title:`${name} added!`, timer:1500, showConfirmButton:false, customClass:{popup:'rounded-4'} })
+        .then(() => location.reload());
+    } else {
+      Swal.fire({ icon:'error', title: data.message || 'Failed', customClass:{popup:'rounded-4'} });
+    }
+  });
+}
+
+// ── Template quick-select (top bar) ──────────────────────────────
+function selectTemplate(chip) {
+  document.querySelectorAll('.templates-bar .template-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+}
+
+// ── Save new template from wish modal ────────────────────────────
+function saveNewTemplate() {
+  const name = document.getElementById('newTemplateName').value.trim();
+  const msg  = document.getElementById('newTemplateMessage').value.trim();
+  if (!name || !msg) { Swal.fire({ icon:'warning', title:'Fill in name and message', customClass:{popup:'rounded-4'} }); return; }
+
+  fetch('/birthday/create-template/', {
+    method: 'POST',
+    headers: { 'X-CSRFToken': CSRF },
+    body: new URLSearchParams({ name, message: msg, action: 'create_template' })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.status === 'success') {
+      Swal.fire({ icon:'success', title:'Template saved!', timer:1200, showConfirmButton:false, customClass:{popup:'rounded-4'} })
+        .then(() => location.reload());
+    }
+  });
+}
+
+// Favorite btn hover style (reuse from old code)
+const style = document.createElement('style');
+style.innerHTML = `.favorite-btn{width:28px;height:28px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #f1f5f9;background:#fff;color:#94a3b8;font-size:13px;transition:all .2s;cursor:pointer}.favorite-btn:hover,.favorite-btn.favorite-on{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);color:#f59e0b}`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

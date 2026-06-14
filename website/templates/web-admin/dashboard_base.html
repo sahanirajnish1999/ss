@@ -1,0 +1,1218 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Dashboard{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <!-- CSS Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+    <!-- Centralized Design System -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <!-- JS Dependencies -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <link rel="icon" href="{% static 'images/NISST.ico' %}" type="image/x-icon">
+
+    <style>
+        :root {
+            --gold-h: 35;
+            --gold-s: 30%;
+            --gold-l: 60%;
+            --gold: hsl(var(--gold-h), var(--gold-s), var(--gold-l));
+            --gold-glow: hsla(var(--gold-h), var(--gold-s), var(--gold-l), 0.2);
+            --header-height: 4rem;
+            --sidebar-width: 280px;
+            --theme-primary: var(--gold);
+            --theme-bg: #f8fafc;
+            --sidebar-bg: rgba(255, 255, 255, 0.8);
+            --sidebar-border: #f1f5f9;
+            --teal: #2dd4bf;
+        }
+
+        body {
+            margin: 0;
+            padding-top: var(--header-height);
+            background: var(--theme-bg);
+            font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
+            overflow-x: hidden;
+            color: #0f172a;
+        }
+
+        /* Custom Premium Scrollbar */
+        .sidebar-premium::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-premium::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-premium::-webkit-scrollbar-thumb {
+            background: rgba(197, 160, 89, 0.1);
+            border-radius: 10px;
+        }
+
+        .sidebar-premium:hover::-webkit-scrollbar-thumb {
+            background: rgba(197, 160, 89, 0.3);
+        }
+
+        /* ================= SIDEBAR PREMIUM ================= */
+        .sidebar-premium {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(24px);
+            border-right: 1px solid var(--sidebar-border);
+            height: calc(100vh - var(--header-height));
+            position: fixed;
+            left: 0;
+            top: var(--header-height);
+            z-index: 1040;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        .sidebar-container {
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .sidebar-label {
+            font-size: 9px;
+            font-weight: 900;
+            color: #d1d5db;
+            text-transform: uppercase;
+            letter-spacing: 0.4em;
+            margin-bottom: 1.5rem;
+            display: block;
+            padding-left: 1rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            padding: 0 1.5rem;
+        }
+
+        .sidebar-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.85rem 1.25rem;
+            border-radius: 1.2rem;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+            background: transparent;
+            color: #334155;
+            text-decoration: none !important;
+            position: relative;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .sidebar-btn:hover {
+            background-color: #f8fafc;
+            color: var(--theme-primary);
+            transform: translateX(4px);
+        }
+
+        .sidebar-btn.active {
+            background-color: #ffffff;
+            color: var(--theme-primary);
+            border-color: #f1f5f9;
+        }
+
+        .sidebar-btn .icon-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            transition: all 0.5s ease;
+            width: 24px;
+            height: 24px;
+        }
+
+        .sidebar-btn .icon-wrapper i {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-btn:hover .icon-wrapper,
+        .sidebar-btn.active .icon-wrapper {
+            color: var(--theme-primary);
+        }
+
+        .active-indicator {
+            position: absolute;
+            left: -1.5rem;
+            width: 4px;
+            height: 24px;
+            background-color: var(--theme-primary);
+            border-radius: 0 99px 99px 0;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-btn:hover .active-indicator,
+        .sidebar-btn.active .active-indicator {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* System Health Pulse */
+        .system-pulse-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin: 0 1.5rem;
+            border: 1px solid #f1f5f9;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+        }
+
+        /* ================= MAIN ================= */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 1rem 1.5rem;
+            transition: margin-left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            background-image: radial-gradient(at 50% 0%, rgba(197, 160, 89, 0.03) 0px, transparent 50%);
+        }
+
+        body.sidebar-collapsed .sidebar-premium {
+            transform: translateX(-100%);
+        }
+
+        body.sidebar-collapsed .main-content {
+            margin-left: 0;
+        }
+
+        /* ── Mobile Sidebar Overlay ── */
+        .sidebar-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1038;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .sidebar-backdrop.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Mobile close button inside sidebar */
+        .sidebar-mobile-close {
+            display: none;
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            background: rgba(197, 160, 89, 0.08);
+            color: #334155;
+            font-size: 1.1rem;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .sidebar-mobile-close:hover {
+            background: #ef4444;
+            color: #fff;
+            border-color: transparent;
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar-premium {
+                transform: translateX(-110%);
+                z-index: 1039;
+                width: 280px;
+                border-radius: 0 1.5rem 1.5rem 0;
+                background: #ffffff;
+                border-right: none;
+                box-shadow: 4px 0 30px rgba(0, 0, 0, 0.15);
+            }
+
+            .sidebar-premium.show {
+                transform: translateX(0);
+                box-shadow: 8px 0 40px rgba(15, 23, 42, 0.2);
+            }
+
+            .sidebar-mobile-close {
+                display: flex;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1.25rem;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            .sidebar-premium {
+                width: 85vw;
+                max-width: 300px;
+            }
+
+            .main-content {
+                padding: 0.75rem;
+            }
+        }
+
+        /* ================= UTILS ================= */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid #f1f5f9;
+        }
+
+        .modal-back-arrow {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 4px;
+            background: var(--theme-primary);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Toolbar: search left, export buttons right */
+        .dataTables_wrapper>.dt-toolbar,
+        .dataTables_wrapper>.d-flex:first-of-type {
+            display: flex !important;
+            flex-wrap: wrap;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 16px !important;
+            width: 100%;
+            min-height: 52px;
+            margin-bottom: 0 !important;
+        }
+
+        .dataTables_wrapper .dataTables_filter {
+            float: none !important;
+            text-align: left !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            order: 1;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .dataTables_wrapper .dataTables_filter label {
+            display: flex !important;
+            align-items: center !important;
+            margin: 0 !important;
+            width: 100%;
+            max-width: 320px;
+            font-size: 0 !important;
+        }
+
+        .dataTables_wrapper .dt-search-inner {
+            display: flex;
+            align-items: center;
+
+    margin: 15px !important;
+            gap: 10px;
+            width: 100%;
+            min-height: 40px;
+            padding: 0 14px 0 12px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 999px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .dataTables_wrapper .dt-search-inner:focus-within {
+            border-color: #ca8a04;
+            box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.12);
+            background: #fff;
+        }
+
+        .dataTables_wrapper .dt-search-inner>i {
+            font-size: 15px;
+            color: #ca8a04;
+            flex-shrink: 0;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            outline: none !important;
+            margin: 0 !important;
+            padding: 8px 0 !important;
+            width: 100% !important;
+            min-width: 0;
+            font-size: 13px !important;
+            color: #334155;
+            height: 40px;
+            line-height: 40px;
+        }
+
+        .dataTables_wrapper .dt-buttons {
+            float: none !important;
+            display: flex !important;
+            flex-wrap: nowrap;
+            align-items: center !important;
+            gap: 10px !important;
+            justify-content: flex-end !important;
+            margin: 0 !important;
+            order: 2;
+            flex-shrink: 0;
+        }
+
+        .dt-button {
+            border: none !important;
+            box-shadow: none !important;
+            margin: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 7px !important;
+            min-height: 40px !important;
+            height: 40px !important;
+            padding: 0 18px !important;
+            border-radius: 999px !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            line-height: 1 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+        }
+
+        .dt-button i {
+            font-size: 15px !important;
+            line-height: 1 !important;
+        }
+
+        .btn-excel {
+            background: linear-gradient(135deg, #22c55e 0%, #15803d 100%) !important;
+            color: #fff !important;
+        }
+
+        .btn-excel:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(21, 128, 61, 0.35) !important;
+        }
+
+        .btn-pdf {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+            color: #fff !important;
+        }
+
+        .btn-pdf:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(185, 28, 28, 0.35) !important;
+        }
+
+        /* ── Pagination: disabled Prev / Next ── */
+        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:active {
+            opacity: 0.3 !important;
+            cursor: not-allowed !important;
+            pointer-events: none !important;
+            color: #94a3b8 !important;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    {% include "header.html" %}
+
+    <!-- ================= SIDEBAR PREMIUM ================= -->
+    <aside class="sidebar-premium" id="mainSidebar">
+        <!-- Mobile close button -->
+        <button class="sidebar-mobile-close" id="sidebarCloseBtn" title="Close Menu" aria-label="Close Sidebar">
+            <i class="bi bi-x-lg"></i>
+        </button>
+        <div>
+            <div class="px-4 py-2"></div>
+
+            <nav class="sidebar-nav">
+                <a href="/web-dashboard/"
+                    class="sidebar-btn {% if request.path == '/web-dashboard/' or request.path == '/web-dashboard' %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-grid"></i></div>
+                    <span>Overview</span>
+                    <div class="active-indicator"></div>
+                </a>
+
+                {% if request.session.role == 'admin' %}
+                <a href="/region-management"
+                    class="sidebar-btn {% if '/region-management' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-geo-alt"></i></div>
+                    <span>Region Management</span>
+                    <div class="active-indicator"></div>
+                </a>
+                <a href="/add_member" class="sidebar-btn {% if '/add_member' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-person-plus"></i></div>
+                    <span>Add Members</span>
+                    <div class="active-indicator"></div>
+                </a>
+                <a href="/party-management/"
+                    class="sidebar-btn {% if '/party-management' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-flag"></i></div>
+                    <span>Political Parties</span>
+                    <div class="active-indicator"></div>
+                </a>
+                <a href="/master-data-management/"
+                    class="sidebar-btn {% if '/master-data-management' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-diagram-3"></i></div>
+                    <span>Master Data</span>
+                    <div class="active-indicator"></div>
+                </a>
+                <a href="/category-management"
+                    class="sidebar-btn {% if '/category-management' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-tags"></i></div>
+                    <span>Category Management</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% elif request.session.role == 'politician' %}
+                <a href="/add_member" class="sidebar-btn {% if '/add_member' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-people"></i></div>
+                    <span>Team Roles</span>
+                    <div class="active-indicator"></div>
+                </a>
+                <a href="/appointments/" class="sidebar-btn {% if '/appointments' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-calendar2-check"></i></div>
+                    <span>Appointments</span>
+                    <div class="active-indicator"></div>
+                </a>
+
+                {% endif %}
+                {% if request.session.role == 'politician_staff' and 'appointment' in request.session.module_permissions %}
+                <a href="/appointments/" class="sidebar-btn {% if '/appointments' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-calendar2-check"></i></div>
+                    <span>Appointments</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% endif %}
+                <a href="/calendar" class="sidebar-btn {% if '/calendar' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-calendar-event"></i></div>
+                    <span>Calendar</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% if request.session.role != 'politician_staff' or 'agenda' in request.session.module_permissions %}
+                <a href="/agenda-management"
+                    class="sidebar-btn {% if '/agenda-management' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-journal-text"></i></div>
+                    <span>Agenda</span>
+                    <div class="active-indicator"></div>
+                </a>
+                <a href="/development-management"
+                    class="sidebar-btn {% if '/development-management' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-buildings"></i></div>
+                    <span>Development</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% endif %}
+                
+                {% if request.session.role != 'politician_staff' or 'complaint' in request.session.module_permissions %}
+                <a href="/complaint-management"
+                    class="sidebar-btn {% if '/complaint-management' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-exclamation-circle"></i></div>
+                    <span>Complaints</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% endif %}
+                {% if request.session.role != 'politician_staff' or 'suggestion' in request.session.module_permissions %}
+                <a href="/suggestion-management"
+                    class="sidebar-btn {% if '/suggestion-management' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-lightbulb"></i></div>
+                    <span>Suggestions</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% endif %}
+                  <a href="/invitations/"
+                    class="sidebar-btn {% if '/invitations' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-collection"></i></div>
+                    <span>Invitations</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% if request.session.role != 'politician_staff' or 'birthday' in request.session.module_permissions %}
+                <a href="/birthday" class="sidebar-btn {% if '/birthday' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-gift"></i></div>
+                    <span>Birthday</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% endif %}
+                {% if request.session.role != 'politician_staff' %}
+                <a href="/create_report" class="sidebar-btn {% if '/create_report' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-plus-square"></i></div>
+                    <span>Create New</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% endif %}
+                {% if request.session.role != 'politician_staff' or 'photographer' in request.session.module_permissions %}
+                <a href="/photographer-dashboard/"
+                    class="sidebar-btn {% if '/photographer-dashboard' in request.path %}active{% endif %}">
+                    <div class="icon-wrapper"><i class="bi bi-camera"></i></div>
+                    <span>Photo</span>
+                    <div class="active-indicator"></div>
+                </a>
+                {% endif %}
+
+            </nav>
+        </div>
+
+        <div class="pb-4">
+            <!-- System Health Pulse -->
+            <div class="system-pulse-card mb-4">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <span
+                        style="font-size: 9px; font-weight: 900; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.2em;">Protocol</span>
+                    <div class="d-flex align-items-center gap-2">
+                        <div
+                            style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);">
+                        </div>
+                        <span
+                            style="font-size: 9px; font-weight: 900; color: #10b981; text-transform: uppercase;">Active</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-3">
+                    <div class="position-relative" style="width: 54px; height: 54px;">
+                        <svg viewBox="0 0 36 36" style="width: 54px; height: 54px; transform: rotate(-90deg);">
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="#f1f5f9" stroke-width="3" />
+                            <circle cx="18" cy="18" r="16" fill="none" stroke="var(--theme-primary)" stroke-width="3"
+                                stroke-dasharray="82, 100" stroke-linecap="round"
+                                style="transition: stroke-dasharray 0.6s ease; filter: drop-shadow(0 0 4px var(--gold-glow));" />
+                        </svg>
+                        <div class="position-absolute top-50 start-50 translate-middle"
+                            style="font-size: 11px; font-weight: 800; color: #0f172a;">
+                            82%
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 11px; font-weight: 700; color: #0f172a; margin-bottom: 1px;">System Load
+                        </div>
+                        <div
+                            style="font-size: 9px; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">
+                            Operational</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="px-4">
+            <a href="/logout/" class="sidebar-btn text-danger border-0">
+                <div class="icon-wrapper"><i class="bi bi-box-arrow-right text-danger"></i></div>
+                <span>Logout</span>
+            </a>
+        </div>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop"></div>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main-content">
+        <div class="content-wrapper p-1">
+            {% if messages %}
+            <div class="position-fixed bottom-0 end-0 p-4" style="z-index:1100;">
+                {% for message in messages %}
+                <div
+                    class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-4 shadow-lg border-0 glass-card">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Sidebar toggle — defined early so inline onclick works immediately -->
+    <script>
+        (function () {
+            window.toggleSidebar = function () {
+                const sidebar = document.getElementById('mainSidebar');
+                const backdrop = document.querySelector('.sidebar-backdrop');
+                if (!sidebar) return;
+                if (window.innerWidth <= 991.98) {
+                    const isOpen = sidebar.classList.contains('show');
+                    if (isOpen) {
+                        sidebar.classList.remove('show');
+                        backdrop && backdrop.classList.remove('show');
+                    } else {
+                        sidebar.classList.add('show');
+                        backdrop && backdrop.classList.add('show');
+                    }
+                } else {
+                    document.body.classList.toggle('sidebar-collapsed');
+                }
+            };
+
+            window.closeSidebar = function () {
+                const sidebar = document.getElementById('mainSidebar');
+                const backdrop = document.querySelector('.sidebar-backdrop');
+                if (!sidebar) return;
+                if (window.innerWidth <= 991.98) {
+                    sidebar.classList.remove('show');
+                    backdrop && backdrop.classList.remove('show');
+                } else {
+                    document.body.classList.add('sidebar-collapsed');
+                }
+            };
+
+            // Close when clicking any sidebar nav link on mobile
+            document.addEventListener('click', function (e) {
+                const link = e.target.closest('.sidebar-btn[href]');
+                if (link && window.innerWidth <= 991.98) {
+                    window.closeSidebar();
+                }
+            });
+        })();
+    </script>
+
+    <script>
+        $(document).ready(function () {
+            // 🔹 Datatable Init
+            $('.datatable').DataTable({
+                pageLength: 25,
+                ordering: true,
+                searching: true,
+                lengthChange: false,
+                destroy: true,
+                autoWidth: false,
+                dom: '<"dt-toolbar d-flex justify-content-between align-items-center mb-3"fB>rtip',
+
+                buttons: [
+                    {
+                        extend: 'excelHtml5',
+                        text: '<i class="bi bi-file-earmark-spreadsheet-fill"></i><span>Excel</span>',
+                        className: 'btn-excel',
+                        title: 'Table_Data_' + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '_'),
+                        exportOptions: {
+                            columns: ':visible:not(.no-export)',
+                            format: {
+                                body: function(data, row, column, node) {
+                                    const $node = $(node);
+                                    const flagEl = $node.find('.bi-flag-fill');
+                                    if (flagEl.length) {
+                                        const parentDiv = flagEl.closest('[title]');
+                                        if (parentDiv.length) {
+                                            return parentDiv.attr('title');
+                                        }
+                                    }
+                                    const badges = $node.find('.perm-badge, .badge, .role-badge, .status-badge, .status-badge-premium, .badge-status-pill, .badge-type-pill');
+                                    if (badges.length) {
+                                        let badgeTexts = [];
+                                        badges.each(function() {
+                                            const txt = $(this).text().trim();
+                                            if (txt) badgeTexts.push(txt);
+                                        });
+                                        return badgeTexts.join(', ');
+                                    }
+                                    let text = node.textContent || node.innerText || '';
+                                    let lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+                                    return lines.join('\n');
+                                }
+                            }
+                        }
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="bi bi-file-earmark-pdf-fill"></i><span>PDF</span>',
+                        className: 'btn-pdf',
+                        orientation: 'landscape',
+                        pageSize: 'A4',
+                        title: 'Table_Data_' + new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '_'),
+                        exportOptions: {
+                            columns: ':visible:not(.no-export)',
+                            format: {
+                                body: function(data, row, column, node) {
+                                    const $node = $(node);
+                                    const flagEl = $node.find('.bi-flag-fill');
+                                    if (flagEl.length) {
+                                        const parentDiv = flagEl.closest('[title]');
+                                        if (parentDiv.length) {
+                                            return parentDiv.attr('title');
+                                        }
+                                    }
+                                    let text = node.textContent || node.innerText || '';
+                                    const badges = $node.find('.perm-badge, .badge, .role-badge, .status-badge, .status-badge-premium, .badge-status-pill, .badge-type-pill');
+                                    let valText = '';
+                                    if (badges.length) {
+                                        let badgeTexts = [];
+                                        badges.each(function() {
+                                            const txt = $(this).text().trim();
+                                            if (txt) badgeTexts.push(txt);
+                                        });
+                                        valText = badgeTexts.join(', ');
+                                    } else {
+                                        let lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+                                        valText = lines.join('\n');
+                                    }
+                                    
+                                    // Insert zero-width spaces to allow wrapping of emails and roles with underscores in PDF
+                                    if (valText.includes('@') && !valText.includes(' ')) {
+                                        valText = valText.replace(/@/g, '@\u200B').replace(/\./g, '.\u200B');
+                                    }
+                                    valText = valText.replace(/_/g, '_\u200B');
+                                    return valText;
+                                }
+                            }
+                        },
+                        customize: function(doc) {
+                            var tableObj = doc.content.find(function(item) {
+                                return item.table;
+                            });
+                            if (tableObj) {
+                                // 1. Dynamically set column widths (narrow S.No, Status, Contact etc., fill others)
+                                var colCount = tableObj.table.body[0].length;
+                                var widths = [];
+                                for (var c = 0; c < colCount; c++) {
+                                    var headerCell = tableObj.table.body[0][c];
+                                    var headerText = (headerCell && headerCell.text || '').trim().toLowerCase();
+                                    if (
+                                        headerText === 's.no' || headerText === 's. no' || headerText === 's.no.' ||
+                                        headerText === 'status' || headerText === 'priority' || headerText === 'urgency' ||
+                                        headerText === 'progress' || headerText === 'contact' || headerText === 'phone' ||
+                                        headerText === 'mobile' || headerText === 'date' || headerText === 'time'
+                                    ) {
+                                        widths.push('auto');
+                                    } else {
+                                        widths.push('*');
+                                    }
+                                }
+                                tableObj.table.widths = widths;
+
+                                // 2. Align cells and set smaller font sizes for premium look and to avoid page overflow
+                                var headers = tableObj.table.body[0];
+                                tableObj.table.body.forEach(function(row, rowIndex) {
+                                    row.forEach(function(cell, colIndex) {
+                                        var headerCell = headers[colIndex];
+                                        var headerText = (headerCell && headerCell.text || '').trim().toLowerCase();
+                                        
+                                        // Normalize cell primitive to object
+                                        if (typeof cell !== 'object' || cell === null) {
+                                            cell = { text: String(cell || '') };
+                                            row[colIndex] = cell;
+                                        }
+                                        
+                                        // Set smaller font size for table cells (9 for headers, 8 for data rows)
+                                        cell.fontSize = rowIndex === 0 ? 9 : 8;
+                                        
+                                        if (headerText === 's.no' || headerText === 's. no' || headerText === 's.no.') {
+                                            cell.alignment = 'center';
+                                        } else if (headerCell && headerCell.alignment) {
+                                            cell.alignment = headerCell.alignment;
+                                        } else {
+                                            cell.alignment = 'center';
+                                        }
+                                    });
+                                });
+                            }
+                        }
+                    }
+                ],
+
+                language: {
+                    search: "",
+                    searchPlaceholder: "Search...",
+                    paginate: {
+                        previous: "‹ Prev",
+                        next: "Next ›"
+                    }
+                }
+            });
+
+            // 🔹 Active Sidebar Link 
+            const currentPath = window.location.pathname;
+            document.querySelectorAll('.sidebar-btn').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href === currentPath || href === currentPath.slice(0, -1) || href.slice(0, -1) === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+
+            // 🔹 Auto-hide Alerts
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    bootstrap.Alert.getOrCreateInstance(alert).close();
+                });
+            }, 3000);
+
+
+            // Backdrop & close-btn listeners (toggleSidebar fires via inline onclick on #drawerToggle)
+            document.querySelector(".sidebar-backdrop")?.addEventListener("click", window.closeSidebar);
+            document.getElementById("sidebarCloseBtn")?.addEventListener("click", window.closeSidebar);
+        });
+    </script>
+
+    <!-- Global Flatpickr and Custom Dropdown Utilities -->
+    <script>
+        // Custom premium dropdown converter (Global Scope)
+        function convertSelectToCustomDropdown(selectIdOrEl) {
+            const $select = (typeof selectIdOrEl === 'string') ? $(`#${selectIdOrEl}`) : $(selectIdOrEl);
+            if (!$select.length) return;
+
+            // Check if already converted to avoid duplicate wrapping
+            if ($select.next('.custom-select-trigger').length) return;
+
+            // Hide the original select
+            $select.addClass('select-hidden');
+
+            const isMultiple = $select.prop('multiple');
+            const placeholder = $select.data('placeholder') || $select.find('option:first').text() || 'Select...';
+
+            // Create Trigger element
+            const $trigger = $('<div class="custom-select-trigger" tabindex="0"></div>');
+            const $selectedText = $('<span class="custom-select-selected-text"></span>');
+            const $arrow = $('<i class="bi bi-chevron-down custom-dropdown-arrow"></i>');
+
+            const $siblingIcon = $select.siblings('i');
+            if ($siblingIcon.length) {
+                $siblingIcon.removeClass('input-icon-left position-absolute top-50 start-0 translate-middle-y').removeAttr('style');
+                $trigger.append($siblingIcon);
+                $trigger.addClass('has-icon');
+            } else if ($select.data('icon')) {
+                $trigger.append(`<i class="${$select.data('icon')} text-gold"></i>`);
+                $trigger.addClass('has-icon');
+            }
+
+            $trigger.append($selectedText).append($arrow);
+
+            // Create Dropdown Menu element
+            const $menu = $('<div class="custom-select-menu"></div>');
+            
+            // Add search container
+            const searchPlaceholder = "Type to filter...";
+            const $searchContainer = $(`<div class="custom-select-search-container"><i class="bi bi-search"></i><input type="text" class="custom-select-search-input" placeholder="${searchPlaceholder}"></div>`);
+            $menu.append($searchContainer);
+            
+            const $optionsContainer = $('<div class="custom-select-options-container"></div>');
+            $menu.append($optionsContainer);
+
+            function rebuildMenu() {
+                $optionsContainer.empty();
+                let currentValues = isMultiple ? ($select.val() || []) : [$select.val()];
+                if (!Array.isArray(currentValues)) currentValues = [currentValues].filter(Boolean);
+                
+                let selectedTexts = [];
+                
+                $select.find('option').each(function () {
+                    const val = $(this).val();
+                    const text = $(this).text();
+                    if (isMultiple && !val) return; // Skip empty value for multiple
+                    
+                    const isSelected = isMultiple ? currentValues.includes(val) : (String(val) === String(currentValues[0]));
+                    const $item = $(`<div class="custom-select-item" data-value="${val}">${text}</div>`);
+                    
+                    if (isSelected) {
+                        $item.addClass('selected');
+                        if (val) selectedTexts.push(text);
+                    }
+                    
+                    if (isMultiple) {
+                        $item.css({ display: 'flex', justifyContent: 'space-between', alignItems: 'center' });
+                        const $check = $('<i class="bi bi-check-circle-fill text-gold select-check" style="opacity: 0;"></i>');
+                        if (isSelected) $check.css('opacity', '1');
+                        $item.append($check);
+                    }
+                    
+                    $optionsContainer.append($item);
+                });
+
+                if (isMultiple) {
+                    if (selectedTexts.length > 0) {
+                        $selectedText.empty();
+                        $selectedText.css({ display: 'flex', flexWrap: 'wrap', gap: '4px', alignItems: 'center' });
+                        
+                        let renderedValues = [];
+                        $select.find('option').each(function() {
+                            if (currentValues.includes($(this).val())) {
+                                renderedValues.push({ val: $(this).val(), text: $(this).text() });
+                            }
+                        });
+                        
+                        renderedValues.forEach(function(item) {
+                            const $chip = $('<span class="custom-select-chip"></span>').text(item.text);
+                            const $removeBtn = $('<span class="bi bi-x custom-select-chip-remove" data-value="'+item.val+'"></span>');
+                            $chip.append($removeBtn);
+                            $selectedText.append($chip);
+                        });
+                    } else {
+                        $selectedText.empty();
+                        $selectedText.css({ display: 'block' });
+                        $selectedText.text(placeholder);
+                        $selectedText.css('color', '#94a3b8');
+                    }
+                } else {
+                    $selectedText.empty();
+                    if (selectedTexts.length > 0) {
+                        $selectedText.text(selectedTexts[0]);
+                        $selectedText.css('color', '#1e293b');
+                    } else {
+                        const $firstOpt = $select.find('option').first();
+                        if ($firstOpt.length) $selectedText.text($firstOpt.text());
+                        $selectedText.css('color', '#94a3b8');
+                    }
+                }
+            }
+
+            rebuildMenu();
+
+            // Insert trigger and menu right after the original select
+            $select.after($menu);
+            $select.after($trigger);
+
+            // Handle Trigger click
+            $trigger.on('click', function (e) {
+                if ($select.is(':disabled') || $trigger.hasClass('disabled')) return;
+                e.stopPropagation();
+                
+                // Check if click was on a chip remove button
+                if ($(e.target).closest('.custom-select-chip-remove').length) return;
+
+                $('.custom-select-menu').not($menu).removeClass('show');
+                $('.custom-select-trigger').not($trigger).removeClass('active');
+                $('.z-index-active').removeClass('z-index-active');
+
+                rebuildMenu();
+                $searchContainer.find('input').val('').trigger('input');
+
+                $trigger.toggleClass('active');
+                $menu.toggleClass('show');
+
+                if ($menu.hasClass('show')) {
+                    $select.parents().slice(0, 5).addClass('z-index-active');
+                    setTimeout(() => $searchContainer.find('input').focus(), 50);
+                }
+            });
+            
+            $trigger.on('click', '.custom-select-chip-remove', function(e) {
+                e.stopPropagation();
+                const valToRemove = $(this).attr('data-value');
+                let currentVals = $select.val() || [];
+                if (!Array.isArray(currentVals)) currentVals = [currentVals].filter(Boolean);
+                
+                currentVals = currentVals.filter(v => String(v) !== String(valToRemove));
+                $select.val(currentVals).trigger('change');
+                if ($select[0]) {
+                    $select[0].dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                
+                if ($menu.hasClass('show')) {
+                    rebuildMenu();
+                }
+            });
+
+            // Search logic
+            $searchContainer.on('click', function(e) { e.stopPropagation(); });
+            $searchContainer.find('input').on('input', function() {
+                const query = $(this).val().toLowerCase();
+                $optionsContainer.find('.custom-select-item').each(function() {
+                    const text = $(this).text().toLowerCase();
+                    if (text.includes(query)) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                });
+            });
+
+            // Handle Option click
+            $optionsContainer.on('click', '.custom-select-item', function (e) {
+                e.stopPropagation();
+                const val = $(this).attr('data-value');
+                const text = $(this).text();
+
+                if (isMultiple) {
+                    let currentVals = $select.val() || [];
+                    if (!Array.isArray(currentVals)) currentVals = [currentVals].filter(Boolean);
+                    
+                    if (currentVals.includes(val)) {
+                        currentVals = currentVals.filter(v => v !== val);
+                        $(this).removeClass('selected');
+                        $(this).find('.select-check').css('opacity', '0');
+                    } else {
+                        currentVals.push(val);
+                        $(this).addClass('selected');
+                        $(this).find('.select-check').css('opacity', '1');
+                    }
+                    $select.val(currentVals).trigger('change');
+                    if ($select[0]) {
+                        $select[0].dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    
+                    if ($menu.hasClass('show')) {
+                        $optionsContainer.find('.custom-select-item').each(function() {
+                            const itemVal = $(this).attr('data-value');
+                            const isSel = currentVals.includes(itemVal);
+                            $(this).toggleClass('selected', isSel);
+                            $(this).find('.select-check').css('opacity', isSel ? '1' : '0');
+                        });
+                    }
+                } else {
+                    $select.val(val).trigger('change');
+                    if ($select[0]) {
+                        $select[0].dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    $selectedText.text(text);
+                    $selectedText.css('color', '#1e293b');
+                    $optionsContainer.find('.custom-select-item').removeClass('selected');
+                    $(this).addClass('selected');
+
+                    $menu.removeClass('show');
+                    $trigger.removeClass('active');
+                    $('.z-index-active').removeClass('z-index-active');
+                }
+            });
+
+            // Handle keyboard accessibility (Enter/Space opens/selects, Escape closes)
+            $trigger.on('keydown', function (e) {
+                if ($select.is(':disabled') || $trigger.hasClass('disabled')) return;
+                if (e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    $trigger.click();
+                } else if (e.key === 'Escape') {
+                    $menu.removeClass('show');
+                    $trigger.removeClass('active');
+                    $('.z-index-active').removeClass('z-index-active');
+                }
+            });
+
+            // Sync programmatic changes to native select
+            $select.on('change', function () {
+                rebuildMenu();
+            });
+        }
+
+        // Global function to initialize custom month/year dropdowns on Flatpickr calendar
+        window.initFPMonthSelect = function(instance) {
+            setTimeout(function() {
+                // Clean up any old custom menus/triggers/year selects in the calendar container
+                const oldMenus = instance.calendarContainer.querySelectorAll('.custom-select-menu');
+                oldMenus.forEach(m => m.remove());
+                const oldTriggers = instance.calendarContainer.querySelectorAll('.custom-select-trigger');
+                oldTriggers.forEach(t => t.remove());
+                const oldYearSelects = instance.calendarContainer.querySelectorAll('.flatpickr-yearDropdown-years');
+                oldYearSelects.forEach(s => s.remove());
+
+                // 1. Month Dropdown conversion
+                const monthSelect = instance.calendarContainer.querySelector('.flatpickr-monthDropdown-months');
+                if (monthSelect) {
+                    monthSelect.classList.remove('select-hidden');
+                    if (!monthSelect.id) {
+                        monthSelect.id = 'fp-month-select-' + Math.random().toString(36).substr(2, 9);
+                    }
+                    convertSelectToCustomDropdown(monthSelect);
+                    
+                    // Move the created custom-select-menu to be a direct child of the calendarContainer to avoid overflow clipping
+                    const menu = instance.calendarContainer.querySelector('.custom-select-menu');
+                    if (menu && menu.parentNode !== instance.calendarContainer) {
+                        instance.calendarContainer.appendChild(menu);
+                    }
+                }
+
+                // 2. Year Dropdown conversion
+                const yearInputWrapper = instance.calendarContainer.querySelector('.numInputWrapper');
+                if (yearInputWrapper) {
+                    // Create a select dropdown for years
+                    const yearSelect = document.createElement('select');
+                    yearSelect.className = 'flatpickr-yearDropdown-years';
+                    yearSelect.id = 'fp-year-select-' + Math.random().toString(36).substr(2, 9);
+
+                    // Populate years dynamically based on input type
+                    const currentYear = new Date().getFullYear();
+                    let startYear = currentYear - 15;
+                    let endYear = currentYear + 15;
+
+                    if (instance.element) {
+                        const name = (instance.element.name || "").toLowerCase();
+                        const id = (instance.element.id || "").toLowerCase();
+                        if (name.includes('dob') || name.includes('birth') || name.includes('marriage') || 
+                            id.includes('dob') || id.includes('birth') || id.includes('marriage')) {
+                            startYear = currentYear - 80;
+                            endYear = currentYear + 5;
+                        } else if (window.location.pathname.includes('my_profile')) {
+                            startYear = currentYear - 60;
+                            endYear = currentYear + 5;
+                        }
+                    }
+
+                    for (let y = startYear; y <= endYear; y++) {
+                        const option = document.createElement('option');
+                        option.value = y;
+                        option.textContent = y;
+                        if (y === instance.currentYear) {
+                            option.selected = true;
+                        }
+                        yearSelect.appendChild(option);
+                    }
+
+                    // Hide the original year wrapper input
+                    yearInputWrapper.style.display = 'none';
+                    
+                    // Insert the new year select right after where the wrapper was
+                    yearInputWrapper.parentNode.insertBefore(yearSelect, yearInputWrapper.nextSibling);
+
+                    // Listen to changes on the year select and update Flatpickr
+                    yearSelect.addEventListener('change', function() {
+                        instance.changeYear(parseInt(this.value));
+                    });
+                    
+                    // Apply custom dropdown conversion
+                    convertSelectToCustomDropdown(yearSelect);
+                    
+                    // Move any newly created custom select menus to direct child of calendarContainer
+                    setTimeout(() => {
+                        const menus = instance.calendarContainer.querySelectorAll('.custom-select-menu');
+                        menus.forEach(menu => {
+                            if (menu && menu.parentNode !== instance.calendarContainer) {
+                                instance.calendarContainer.appendChild(menu);
+                            }
+                        });
+                    }, 20);
+                }
+            }, 10);
+        };
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

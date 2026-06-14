@@ -1,0 +1,1539 @@
+{% extends "web-admin/dashboard_base.html" %}
+{% load static %}
+{% block extra_head %}
+<link
+  rel="stylesheet"
+  href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+/>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+  /* Hide default bootstrap alerts so we can show SweetAlert2 popups instead */
+  .alert {
+    display: none !important;
+  }
+  .dt-buttons,
+  .dt-export-group,
+  .btn-excel,
+  .btn-pdf,
+  .buttons-excel,
+  .buttons-pdf {
+    display: none !important;
+  }
+  .btn-gold-gradient {
+    background: var(--poi-gold) !important;
+    border: none !important;
+  }
+  .btn-gold-gradient:hover {
+    background: var(--poi-gold-dark) !important;
+    box-shadow: 0 6px 15px rgba(197, 160, 89, 0.4) !important;
+  }
+
+  /* Custom Select and Input Premium Styles */
+  .custom-select-chip {
+    background-color: rgba(200, 149, 43, 0.08);
+    border: 1px solid rgba(200, 149, 43, 0.2);
+    border-radius: 6px;
+    color: #854d0e;
+    padding: 2px 6px;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 2;
+    margin: 2px 0;
+    white-space: nowrap;
+  }
+  .custom-select-chip-remove {
+    cursor: pointer;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .custom-select-chip-remove:hover {
+    color: #a16207;
+  }
+  .custom-select-trigger .custom-dropdown-arrow {
+    color: #c8952b;
+    margin-left: 10px;
+  }
+
+  .custom-select-menu {
+    border-radius: 16px !important;
+    border: 1px solid #f1f5f9 !important;
+    box-shadow:
+      0 10px 30px -5px rgba(0, 0, 0, 0.1),
+      0 8px 15px -6px rgba(0, 0, 0, 0.1) !important;
+    padding: 12px !important;
+    background: #fff !important;
+    margin-top: 6px !important;
+    position: absolute;
+    width: 100%;
+    z-index: 1000;
+    display: none;
+  }
+  .custom-select-menu.show {
+    display: block;
+  }
+
+  .custom-select-search-container {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .custom-select-search-container i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+  }
+  .custom-select-search-input {
+    width: 100%;
+    border-radius: 20px !important;
+    border: 1px solid #c8952b !important;
+    padding: 10px 14px 10px 38px !important;
+    outline: none !important;
+    font-size: 14px !important;
+  }
+  .custom-select-search-input:focus {
+    box-shadow: 0 0 0 3px rgba(200, 149, 43, 0.1) !important;
+  }
+
+  .custom-select-options-container {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  .custom-select-options-container::-webkit-scrollbar {
+    width: 4px;
+  }
+  .custom-select-options-container::-webkit-scrollbar-thumb {
+    background: rgba(200, 149, 43, 0.2);
+    border-radius: 10px;
+  }
+
+  .custom-select-item {
+    padding: 12px 14px !important;
+    border-radius: 8px !important;
+    margin-bottom: 2px !important;
+    font-size: 14.5px !important;
+    color: #1e293b !important;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .custom-select-item:hover {
+    background-color: #f8fafc !important;
+    color: #c8952b !important;
+  }
+  .custom-select-item.selected {
+    background-color: rgba(200, 149, 43, 0.05) !important;
+    color: #c8952b !important;
+    font-weight: 500 !important;
+  }
+  .pill-item {
+    font-size: 12px !important;
+  }
+  .custom-select-trigger.disabled {
+    background-color: var(--slate-100) !important;
+    color: var(--slate-400) !important;
+    cursor: not-allowed !important;
+    border-color: var(--slate-200) !important;
+    opacity: 0.7;
+  }
+
+  .dashboard_text {
+    font-size: 28px !important;
+    font-weight: 100;
+  }
+
+  /* Forms & Modals Premium Styles */
+  .input-premium-new {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem 0.75rem 2.5rem; /* Left padding for icon */
+    font-size: 0.88rem;
+    color: var(--slate-800, #334155);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 100%;
+  }
+  .input-premium-new:focus {
+    border-color: var(--poi-gold);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
+  }
+  .input-wrapper {
+    position: relative;
+  }
+  .input-wrapper .input-icon-left {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 1.1rem;
+    transition: color 0.3s ease;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .input-premium-new:focus ~ .input-icon-left {
+    color: var(--poi-gold);
+  }
+  select.input-premium-new {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200.0/svg' width='16' height='16' fill='%2394a3b8' class='bi bi-chevron-down' viewBox='0 0 16 16'%3E%3Cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 16px 12px;
+    padding-right: 2.5rem;
+  }
+  .btn-submit-gold {
+    background: linear-gradient(135deg, #d4af37 0%, #aa8222 100%) !important;
+    color: white !important;
+    border: none !important;
+    box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3) !important;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    transition: all 0.3s ease;
+  }
+  .btn-submit-gold:hover {
+    background: linear-gradient(135deg, #c5a028 0%, #99731b 100%) !important;
+    transform: translateY(-2px);
+  }
+  .btn-back-gold {
+    background: rgba(200, 149, 43, 0.1);
+    color: #c8952b;
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+  }
+  .btn-back-gold:hover {
+    background: #c8952b;
+    color: #fff;
+  }
+  input[type="file"].input-premium-new {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+  }
+  input[type="file"].input-premium-new::file-selector-button {
+    background: #c8952b;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 4px 12px;
+    margin-right: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  input[type="file"].input-premium-new::file-selector-button:hover {
+    background: #a16207;
+  }
+
+  /* Table premium layout */
+  .complaint-table-card {
+    background: #ffffff;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.04);
+  }
+
+  .status-badge-premium {
+    padding: 0.35rem 0.75rem;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .status-badge-premium::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .badge-active {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10b981;
+  }
+  .badge-closed {
+    background: rgba(100, 116, 139, 0.1);
+    color: #64748b;
+  }
+
+  .priority-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 10px;
+    position: relative;
+  }
+  .priority-dot::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    opacity: 0.3;
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0% { transform: scale(1); opacity: 0.5; }
+    50% { transform: scale(1.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 0; }
+  }
+  .priority-high { background: #ef4444; }
+  .priority-medium { background: var(--gold, #c8952b); }
+  .priority-low { background: #10b981; }
+
+  .action-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #f1f5f9;
+    background: #ffffff;
+    color: #64748b;
+    transition: all 0.2s ease;
+  }
+  .action-btn:hover {
+    background: #f8fafc;
+    color: var(--theme-primary, #c8952b);
+    border-color: var(--theme-primary, #c8952b);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Attachment preview card styles */
+  .attachment-preview-wrapper {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      border-radius: 12px;
+      overflow: visible;
+      border: 1px solid var(--slate-200, #e2e8f0);
+      background-color: #f8fafc;
+      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      margin-top: 10px;
+  }
+  .attachment-preview-wrapper:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  }
+  .attachment-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+  }
+  .attachment-remove-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: #ef4444;
+      color: white;
+      border: 2px solid white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 10px;
+      box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+      transition: all 0.2s ease;
+  }
+  .attachment-remove-btn:hover {
+      background-color: #dc2626;
+  }
+</style>
+{% endblock %}
+
+{% block title %}Complaint Management{% endblock %}
+
+{% block content %}
+<section>
+  <div class="container-fluid py-3">
+    <!-- ================= STATS OVERVIEW ================= -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+            <i class="bi bi-list-task"></i>
+          </div>
+          <div>
+            <div class="text-muted small text-uppercase" style="letter-spacing: 0.1em; font-size: 9px">
+              Total Grievances
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ total_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+          <div>
+            <div class="text-muted small text-uppercase" style="letter-spacing: 0.1em; font-size: 9px">
+              Pending Grievances
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ pending_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+            <i class="bi bi-check2-circle"></i>
+          </div>
+          <div>
+            <div class="text-muted small text-uppercase" style="letter-spacing: 0.1em; font-size: 9px">
+              Resolved Grievances
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ completed_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="premium-card p-3 d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-danger bg-opacity-10 text-danger">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <div>
+            <div class="text-muted small text-uppercase" style="letter-spacing: 0.1em; font-size: 9px">
+              Critical Escalations
+            </div>
+            <div class="dashboard_text mb-0 text-slate-900">
+              {{ high_priority_count|default:"0" }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HEADER & ACTIONS -->
+    <div
+      class="premium-card mb-3"
+      style="padding: 1rem 1.25rem !important; z-index: 10"
+    >
+      <div
+        class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+      >
+        <div>
+          <h5 class="mb-0 text-slate-900 fw-black" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">Complaint</h5>
+          <p class="text-muted extra-small mb-0" style="font-size: 11px">
+            Monitor, investigate, and resolve public complaints.
+          </p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-3">
+          <div class="nav-pills-premium">
+            <a href="javascript:void(0)" onclick="filterComplaintTable('all', this)" class="pill-item active">All Grievances</a>
+            <a href="javascript:void(0)" onclick="filterComplaintTable('active', this)" class="pill-item">Active</a>
+            <a href="javascript:void(0)" onclick="filterComplaintTable('completed', this)" class="pill-item">Closed</a>
+            <a href="javascript:void(0)" onclick="filterComplaintTable('high_priority', this)" class="pill-item">Critical Escalations</a>
+          </div>
+          
+          <div class="vr mx-2 d-none d-lg-block"></div>
+          
+          <div class="d-flex gap-2">
+            <button
+              class="btn btn-gold-gradient rounded-pill text-white px-3 py-2"
+              onclick="openCreateComplaint()"
+            >
+              <i class="bi bi-plus-lg me-1"></i> New Grievance
+            </button>
+            <div class="dropdown">
+              <button
+                class="dropdown-trigger-premium dropdown-toggle-nocaret"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+                title="More Actions"
+              >
+                <i class="bi bi-three-dots"></i>
+              </button>
+              <ul
+                class="dropdown-menu dropdown-menu-end rounded-4 dropdown-menu-premium border-0 mt-2 shadow-lg"
+              >
+                <li>
+                  <a
+                    class="dropdown-item dropdown-item-premium text-danger"
+                    href="#"
+                    onclick="bulkDelete(event)"
+                    id="bulkDeleteBtn"
+                  >
+                    <i class="bi bi-trash"></i> Bulk Delete
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="complaint-table-card">
+      <div class="table-responsive">
+        <table
+          class="table table-premium table-hover align-middle mb-0 datatable"
+        >
+          <thead>
+            <tr
+              class="text-uppercase"
+              style="font-weight: 300; font-size: 15px"
+            >
+              <th class="no-export" style="width: 1%; white-space: nowrap; font-weight: 300">
+                <input
+                  type="checkbox"
+                  class="form-check-input"
+                  id="selectAll"
+                />
+              </th>
+              <th
+                class="fw-light"
+                style="width: 1%; white-space: nowrap; font-weight: 300"
+              >
+                S.No
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Submitted By
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Title
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Region
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Assigned Officer
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Filing Date
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Deadline
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Progress
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Urgency
+              </th>
+              <th
+                class="fw-light"
+                style="white-space: nowrap; font-weight: 300"
+              >
+                Status
+              </th>
+              <th
+                class="fw-light text-end no-export"
+                style="width: 1%; white-space: nowrap; font-weight: 300"
+              >
+                Command
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in complaints %}
+            <tr data-status="{% if c.status %}active{% else %}closed{% endif %}" data-priority="{{ c.priority }}">
+              <td class="no-export" style="width: 1%; padding: 0.5rem 0.4rem !important">
+                <input
+                  type="checkbox"
+                  class="form-check-input row-check"
+                  value="{{ c.id }}"
+                />
+              </td>
+              <td
+                style="width: 1%; padding: 0.5rem 0.4rem !important"
+                class="text-muted"
+              >
+                {{ forloop.counter }}
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important; max-width: 200px">
+                <div class="d-flex align-items-center gap-2" style="white-space: nowrap">
+                  <div class="appointment-user-avatar rounded-circle">
+                    {% if c.user.profile_photo %}
+                    <img src="{{ c.user.profile_photo.url }}" class="w-100 h-100 rounded-circle" style="object-fit:cover;" alt="">
+                    {% else %}
+                    <div class="bg-primary bg-opacity-10 text-primary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle">
+                      <i class="bi bi-person-fill fs-5"></i>
+                    </div>
+                    {% endif %}
+                  </div>
+                  <div class="text-truncate" style="line-height: 1.25; max-width: 140px">
+                    <div class="text-slate-900" style="font-size: 14px; font-weight:500">
+                      {% if c.user.first_name or c.user.last_name %}
+                        {{ c.user.first_name }} {{ c.user.last_name }}
+                      {% elif c.user.username %}
+                        {{ c.user.username }}
+                      {% else %}
+                        User #{{ c.user.id }}
+                      {% endif %}
+                    </div>
+                    <small class="text-muted d-block" style="font-size: 11px">{{ c.user.contact_no|default:c.user.email|default:"—" }}</small>
+                  </div>
+                </div>
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important; max-width: 240px">
+                <div style="line-height: 1.25">
+                  <div
+                    style="font-size: 14px; color: #1e293b"
+                    class="text-truncate"
+                  >
+                    {{ c.title }}
+                  </div>
+                  <small
+                    class="text-muted d-block text-truncate"
+                    style="font-size: 12px; margin-top: 2px"
+                    >{{ c.description }}</small
+                  >
+                </div>
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important">
+                <span
+                  class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-2 py-1"
+                  style="font-size: 12px"
+                  >{{ c.region.name }}</span
+                >
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important; max-width: 200px">
+                <div
+                  class="d-flex align-items-center gap-2"
+                  style="white-space: nowrap"
+                >
+                  <div class="appointment-user-avatar rounded-circle">
+                    <div
+                      class="bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle"
+                    >
+                      <i class="bi bi-person-fill fs-5"></i>
+                    </div>
+                  </div>
+                  <div
+                    class="text-truncate"
+                    style="line-height: 1.25; max-width: 140px"
+                  >
+                    <div class="text-slate-900" style="font-size: 14px">
+                      {{ c.officer_incharge.get_full_name|default:c.officer_incharge.username }}
+                    </div>
+                    <small class="text-muted d-block" style="font-size: 12px"
+                      >Staff</small
+                    >
+                  </div>
+                </div>
+              </td>
+              <td
+                style="
+                  padding: 0.5rem 0.4rem !important;
+                  line-height: 1.2;
+                  white-space: nowrap;
+                "
+              >
+                <div class="text-slate-900" style="font-size: 13px">
+                  {{ c.start_date|date:"M d, Y" }}
+                </div>
+              </td>
+              <td
+                style="
+                  padding: 0.5rem 0.4rem !important;
+                  line-height: 1.2;
+                  white-space: nowrap;
+                "
+              >
+                {% if c.delivery_date %}
+                <div class="text-slate-900" style="font-size: 13px">
+                  {{ c.delivery_date|date:"M d, Y" }}
+                </div>
+                {% else %}
+                <span class="text-muted small">-</span>
+                {% endif %}
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important; width: 12%">
+                <div class="d-flex align-items-center gap-2">
+                  <div class="flex-grow-1">
+                    <div
+                      class="progress"
+                      style="
+                        height: 6px;
+                        border-radius: 99px;
+                        background: #f1f5f9;
+                        overflow: hidden;
+                      "
+                    >
+                      <div
+                        class="progress-bar {% if c.progress == 100 %}bg-success{% else %}bg-primary{% endif %}"
+                        style="width: {{ c.progress }}%"
+                      ></div>
+                    </div>
+                  </div>
+                  <small class="fw-bold" style="font-size: 12px; color: #475569"
+                    >{{ c.progress }}%</small
+                  >
+                </div>
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important">
+                {% if c.priority == 'high' %}
+                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1" style="font-size: 12px;">High</span>
+                {% elif c.priority == 'medium' %}
+                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-2 py-1" style="font-size: 12px;">Medium</span>
+                {% else %}
+                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2 py-1" style="font-size: 12px;">Low</span>
+                {% endif %}
+              </td>
+              <td style="padding: 0.5rem 0.4rem !important">
+                {% if c.status %}
+                <span class="status-badge-premium badge-active">Active</span>
+                {% else %}
+                <span class="status-badge-premium badge-closed">Closed</span>
+                {% endif %}
+              </td>
+              <td
+                class="text-end no-export"
+                style="
+                  width: 1%;
+                  white-space: nowrap;
+                  padding: 0.5rem 0.75rem 0.5rem 0.25rem !important;
+                "
+              >
+                <div class="d-flex justify-content-end gap-1">
+                  <button
+                    class="action-btn text-warning border-warning border-opacity-25"
+                    title="Edit / Reply"
+                    onclick='openEditComplaint(
+                                    "{{ c.id }}",
+                                    "{{ c.title|escapejs }}",
+                                    "{{ c.description|escapejs }}",
+                                    "{{ c.start_date|date:'Y-m-d' }}" ,
+                                    "{{ c.delivery_date|date:'Y-m-d' }}",
+                                    "{{ c.priority }}",
+                                    "{{ c.progress }}",
+                                    "{{ c.region.id }}",
+                                    "{{ c.officer_incharge.id }}",
+                                    "{{ c.is_reviewed }}",
+                                    "{{ c.replies.all|length }}",
+                                    "{% if c.document %}{{ c.document.url }}{% endif %}",
+                                    [
+                                        {% for img in c.attachment_img.all %}
+                                            "{% if img.document %}{{ img.document.url }}{% endif %}"{% if not forloop.last %},{% endif %}
+                                        {% endfor %}
+                                    ],
+                                    "{{ c.status }}"
+                                )'
+                  >
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                  <button
+                    class="action-btn text-info border-info border-opacity-25"
+                    title="View Investigation Logs"
+                    onclick="showComplaintReplies('{{ c.id }}')"
+                  >
+                    <i class="bi bi-chat-left-dots"></i>
+                  </button>
+                  <form id="delete-complaint-form-{{ c.id }}" method="post" action="{% url 'complaint_delete' c.id %}" class="d-inline">
+                    {% csrf_token %}
+                  </form>
+                  <button
+                    class="action-btn text-danger border-danger border-opacity-25"
+                    title="Delete"
+                    onclick="confirmComplaintDelete('{{ c.id }}')"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="11" class="text-center py-5">
+                <div class="opacity-25 mb-2">
+                  <i class="bi bi-shield-exclamation fs-1"></i>
+                </div>
+                <div class="text-muted fw-bold">
+                  No grievances found in database
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% include 'web-admin/modals/create_complaint_modal.html' %}
+{% include 'web-admin/modals/complaint_reply_modal.html' %}
+
+<div class="modal fade" id="complaintLetterModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+    <div class="modal-content modal-glass border-0 rounded-5 overflow-hidden">
+      <div class="modal-header border-0 bg-transparent py-3 px-4">
+        <h5 class="modal-title text-slate-800 mb-0 fw-black" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">Review & Edit Letter</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body py-3 px-4">
+        <textarea id="complaintLetterEditor" class="form-control-premium" rows="14" style="background:#ffffff;"></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+  const isPoliticianComplaintView = ["politician", "politician_staff"].includes(
+    "{{ request.session.role }}",
+  );
+  const complaintForm = document.getElementById("complaintForm");
+  let complaintModalMode = "create";
+  let selectedComplaintFiles = [];
+
+  function renderComplaintImages() {
+    const container = document.getElementById("complaintImagePreview");
+    if (!container) return;
+    container.innerHTML = "";
+
+    selectedComplaintFiles.forEach((file, index) => {
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "attachment-preview-wrapper";
+
+        const img = document.createElement("img");
+        img.src = e.target.result;
+        img.className = "attachment-preview-img";
+
+        const removeBtn = document.createElement("span");
+        removeBtn.className = "attachment-remove-btn";
+        removeBtn.innerHTML = "<i class='bi bi-x'></i>";
+        removeBtn.onclick = () => {
+          selectedComplaintFiles.splice(index, 1);
+          renderComplaintImages();
+        };
+
+        wrapper.appendChild(img);
+        wrapper.appendChild(removeBtn);
+        container.appendChild(wrapper);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if (document.getElementById("complaintImageInput")) {
+    document.getElementById("complaintImageInput").addEventListener("change", function () {
+      selectedComplaintFiles.push(...Array.from(this.files));
+      renderComplaintImages();
+      this.value = "";
+    });
+  }
+
+  if (document.getElementById("complaintReplyDocument")) {
+    document.getElementById("complaintReplyDocument").addEventListener("change", function () {
+      const container = document.getElementById("complaintReplyDocumentPreview");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const file = this.files[0];
+      if (!file) {
+        container.innerHTML = '<span class="text-muted small">No attachment selected</span>';
+        return;
+      }
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "attachment-preview-wrapper";
+
+      const removeBtn = document.createElement("span");
+      removeBtn.className = "attachment-remove-btn";
+      removeBtn.innerHTML = "<i class='bi bi-x'></i>";
+      removeBtn.onclick = () => {
+        document.getElementById("complaintReplyDocument").value = "";
+        container.innerHTML = '<span class="text-muted small">No attachment selected</span>';
+      };
+
+      if (file.type.startsWith("image/")) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = document.createElement("img");
+          img.src = e.target.result;
+          img.className = "attachment-preview-img";
+          wrapper.appendChild(img);
+          wrapper.appendChild(removeBtn);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        const iconContainer = document.createElement("div");
+        iconContainer.className = "d-flex flex-column align-items-center justify-content-center text-center p-2 w-100 h-100";
+        
+        let iconClass = "bi-file-earmark-text";
+        if (file.type === "application/pdf") {
+          iconClass = "bi-file-earmark-pdf text-danger";
+        } else if (file.name.endsWith(".doc") || file.name.endsWith(".docx")) {
+          iconClass = "bi-file-earmark-word text-primary";
+        }
+        
+        iconContainer.innerHTML = `
+          <i class="bi ${iconClass}" style="font-size: 2rem;"></i>
+          <span class="text-truncate w-100 mt-1" style="font-size: 10px; color: #475569;" title="${file.name}">${file.name}</span>
+        `;
+        wrapper.appendChild(iconContainer);
+        wrapper.appendChild(removeBtn);
+      }
+
+      container.appendChild(wrapper);
+    });
+  }
+
+  function resetComplaintModal() {
+    complaintModalMode = "create";
+    selectedComplaintFiles = [];
+    renderComplaintImages();
+
+    complaintForm.reset();
+    $(complaintForm).find("select").trigger("change");
+    document.getElementById("taskId").value = "";
+    document.getElementById("taskProgress").value = "0";
+    
+    const taskStart = document.getElementById("taskStart");
+    if (taskStart) {
+      taskStart.value = new Date().toISOString().split("T")[0];
+      if (taskStart._flatpickr) taskStart._flatpickr.setDate(new Date().toISOString().split("T")[0]);
+    }
+    
+    const taskDelivery = document.getElementById("taskDelivery");
+    if (taskDelivery && taskDelivery._flatpickr) {
+      taskDelivery._flatpickr.setDate("");
+    }
+
+    document.getElementById("taskOfficer").disabled = false;
+    document.getElementById("taskRegion").disabled = false;
+    document.getElementById("taskTitle").readOnly = false;
+    document.getElementById("taskDesc").readOnly = false;
+    if (taskStart) taskStart.readOnly = true;
+    if (taskDelivery) taskDelivery.readOnly = false;
+    document.getElementById("taskPriority").disabled = false;
+
+    if (document.getElementById("taskStatus")) {
+      document.getElementById("taskStatus").disabled = false;
+      document.getElementById("taskStatus").value = "1";
+    }
+
+    document.getElementById("complaintReplyDescription").value = "";
+    document.getElementById("complaintReplyDocument").value = "";
+    document.getElementById("complaintReplyDescription").required = false;
+    
+    const replyDocPreview = document.getElementById("complaintReplyDocumentPreview");
+    if (replyDocPreview) replyDocPreview.innerHTML = '<span class="text-muted small">No attachment selected</span>';
+    
+    const origDoc = document.getElementById("complaintOriginalDocument");
+    if (origDoc) origDoc.innerHTML = "No document found";
+    
+    const taskAttach = document.getElementById("taskAttachments");
+    if (taskAttach) taskAttach.innerHTML = "";
+
+    document.getElementById("complaintReplyWrap").classList.add("d-none");
+    document.getElementById("complaintReplyDocumentWrap").classList.add("d-none");
+    document.getElementById("complaintOriginalDocumentWrap").classList.add("d-none");
+    document.getElementById("complaintCreateLetterWrap").classList.add("d-none");
+    document.getElementById("complaintCreateImageWrap").classList.add("d-none");
+    document.getElementById("complaintDateRow").classList.remove("d-none");
+    document.getElementById("complaintProgressRow").classList.remove("d-none");
+    if (document.getElementById("complaintDocumentCol")) {
+      document.getElementById("complaintDocumentCol").classList.remove("d-none");
+    }
+    document.getElementById("complaintDescriptionLabel").innerText = "Investigation Brief / Description";
+    document.getElementById("complaintSubmitBtn").querySelector("span").innerText = "Submit";
+
+    document.querySelector("#complaintModal .modal-title").innerText = "Lead with Excellence";
+    document.querySelector("#complaintModal p.text-muted").innerText = "Investigate and resolve operational grievances.";
+  }
+
+  function buildComplaintLetterContent() {
+    const officerText = document.querySelector("#taskOfficer option:checked")?.text || "";
+    const taskStartVal = document.getElementById("taskStart")?.value || "";
+    const taskTitleVal = document.getElementById("taskTitle")?.value || "";
+    const taskDescVal = document.getElementById("taskDesc")?.value || "";
+    return `Complaint Letter\n\nDate: ${taskStartVal}\nTo: ${officerText}\nSubject: ${taskTitleVal}\n\n${taskDescVal}\n`;
+  }
+
+  if (document.getElementById("complaintPreviewLink")) {
+    document.getElementById("complaintPreviewLink").addEventListener("click", function (e) {
+      e.preventDefault();
+      document.getElementById("complaintLetterEditor").value = buildComplaintLetterContent();
+      new bootstrap.Modal(document.getElementById("complaintLetterModal")).show();
+    });
+  }
+
+  async function buildComplaintPdfFile() {
+    const letterText = document.getElementById("complaintLetterEditor").value || buildComplaintLetterContent();
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p", "pt", "a4");
+    const lines = pdf.splitTextToSize(letterText, 500);
+    pdf.setFont("times", "normal");
+    pdf.setFontSize(12);
+    pdf.text(lines, 50, 60);
+    const blob = pdf.output("blob");
+    return new File([blob], "complaint_letter.pdf", { type: "application/pdf" });
+  }
+
+  async function prepareComplaintCreateSubmission() {
+    document.querySelectorAll("#complaintForm input[name='document'][data-generated='true']").forEach(el => el.remove());
+    document.querySelectorAll("#complaintForm input[name='images']").forEach(el => el.remove());
+
+    const pdfFile = await buildComplaintPdfFile();
+    const docInput = document.createElement("input");
+    docInput.type = "file";
+    docInput.name = "document";
+    docInput.setAttribute("data-generated", "true");
+    docInput.style.display = "none";
+    const docTransfer = new DataTransfer();
+    docTransfer.items.add(pdfFile);
+    docInput.files = docTransfer.files;
+    complaintForm.appendChild(docInput);
+
+    if (selectedComplaintFiles.length) {
+      const imageInput = document.createElement("input");
+      imageInput.type = "file";
+      imageInput.name = "images";
+      imageInput.multiple = true;
+      imageInput.style.display = "none";
+      const imageTransfer = new DataTransfer();
+      selectedComplaintFiles.forEach(file => imageTransfer.items.add(file));
+      imageInput.files = imageTransfer.files;
+      complaintForm.appendChild(imageInput);
+    }
+  }
+
+  // Intercept form submit and submit via AJAX
+  document.getElementById("complaintForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    if (!complaintForm.checkValidity()) {
+      complaintForm.reportValidity();
+      return;
+    }
+
+    const submitBtn = document.getElementById("complaintSubmitBtn");
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      if (complaintModalMode === "create") {
+        await prepareComplaintCreateSubmission();
+      }
+
+      const form = e.target;
+      const fd = new FormData(form);
+
+      // Perform AJAX Post
+      const res = await fetch(form.action || window.location.href, {
+        method: "POST",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest"
+        },
+        body: fd
+      });
+      const data = await res.json();
+
+      if (data.status === "success") {
+        const modalEl = document.getElementById("complaintModal");
+        const modalInstance = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+        modalInstance.hide();
+
+        const isEdit = complaintModalMode !== "create";
+        const titleText = isEdit ? "Updated Successfully!" : "Created Successfully!";
+
+        Swal.fire({
+          title: `<span style="color: #16a34a;">${titleText}</span>`,
+          text: data.message || (isEdit ? "Grievance updated successfully." : "Grievance created successfully."),
+          icon: "success",
+          timer: 2000,
+          showConfirmButton: false
+        }).then(() => {
+          location.reload();
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: `<span style="color: #ef4444;">Failed</span>`,
+          text: data.message || "Failed to submit grievance details."
+        });
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    } catch (err) {
+      console.error(err);
+      Swal.fire({
+        icon: "error",
+        title: `<span style="color: #ef4444;">Error</span>`,
+        text: "An error occurred while saving the grievance."
+      });
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  function openCreateComplaint() {
+    resetComplaintModal();
+    if (isPoliticianComplaintView) {
+      document.querySelector("#complaintModal .modal-title").innerText = "Create Complaint";
+      document.querySelector("#complaintModal p.text-muted").innerText = "Use the same complaint submission flow available on the user side.";
+      document.getElementById("complaintCreateLetterWrap").classList.remove("d-none");
+      document.getElementById("complaintCreateImageWrap").classList.remove("d-none");
+      document.getElementById("complaintDateRow").classList.add("d-none");
+      document.getElementById("complaintProgressRow").classList.add("d-none");
+      document.getElementById("taskOfficer").value = "{{ request.session.user_id }}";
+      document.getElementById("taskOfficer").disabled = false;
+      $("#taskOfficer").trigger("change");
+      document.getElementById("taskProgress").value = "0";
+      document.getElementById("taskPriority").value = "medium";
+      const taskDelivery = document.getElementById("taskDelivery");
+      if (taskDelivery) {
+        taskDelivery.value = "";
+        if (taskDelivery._flatpickr) taskDelivery._flatpickr.setDate("");
+      }
+    }
+    new bootstrap.Modal(document.getElementById("complaintModal")).show();
+  }
+
+  function openEditComplaint(id, title, desc, start, delivery, priority, progress, region, officer, reviewed, replyCount, documentUrl, taskAttachments, status) {
+    resetComplaintModal();
+    complaintModalMode = "reply";
+
+    document.getElementById("taskId").value = id;
+    document.getElementById("taskTitle").value = title;
+    document.getElementById("taskDesc").value = desc;
+    
+    const taskStart = document.getElementById("taskStart");
+    if (taskStart) {
+      taskStart.value = start;
+      if (taskStart._flatpickr) taskStart._flatpickr.setDate(start);
+    }
+    
+    const taskDelivery = document.getElementById("taskDelivery");
+    if (taskDelivery) {
+      taskDelivery.value = delivery;
+      if (taskDelivery._flatpickr) taskDelivery._flatpickr.setDate(delivery);
+    }
+
+    document.getElementById("taskPriority").value = priority || "medium";
+    document.getElementById("taskProgress").value = progress;
+    document.getElementById("taskRegion").value = region;
+    document.getElementById("taskOfficer").value = officer;
+
+    if (document.getElementById("taskStatus")) {
+      document.getElementById("taskStatus").value = (status === "True" || status === true || status === "1") ? "1" : "0";
+    }
+
+    $("#taskPriority").trigger("change");
+    $("#taskRegion").trigger("change");
+    $("#taskOfficer").trigger("change");
+    if (document.getElementById("taskStatus")) {
+      $("#taskStatus").trigger("change");
+    }
+
+    const container = document.getElementById("taskAttachments");
+    if (container) {
+      container.innerHTML = "";
+      if (!taskAttachments.length) {
+        container.innerHTML = `<div class="text-muted small">No attachments found</div>`;
+      } else {
+        taskAttachments.forEach(url => {
+          container.innerHTML += `
+          <a href="${url}" target="_blank">
+            <img src="${url}" class="rounded-3 border" style="width:90px;height:90px;object-fit:cover;margin-right:8px;">
+          </a>`;
+        });
+      }
+    }
+
+    if (isPoliticianComplaintView) {
+      document.querySelector("#complaintModal .modal-title").innerText = "Politician Complaint Reply";
+      document.querySelector("#complaintModal p.text-muted").innerText = "Review the citizen submission, add your reply, and close the complaint.";
+      document.getElementById("complaintReplyWrap").classList.remove("d-none");
+      document.getElementById("complaintReplyDocumentWrap").classList.remove("d-none");
+      document.getElementById("complaintOriginalDocumentWrap").classList.remove("d-none");
+      document.getElementById("complaintDescriptionLabel").innerText = "Citizen Submitted Complaint";
+      document.getElementById("complaintSubmitBtn").querySelector("span").innerText = "Submit Reply";
+      
+      const origDoc = document.getElementById("complaintOriginalDocument");
+      if (origDoc) {
+        origDoc.innerHTML = documentUrl
+          ? `<a href="${documentUrl}" target="_blank" class="text-primary fw-bold text-decoration-none">View original letter / document</a>`
+          : "No document found";
+      }
+
+      const firstReply = Number(replyCount || 0) === 0;
+      document.getElementById("complaintReplyDescription").required = firstReply;
+      document.getElementById("complaintReplyDocument").required = firstReply;
+
+      document.getElementById("taskTitle").readOnly = true;
+      document.getElementById("taskDesc").readOnly = true;
+      if (taskStart) taskStart.readOnly = true;
+      if (taskDelivery) taskDelivery.readOnly = false;
+      document.getElementById("taskPriority").disabled = false;
+      document.getElementById("taskRegion").disabled = true;
+      document.getElementById("taskOfficer").disabled = false;
+      document.getElementById("taskProgress").value = progress;
+      document.getElementById("complaintProgressRow").classList.remove("d-none");
+      if (document.getElementById("complaintDocumentCol")) {
+        document.getElementById("complaintDocumentCol").classList.add("d-none");
+      }
+      if (document.getElementById("taskStatus")) {
+        document.getElementById("taskStatus").disabled = false;
+      }
+    } else if (reviewed == "True" || reviewed == true) {
+      document.querySelector("#complaintModal .modal-title").innerText = "Grievance Investigation";
+      document.querySelector("#complaintModal p.text-muted").innerText = "Review and reply to the filed grievance.";
+      document.getElementById("taskTitle").readOnly = true;
+      if (taskStart) taskStart.readOnly = true;
+      if (taskDelivery) taskDelivery.readOnly = true;
+      document.getElementById("taskPriority").disabled = true;
+      document.getElementById("taskRegion").disabled = true;
+      document.getElementById("taskOfficer").disabled = false;
+    } else {
+      document.querySelector("#complaintModal .modal-title").innerText = "Lead with Excellence";
+      document.querySelector("#complaintModal p.text-muted").innerText = "Investigate and resolve operational grievances.";
+      document.getElementById("taskTitle").readOnly = true;
+      if (taskStart) taskStart.readOnly = true;
+      if (taskDelivery) taskDelivery.readOnly = false;
+      document.getElementById("taskPriority").disabled = false;
+      document.getElementById("taskRegion").disabled = true;
+      document.getElementById("taskOfficer").disabled = false;
+    }
+
+    new bootstrap.Modal(document.getElementById("complaintModal")).show();
+  }
+
+  function showComplaintReplies(id) {
+    document.querySelectorAll(".complaint-reply").forEach(el => {
+      el.classList.add("d-none");
+    });
+
+    let target = document.getElementById("complaint-reply-" + id);
+    if (target) {
+      target.classList.remove("d-none");
+    }
+
+    new bootstrap.Modal(document.getElementById("complaintReplyModal")).show();
+  }
+
+  function initAgendaCustomDropdowns() {
+    $("select.input-premium-new").each(function () {
+      convertSelectToCustomDropdown(this);
+    });
+  }
+
+  function initComplaintToolbarActions() {
+    if ($("#complaintToolbarActions").length) return;
+
+    const actionsHtml = `
+      <div class="dt-filter-wrap d-flex align-items-center gap-2" id="complaintToolbarActions">
+        <div class="dropdown">
+          <button class="btn btn-gold-gradient rounded-pill text-white px-3 py-2 dropdown-toggle-nocaret" type="button"
+            data-bs-toggle="dropdown" aria-expanded="false" title="Export">
+            <i class="bi bi-download me-1"></i> Export
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end rounded-4 dropdown-menu-premium border-0 mt-2 shadow-lg">
+            <li>
+              <a class="dropdown-item dropdown-item-premium" href="#" onclick="exportExcel(event)">
+                <i class="bi bi-file-earmark-spreadsheet text-success"></i> Export Excel
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item dropdown-item-premium" href="#" onclick="exportPDF(event)">
+                <i class="bi bi-file-earmark-pdf text-danger"></i> Export PDF
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>`;
+
+    const $card = $(".complaint-table-card");
+    const $buttons = $card.find(".dt-buttons");
+    if (!$buttons.length) return;
+
+    const $actions = $('<div class="dt-toolbar-actions"></div>');
+    $actions.append(actionsHtml);
+    if (!$buttons.children(".dt-export-group").length) {
+      $buttons.children(".dt-button").wrapAll('<div class="dt-export-group"></div>');
+    }
+    $actions.append($buttons.contents());
+    $buttons.append($actions);
+  }
+
+  function polishComplaintTableToolbar() {
+    const $card = $(".complaint-table-card");
+    if (!$card.length) return;
+
+    $card
+      .find(".dataTables_wrapper > .dt-toolbar, .dataTables_wrapper > div")
+      .first()
+      .addClass("appointments-dt-toolbar");
+
+    const $filter = $card.find(".dataTables_filter");
+    const $input = $filter.find("input");
+    if ($filter.length && $input.length && !$filter.find(".dt-search-inner").length) {
+      $filter
+        .find("label")
+        .contents()
+        .filter(function () {
+          return this.nodeType === 3;
+        })
+        .remove();
+      $input.detach();
+      $filter
+        .find("label")
+        .append(
+          $('<div class="dt-search-inner">')
+            .append('<i class="bi bi-search" aria-hidden="true"></i>')
+            .append($input),
+        );
+    }
+
+    initComplaintToolbarActions();
+  }
+
+  function confirmComplaintDelete(id) {
+    Swal.fire({
+      title: `<span style="color: #f97316;">Are you sure?</span>`,
+      text: "You won't be able to revert this! The grievance record will be archived.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, archive it!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const form = document.getElementById("delete-complaint-form-" + id);
+        const fd = new FormData(form);
+        fetch(form.action, {
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+          },
+          body: fd,
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.status === "success") {
+              Swal.fire({
+                title: `<span style="color: #16a34a;">Deleted Successfully!</span>`,
+                text: data.message || "Grievance record has been archived.",
+                icon: "success",
+                timer: 2000,
+                showConfirmButton: false,
+              }).then(() => location.reload());
+            } else {
+              Swal.fire({
+                icon: "error",
+                title: `<span style="color: #ef4444;">Failed</span>`,
+                text: data.message || "Failed to archive grievance record.",
+              });
+            }
+          })
+          .catch(() => {
+            Swal.fire({
+              icon: "error",
+              title: `<span style="color: #ef4444;">Error</span>`,
+              text: "An error occurred while archiving the grievance record.",
+            });
+          });
+      }
+    });
+  }
+
+  function bulkDelete(e) {
+    if (e) e.preventDefault();
+    const checked = [...document.querySelectorAll(".row-check:checked")].map(
+      (c) => c.value,
+    );
+    if (!checked.length) {
+      return Swal.fire({
+        icon: "info",
+        title: "No records selected",
+        text: "Please select grievances to delete.",
+      });
+    }
+
+    Swal.fire({
+      title: `<span style="color: #f97316;">Are you sure?</span>`,
+      text: `You are about to delete ${checked.length} grievance(s)!`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete them!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const promises = checked.map((id) => {
+          const fd = new FormData();
+          fd.append("csrfmiddlewaretoken", "{{csrf_token}}");
+          return fetch(`/complaint-delete/${id}/`, {
+            method: "POST",
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+            },
+            body: fd
+          });
+        });
+
+        Promise.all(promises).then(() => {
+          Swal.fire({
+            title: `<span style="color: #16a34a;">Deleted Successfully!</span>`,
+            text: "Grievances have been deleted.",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          }).then(() => location.reload());
+        });
+      }
+    });
+  }
+
+  function exportExcel(e) {
+    if (e) e.preventDefault();
+    $(".btn-excel").click();
+  }
+
+  function exportPDF(e) {
+    if (e) e.preventDefault();
+    $(".btn-pdf").click();
+  }
+
+  $(document).ready(function () {
+    // SelectAll checkbox
+    document
+      .getElementById("selectAll")
+      ?.addEventListener("change", function () {
+        document
+          .querySelectorAll(".row-check")
+          .forEach((cb) => (cb.checked = this.checked));
+      });
+
+    setTimeout(polishComplaintTableToolbar, 50);
+    setTimeout(polishComplaintTableToolbar, 350);
+
+    initAgendaCustomDropdowns();
+  });
+
+  $(document).on("click", function () {
+    $(".custom-select-menu").removeClass("show");
+    $(".custom-select-trigger").removeClass("active");
+    $(".z-index-active").removeClass("z-index-active");
+  });
+
+  let currentFilterType = "all";
+
+  $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+    if (currentFilterType === "all") return true;
+    const row = settings.aoData[dataIndex].nTr;
+    const status = $(row).data("status");
+    const priority = $(row).data("priority");
+
+    if (currentFilterType === "active") return status === "active";
+    if (currentFilterType === "completed") return status === "closed";
+    if (currentFilterType === "high_priority") return priority === "high" && status === "active";
+    return true;
+  });
+
+  function filterComplaintTable(filterType, el) {
+    document.querySelectorAll(".pill-item").forEach((p) => p.classList.remove("active"));
+    if (el) el.classList.add("active");
+    currentFilterType = filterType;
+    const $table = $(".complaint-table-card table.datatable");
+    if ($table.length && $.fn.DataTable.isDataTable($table[0])) {
+      $table.DataTable().draw();
+    }
+  }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const dateOpts = {
+      dateFormat: "Y-m-d",
+      altInput: true,
+      altFormat: "d / m / Y",
+      allowInput: true,
+      disableMobile: true,
+      onReady: function (selectedDates, dateStr, instance) {
+        if (typeof initFPMonthSelect === "function") initFPMonthSelect(instance);
+      },
+      onMonthChange: function (selectedDates, dateStr, instance) {
+        if (typeof initFPMonthSelect === "function") initFPMonthSelect(instance);
+      },
+      onYearChange: function (selectedDates, dateStr, instance) {
+        if (typeof initFPMonthSelect === "function") initFPMonthSelect(instance);
+      }
+    };
+    document.querySelectorAll('input[type="date"]').forEach(function (el) {
+      flatpickr(el, dateOpts);
+    });
+  });
+</script>
+{% if messages %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    {% for message in messages %}
+      Swal.fire({
+        icon: "{% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warning{% else %}success{% endif %}",
+        title: `<span style="color: {% if message.tags == 'error' %}#ef4444{% elif message.tags == 'warning' %}#f97316{% else %}#16a34a{% endif %}; font-weight: 800;">{% if message.tags == 'error' %}Error{% elif message.tags == 'warning' %}Warning{% else %}Success{% endif %}</span>`,
+        text: "{{ message|escapejs }}",
+        timer: 3000,
+        showConfirmButton: false
+      });
+    {% endfor %}
+  });
+</script>
+{% endif %}
+{% endblock %}

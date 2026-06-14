@@ -1,0 +1,1221 @@
+{% extends "web-admin/dashboard_base.html" %} {% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<style>
+  .dt-buttons,
+  .dt-export-group,
+  .btn-excel,
+  .btn-pdf,
+  .buttons-excel,
+  .buttons-pdf {
+    display: none !important;
+  }
+  .pill-item {
+    font-size: 12px !important;
+  }
+  .btn-gold-gradient {
+    background: var(--poi-gold) !important;
+    border: none !important;
+  }
+  .btn-gold-gradient:hover {
+    background: var(--poi-gold-dark) !important;
+    box-shadow: 0 6px 15px rgba(197, 160, 89, 0.4) !important;
+  }
+  /* Fix functional permissions switches overlapping */
+  .permissions-panel {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+  .perm-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 6px 12px 6px 8px !important;
+    margin: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--slate-200) !important;
+    background: #ffffff !important;
+  }
+  .perm-toggle .form-check-input {
+    float: none !important;
+    margin-left: 0 !important;
+    margin-top: 0 !important;
+    flex-shrink: 0 !important;
+  }
+  .perm-toggle .form-check-label {
+    margin-left: 0 !important;
+    font-size: 12px !important;
+    color: var(--slate-600) !important;
+  }
+  /* Enforce solid gold background, remove borders and shadows to eliminate double lines */
+  .btn-submit-gold {
+    border: none !important;
+    background: var(--poi-gold) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+  /* Standardize modal footer buttons to be the exact same size */
+  .modal-footer .btn-submit-gold,
+  .modal-footer .btn-reset-outline {
+    width: 180px !important;
+    height: 46px !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+  /* Premium Input Wrapper and Icon Styles */
+  .input-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  .input-icon-left {
+    position: absolute;
+    left: 0.85rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 1rem;
+    pointer-events: none;
+    transition: color 0.3s ease;
+    z-index: 5;
+  }
+  .input-wrapper .form-control-premium,
+  .input-wrapper .form-select-premium {
+    padding-left: 2.5rem !important;
+  }
+  .input-wrapper .form-control-premium:focus ~ .input-icon-left,
+  .input-wrapper .form-select-premium:focus ~ .input-icon-left {
+    color: var(--poi-gold) !important;
+  }
+  /* Custom premium select styling for member modal */
+  #memberModal .custom-select-trigger {
+    background: #ffffff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.85rem 0.5rem 2.5rem !important; /* Left padding 2.5rem for icon */
+    font-size: 0.88rem;
+    color: var(--slate-800, #334155);
+    width: 100%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    min-height: 43px; /* Matches input height */
+    user-select: none;
+  }
+  #memberModal .custom-select-trigger:focus,
+  #memberModal .custom-select-trigger.active {
+    border-color: var(--poi-gold);
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
+  }
+  #memberModal .custom-select-selected-text {
+  }
+  .dashboard_text {
+    font-size: 28px !important;
+    font-weight: 100;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="container-fluid py-3">
+  <!-- STATS OVERVIEW -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+          <i class="bi bi-people"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Total Members
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ total_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+          <i class="bi bi-person-check"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Active Members
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ active_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-danger bg-opacity-10 text-danger">
+          <i class="bi bi-person-x"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Inactive Members
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ inactive_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="premium-card p-3 d-flex align-items-center gap-3">
+        <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+          <i class="bi bi-shield-lock"></i>
+        </div>
+        <div>
+          <div
+            class="text-muted text-uppercase"
+            style="letter-spacing: 0.1em; font-size: 9px"
+          >
+            Staff & Admins
+          </div>
+          <div class="dashboard_text mb-0 text-slate-900">
+            {{ staff_count|default:"0" }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER & FILTERS -->
+  <div
+    class="premium-card mb-3"
+    style="padding: 1rem 1.25rem !important; z-index: 10"
+  >
+    <div
+      class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3"
+    >
+      <div>
+        <h5 class="mb-0 text-slate-900 fw-black" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">
+          {% if request.session.role == 'politician' %}Team Roles{% else%}Member
+          Management{% endif %}
+        </h5>
+        <p class="text-muted mb-0" style="font-size: 11px">
+          {% if request.session.role == 'politician' %}Assign module-wise work
+          on your behalf{% else %}Manage all system users and staff.{% endif %}
+        </p>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="nav-pills-premium">
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('all', this)"
+            class="pill-item active"
+            >All Members</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('active', this)"
+            class="pill-item"
+            >Active</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('inactive', this)"
+            class="pill-item"
+            >Inactive</a
+          >
+          <a
+            href="javascript:void(0)"
+            onclick="filterTable('staff', this)"
+            class="pill-item"
+            >Staff</a
+          >
+        </div>
+
+        <div class="vr mx-2 d-none d-lg-block"></div>
+
+        <div class="d-flex gap-2">
+          <button class="btn-gold-gradient rounded-pill" onclick="openAdd()">
+            <i class="bi bi-plus-lg"></i> New Member
+          </button>
+          <div class="dropdown">
+            <button
+              class="dropdown-trigger-premium dropdown-toggle-nocaret"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+            >
+              <i class="bi bi-three-dots"></i>
+            </button>
+            <ul
+              class="dropdown-menu dropdown-menu-end rounded-4 dropdown-menu-premium border-0 mt-2 shadow-lg"
+            >
+              <li>
+                <a
+                  class="dropdown-item dropdown-item-premium text-danger"
+                  href="#"
+                  onclick="bulkDelete()"
+                  id="bulkDeleteBtn"
+                >
+                  <i class="bi bi-trash"></i> Bulk Delete
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="appointment-table-card">
+    <div class="table-responsive">
+      <table
+        class="table table-premium table-hover align-middle mb-0 datatable"
+      >
+        <thead>
+          <tr class="text-uppercase" style="font-size: 11px">
+            <th class="no-export" style="width: 40px; white-space: nowrap">
+              <input type="checkbox" class="form-check-input" id="selectAll" />
+            </th>
+            <th class="fw-light" style="white-space: nowrap">Name</th>
+            <th class="fw-light" style="white-space: nowrap">Email</th>
+            <th class="fw-light" style="white-space: nowrap">Contact</th>
+            <th class="fw-light" style="white-space: nowrap">Role</th>
+            <th class="fw-light" style="white-space: nowrap">Permissions</th>
+            <th
+              class="fw-light"
+              style="white-space: nowrap; text-align: center"
+            >
+              Status
+            </th>
+            <th class="fw-light text-end no-export" style="white-space: nowrap">
+              Action
+            </th>
+          </tr>
+        </thead>
+        <tbody id="memberTableBody">
+          {% for m in members %}
+          <tr
+            data-status="{% if m.is_active %}active{% else %}inactive{% endif %}"
+            data-role="{{ m.role }}"
+          >
+            <td class="no-export" style="padding: 0.5rem 0.4rem !important">
+              <input
+                type="checkbox"
+                class="form-check-input row-check"
+                value="{{ m.id }}"
+              />
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important; max-width: 200px">
+              <div class="d-flex align-items-center gap-2">
+                <div
+                  class="appointment-user-avatar rounded-circle d-flex align-items-center justify-content-center"
+                  style="
+                    background: rgba(197, 160, 89, 0.1);
+                    border: 1px solid var(--poi-gold);
+                    width: 36px;
+                    height: 36px;
+                  "
+                >
+                  <i
+                    class="bi bi-person-fill"
+                    style="color: var(--poi-gold); font-size: 1.15rem"
+                  ></i>
+                </div>
+                <div
+                  style="line-height: 1.25; max-width: 160px; overflow: hidden"
+                >
+                  <div
+                    style="
+                      font-size: 13px;
+                      color: #1e293b;
+                      white-space: nowrap;
+                      overflow: hidden;
+                      text-overflow: ellipsis;
+                    "
+                    title="{{ m.first_name }} {{ m.last_name }}"
+                  >
+                    {{ m.first_name }} {{ m.last_name }}
+                  </div>
+                  <!-- <div style="font-size:11px; color:#94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="{{ m.designation|default:'—' }}">{{ m.designation|default:"—" }}</div> -->
+                </div>
+              </div>
+            </td>
+            <td
+              style="
+                padding: 0.5rem 0.4rem !important;
+                font-size: 13px;
+                color: #475569;
+                max-width: 180px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+              title="{{ m.email }}"
+            >
+              {{ m.email }}
+            </td>
+            <td
+              style="
+                padding: 0.5rem 0.4rem !important;
+                font-size: 13px;
+                color: #475569;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+              "
+              title="{{ m.contact_no|default:'—' }}"
+            >
+              {{ m.contact_no|default:"—" }}
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important">
+              <span class="role-badge role-{{ m.role }}"
+                >{{ m.role|capfirst }}</span
+              >
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important; max-width: 200px">
+              {% for permission in m.module_permissions %}
+              <span class="perm-badge">{{ permission }}</span>
+              {% empty %}
+              <span class="text-muted" style="font-size: 12px">—</span>
+              {% endfor %}
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important; text-align: center">
+              <span
+                class="status-badge {% if m.is_active %}badge-approved{% else %}badge-rejected{% endif %}"
+                style="cursor: pointer; user-select: none"
+                onclick="toggleMemberStatus({{ m.id }}, this)"
+                title="Click to toggle status"
+              >
+                {% if m.is_active %}Active{% else %}Inactive{% endif %}
+              </span>
+            </td>
+            <td style="padding: 0.5rem 0.4rem !important" class="text-end no-export">
+              <div class="d-flex justify-content-end gap-1">
+                <button
+                  class="action-btn text-primary"
+                  onclick="openEdit('{{m.id}}','{{m.username}}','{{m.email}}','{{m.first_name}}','{{m.last_name}}','{{m.role}}','{{m.is_active}}','{{m.password}}','{{m.politician_id|default:''}}','{{ m.module_permissions|join:',' }}','{{m.designation|default:''}}','{{m.contact_no|default:''}}','{{m.aadhaar|default:''}}')"
+                  title="Edit"
+                >
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button
+                  class="action-btn text-danger"
+                  onclick="deleteMember({{m.id}})"
+                  title="Delete"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal fade" id="memberModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div
+      class="modal-content"
+      style="
+        border: none;
+        border-radius: 1.5rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+      "
+    >
+      <!-- HEADER -->
+      <div
+        class="modal-header"
+        style="
+          background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+          border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+          padding: 1.5rem;
+        "
+      >
+        <div class="d-flex align-items-center gap-3">
+          <div class="stat-icon-box bg-primary bg-opacity-10 text-primary mb-0">
+            <i class="bi bi-person-badge"></i>
+          </div>
+          <div>
+            <h5 class="modal-title mb-0 text-slate-900 fw-black" id="modalTitle" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">
+              Add Member
+            </h5>
+            <p class="text-muted mb-0" style="font-size: 12px">
+              Provide details for the system user.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn-close shadow-none"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+
+      <!-- BODY -->
+      <div class="modal-body" style="padding: 2rem; background: #ffffff">
+        <input type="hidden" id="memberId" />
+        <input type="hidden" id="username" />
+
+        <form
+          id="memberForm"
+          onsubmit="
+            event.preventDefault();
+            saveMember();
+          "
+        >
+          <div class="row g-3">
+            <!-- First Name -->
+            <div class="col-md-6">
+              <label class="form-label-premium" for="first_name"
+                >First Name <span class="required-asterisk">*</span></label
+              >
+              <div class="input-wrapper">
+                <i class="bi bi-person input-icon-left"></i>
+                <input
+                  id="first_name"
+                  class="form-control form-control-premium"
+                  placeholder="Enter First Name"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Last Name -->
+            <div class="col-md-6">
+              <label class="form-label-premium" for="last_name"
+                >Last Name <span class="required-asterisk">*</span></label
+              >
+              <div class="input-wrapper">
+                <i class="bi bi-person input-icon-left"></i>
+                <input
+                  id="last_name"
+                  class="form-control form-control-premium"
+                  placeholder="Enter Last Name"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="col-md-6">
+              <label class="form-label-premium" for="email"
+                >Email Address <span class="required-asterisk">*</span></label
+              >
+              <div class="input-wrapper">
+                <i class="bi bi-envelope input-icon-left"></i>
+                <input
+                  id="email"
+                  type="email"
+                  class="form-control form-control-premium"
+                  placeholder="Enter Email"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Contact Number -->
+            <div class="col-md-6">
+              <label class="form-label-premium" for="contact_no"
+                >Contact Number <span class="required-asterisk">*</span></label
+              >
+              <div class="input-wrapper">
+                <i class="bi bi-telephone input-icon-left"></i>
+                <input
+                  id="contact_no"
+                  class="form-control form-control-premium"
+                  placeholder="Enter Contact Number"
+                  required
+                  pattern="[0-9]{10}"
+                  maxlength="10"
+                />
+              </div>
+            </div>
+
+            <!-- Designation -->
+            <div class="col-md-6">
+              <label class="form-label-premium" for="designation"
+                >Designation</label
+              >
+              <div class="input-wrapper">
+                <i class="bi bi-briefcase input-icon-left"></i>
+                <input
+                  id="designation"
+                  class="form-control form-control-premium"
+                  placeholder="Enter Designation"
+                />
+              </div>
+            </div>
+
+            <!-- Aadhar -->
+            <div class="col-md-6">
+              <label class="form-label-premium" for="aadhar_number"
+                >Aadhar Number <span class="required-asterisk">*</span></label
+              >
+              <div class="input-wrapper">
+                <i class="bi bi-card-text input-icon-left"></i>
+                <input
+                  id="aadhar_number"
+                  class="form-control form-control-premium"
+                  placeholder="12-Digit Aadhar"
+                  pattern="[0-9]{12}"
+                  maxlength="12"
+                  required
+                />
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="col-md-6">
+              <label class="form-label-premium" for="password"
+                >Password <span class="required-asterisk">*</span></label
+              >
+              <div class="position-relative input-wrapper">
+                <i class="bi bi-lock input-icon-left"></i>
+                <input
+                  type="password"
+                  id="password"
+                  class="form-control form-control-premium"
+                  placeholder="Enter Password"
+                  required
+                  minlength="6"
+                  style="padding-right: 2.5rem !important"
+                />
+                <button
+                  type="button"
+                  class="btn btn-link position-absolute end-0 top-50 translate-middle-y text-muted text-decoration-none shadow-none"
+                  onclick="togglePassword()"
+                  style="z-index: 10; padding-right: 0.85rem"
+                >
+                  <i class="bi bi-eye" id="toggleIcon"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Role -->
+           <input type="hidden" id="role" name="role" value="politician" />
+
+            <!-- Politician -->
+            <div class="col-md-6" id="politicianField" style="display: none">
+              <label class="form-label-premium" for="politician"
+                >Assigned Politician</label
+              >
+              <div class="input-wrapper">
+                <i class="bi bi-person-badge input-icon-left"></i>
+                <select id="politician" class="form-select form-select-premium">
+                  <option value="">— Select Politician —</option>
+                  {% for p in politicians %}
+                  <option value="{{ p.id }}">
+                    {{ p.first_name }} {{ p.last_name }} ({{ p.username }})
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <!-- Functional Permissions -->
+            <div class="col-12">
+              <label class="form-label-premium">Functional Permissions</label>
+              <div class="permissions-panel">
+                {% for module in managed_modules %}
+                <div class="form-check form-switch perm-toggle">
+                  <input
+                    class="form-check-input module-permission"
+                    type="checkbox"
+                    role="switch"
+                    value="{{ module }}"
+                    id="mod_{{ module }}"
+                  />
+                  <label
+                    class="form-check-label text-capitalize"
+                    for="mod_{{ module }}"
+                    >{{ module }}</label
+                  >
+                </div>
+                {% endfor %}
+              </div>
+              <small class="text-muted mt-2 d-block">
+                <i class="bi bi-info-circle me-1"></i>Staff can open and manage
+                only the selected modules.
+              </small>
+            </div>
+
+            <!-- Active Toggle -->
+            <div class="col-12">
+              <div class="form-check form-switch mt-1">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  role="switch"
+                  id="is_active"
+                  checked
+                />
+                <label
+                  class="form-check-label form-label-premium"
+                  for="is_active"
+                  style="text-transform: none; letter-spacing: 0"
+                  >Account Active</label
+                >
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- FOOTER -->
+      <div
+        class="modal-footer"
+        style="
+          background: #f8fafc;
+          border-top: 1px solid rgba(0, 0, 0, 0.05);
+          padding: 1.25rem 2rem;
+          justify-content: center;
+          gap: 1rem;
+        "
+      >
+        <button type="button" class="btn-reset-outline" data-bs-dismiss="modal">
+          <i class="bi bi-x-lg"></i> Cancel
+        </button>
+        <button type="submit" class="btn-submit-gold" form="memberForm">
+          <i class="bi bi-check2-circle"></i> Save Member
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  let actionType = "add";
+  let currentFilterType = "all";
+
+  document.addEventListener("DOMContentLoaded", function () {
+    $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+      if (currentFilterType === "all") return true;
+      const api = new $.fn.dataTable.Api(settings);
+      const row = api.row(dataIndex).node();
+      if (!row) return true;
+      if (currentFilterType === "active")
+        return row.getAttribute("data-status") === "active";
+      if (currentFilterType === "inactive")
+        return row.getAttribute("data-status") === "inactive";
+      if (currentFilterType === "staff") {
+        const role = row.getAttribute("data-role");
+        return role === "admin" || role === "politician_staff";
+      }
+      return true;
+    });
+
+    // SelectAll checkbox
+    document
+      .getElementById("selectAll")
+      .addEventListener("change", function () {
+        document
+          .querySelectorAll(".row-check")
+          .forEach((cb) => (cb.checked = this.checked));
+      });
+
+    setTimeout(polishMemberTableToolbar, 50);
+    setTimeout(polishMemberTableToolbar, 350);
+
+    // Convert Role and Politician dropdowns to common dropdown design
+    convertSelectToCustomDropdown("role");
+    convertSelectToCustomDropdown("politician");
+  });
+
+  // Custom dropdown design implementation
+  function convertSelectToCustomDropdown(selectId) {
+    const $select = $(`#${selectId}`);
+    if (!$select.length) return;
+    if ($select.next(".custom-select-trigger").length) return;
+
+    $select.addClass("select-hidden");
+
+    const $trigger = $(
+      '<div class="custom-select-trigger" tabindex="0"></div>',
+    );
+    const $selectedText = $(
+      '<span class="custom-select-selected-text"></span>',
+    );
+    const $arrow = $(
+      '<i class="bi bi-chevron-down custom-dropdown-arrow"></i>',
+    );
+
+    const $siblingIcon = $select.siblings("i");
+    if ($siblingIcon.length) {
+      $trigger.append($siblingIcon);
+      $trigger.addClass("has-icon");
+    }
+
+    $trigger.append($selectedText).append($arrow);
+    const $menu = $('<div class="custom-select-menu"></div>');
+
+    function rebuildMenu() {
+      $menu.empty();
+      const currentValue = $select.val();
+      $select.find("option").each(function () {
+        const val = $(this).val();
+        const text = $(this).text();
+        const isSelected = String(val) === String(currentValue);
+        const $item = $(
+          `<div class="custom-select-item" data-value="${val}">${text}</div>`,
+        );
+        if (isSelected) {
+          $item.addClass("selected");
+          $selectedText.text(text);
+        }
+        $menu.append($item);
+      });
+      if (!$selectedText.text()) {
+        const $firstOpt = $select.find("option").first();
+        if ($firstOpt.length) $selectedText.text($firstOpt.text());
+      }
+    }
+
+    rebuildMenu();
+    $select.after($menu);
+    $select.after($trigger);
+
+    $trigger.on("click", function (e) {
+      if ($select.is(":disabled") || $trigger.hasClass("disabled")) return;
+      e.stopPropagation();
+      $(".custom-select-menu").not($menu).removeClass("show");
+      $(".custom-select-trigger").not($trigger).removeClass("active");
+      $(".z-index-active").removeClass("z-index-active");
+
+      rebuildMenu();
+      $trigger.toggleClass("active");
+      $menu.toggleClass("show");
+
+      if ($menu.hasClass("show")) {
+        $select.parents().slice(0, 5).addClass("z-index-active");
+      }
+    });
+
+    $menu.on("click", ".custom-select-item", function (e) {
+      e.stopPropagation();
+      const val = $(this).attr("data-value");
+      const text = $(this).text();
+      $select.val(val).trigger("change");
+      if ($select[0]) {
+        $select[0].dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      $selectedText.text(text);
+      $menu.find(".custom-select-item").removeClass("selected");
+      $(this).addClass("selected");
+      $menu.removeClass("show");
+      $trigger.removeClass("active");
+      $(".z-index-active").removeClass("z-index-active");
+    });
+
+    $trigger.on("keydown", function (e) {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        $trigger.click();
+      } else if (e.key === "Escape") {
+        $menu.removeClass("show");
+        $trigger.removeClass("active");
+        $(".z-index-active").removeClass("z-index-active");
+      }
+    });
+
+    $select.on("change updateCustom", function () {
+      const val = $(this).val();
+      const text = $(this).find("option:selected").text();
+      $selectedText.text(text);
+      $menu.find(".custom-select-item").removeClass("selected");
+      $menu
+        .find(`.custom-select-item[data-value="${val}"]`)
+        .addClass("selected");
+    });
+  }
+
+  $(document).on("click", function (e) {
+    if (
+      !$(e.target).closest(".custom-select-trigger, .custom-select-menu").length
+    ) {
+      $(".custom-select-menu").removeClass("show");
+      $(".custom-select-trigger").removeClass("active");
+      $(".z-index-active").removeClass("z-index-active");
+    }
+  });
+
+  function initMemberToolbarActions() {
+    if ($("#memberToolbarActions").length) return;
+
+    const actionsHtml = `
+            <div class="dt-filter-wrap d-flex align-items-center gap-2" id="memberToolbarActions">
+                <div class="dropdown">
+                    
+                    <button class="btn btn-gold-gradient rounded-pill text-white px-3 py-2 dropdown-toggle-nocaret" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Export" style="min-width: 130px; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <i class="bi bi-download"></i> Export
+                  </button>
+                    <ul class="dropdown-menu dropdown-menu-end rounded-4 dropdown-menu-premium border-0 mt-2 shadow-lg">
+                        <li>
+                            <a class="dropdown-item dropdown-item-premium" href="#" onclick="exportExcel(event)">
+                                <i class="bi bi-file-earmark-spreadsheet text-success"></i> Export Excel
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item dropdown-item-premium" href="#" onclick="exportPDF(event)">
+                                <i class="bi bi-file-earmark-pdf text-danger"></i> Export PDF
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>`;
+
+    const $card = $(".appointment-table-card");
+    const $buttons = $card.find(".dt-buttons");
+    if (!$buttons.length) return;
+
+    const $actions = $('<div class="dt-toolbar-actions"></div>');
+    $actions.append(actionsHtml);
+    if (!$buttons.children(".dt-export-group").length) {
+      $buttons
+        .children(".dt-button")
+        .wrapAll('<div class="dt-export-group"></div>');
+    }
+    $actions.append($buttons.contents());
+    $buttons.append($actions);
+  }
+
+  function polishMemberTableToolbar() {
+    const $card = $(".appointment-table-card");
+    if (!$card.length) return;
+
+    $card
+      .find(".dataTables_wrapper > .dt-toolbar, .dataTables_wrapper > div")
+      .first()
+      .addClass("appointments-dt-toolbar");
+
+    const $filter = $card.find(".dataTables_filter");
+    const $input = $filter.find("input");
+    if (
+      $filter.length &&
+      $input.length &&
+      !$filter.find(".dt-search-inner").length
+    ) {
+      $filter
+        .find("label")
+        .contents()
+        .filter(function () {
+          return this.nodeType === 3;
+        })
+        .remove();
+      $input.detach();
+      $filter
+        .find("label")
+        .append(
+          $('<div class="dt-search-inner">')
+            .append('<i class="bi bi-search" aria-hidden="true"></i>')
+            .append($input),
+        );
+    }
+
+    initMemberToolbarActions();
+  }
+
+  function filterTable(filterType, el) {
+    document
+      .querySelectorAll(".pill-item")
+      .forEach((p) => p.classList.remove("active"));
+    if (el) el.classList.add("active");
+    currentFilterType = filterType;
+    const $table = $(".appointment-table-card table.datatable");
+    if ($table.length && $.fn.DataTable.isDataTable($table[0])) {
+      $table.DataTable().draw();
+    }
+  }
+
+  const ROLES_WITH_POLITICIAN = [
+    "photographer",
+    "media_personnel",
+    "politician_staff",
+  ];
+  const IS_POLITICIAN_OWNER = "{{ request.session.role }}" === "politician";
+
+  function handleRoleChange() {
+    const r = document.getElementById("role").value;
+    const field = document.getElementById("politicianField");
+    if (ROLES_WITH_POLITICIAN.includes(r)) {
+      field.style.display = IS_POLITICIAN_OWNER ? "none" : "block";
+    } else {
+      field.style.display = "none";
+      document.getElementById("politician").value = "";
+    }
+  }
+
+  function openAdd() {
+    actionType = "add";
+    document.getElementById("modalTitle").textContent = "Add Member";
+    document.getElementById("memberId").value = "";
+    document.getElementById("username").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("first_name").value = "";
+    document.getElementById("last_name").value = "";
+    document.getElementById("designation").value = "";
+    document.getElementById("contact_no").value = "";
+    document.getElementById("aadhar_number").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("password").setAttribute("required", "required");
+    $("#role")
+      .val(IS_POLITICIAN_OWNER ? "politician_staff" : "user")
+      .trigger("change");
+    $("#politician").val("").trigger("change");
+    document
+      .querySelectorAll(".module-permission")
+      .forEach((el) => (el.checked = false));
+    document.getElementById("is_active").checked = true;
+    handleRoleChange();
+    new bootstrap.Modal(document.getElementById("memberModal")).show();
+  }
+
+  function openEdit(
+    id,
+    u,
+    e,
+    f,
+    l,
+    r,
+    a,
+    p,
+    politicianId,
+    permissions,
+    designation,
+    contactNo,
+    aadhaar,
+  ) {
+    actionType = "edit";
+    document.getElementById("modalTitle").textContent = "Edit Member";
+    document.getElementById("memberId").value = id;
+    document.getElementById("username").value = u;
+    document.getElementById("email").value = e;
+    document.getElementById("first_name").value = f;
+    document.getElementById("last_name").value = l;
+    $("#role").val(r).trigger("change");
+    document.getElementById("is_active").checked = a === "True";
+    document.getElementById("password").value = p;
+    document.getElementById("password").removeAttribute("required");
+    document.getElementById("designation").value = designation || "";
+    document.getElementById("contact_no").value = contactNo || "";
+    document.getElementById("aadhar_number").value = aadhaar || "";
+    handleRoleChange();
+    $("#politician")
+      .val(politicianId || "")
+      .trigger("change");
+    const selected = (permissions || "").split(",").filter(Boolean);
+    document.querySelectorAll(".module-permission").forEach((el) => {
+      el.checked = selected.includes(el.value);
+    });
+    new bootstrap.Modal(document.getElementById("memberModal")).show();
+  }
+
+  function saveMember() {
+    const fd = new FormData();
+    fd.append("action", actionType);
+    fd.append("id", document.getElementById("memberId").value);
+    const emailVal = document.getElementById("email").value;
+    document.getElementById("username").value = emailVal;
+    fd.append("username", emailVal);
+    fd.append("email", emailVal);
+    fd.append("first_name", document.getElementById("first_name").value);
+    fd.append("last_name", document.getElementById("last_name").value);
+    fd.append("designation", document.getElementById("designation").value);
+    fd.append("contact_no", document.getElementById("contact_no").value);
+    fd.append("aadhar_number", document.getElementById("aadhar_number").value);
+    fd.append("password", document.getElementById("password").value);
+    fd.append("role", document.getElementById("role").value);
+    if (document.getElementById("is_active").checked)
+      fd.append("is_active", "on");
+    const roleVal = document.getElementById("role").value;
+    if (ROLES_WITH_POLITICIAN.includes(roleVal)) {
+      fd.append("politician", document.getElementById("politician").value);
+    }
+    document.querySelectorAll(".module-permission:checked").forEach((el) => {
+      fd.append("module_permissions", el.value);
+    });
+    fd.append("csrfmiddlewaretoken", "{{csrf_token}}");
+    fetch("", { method: "POST", body: fd })
+      .then((r) => r.json())
+      .then(() => {
+        Swal.fire({
+          title: `<span style="color: #16a34a;">${actionType === "add" ? "Created Successfully!" : "Updated Successfully!"}</span>`,
+          text:
+            actionType === "add"
+              ? "Member added successfully."
+              : "Member updated successfully.",
+          icon: "success",
+          timer: 2000,
+          showConfirmButton: false,
+        }).then(() => location.reload());
+      });
+  }
+
+  function deleteMember(id) {
+    Swal.fire({
+      title: `<span style="color: #f97316;">Are you sure?</span>`,
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete it!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const fd = new FormData();
+        fd.append("action", "delete");
+        fd.append("id", id);
+        fd.append("csrfmiddlewaretoken", "{{csrf_token}}");
+        fetch("", { method: "POST", body: fd }).then(() => {
+          Swal.fire({
+            title: `<span style="color: #16a34a;">Deleted Successfully!</span>`,
+            text: "Member has been deleted.",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          }).then(() => location.reload());
+        });
+      }
+    });
+  }
+
+  function togglePassword() {
+    const passField = document.getElementById("password");
+    const icon = document.getElementById("toggleIcon");
+    if (passField.type === "password") {
+      passField.type = "text";
+      icon.classList.replace("bi-eye", "bi-eye-slash");
+    } else {
+      passField.type = "password";
+      icon.classList.replace("bi-eye-slash", "bi-eye");
+    }
+  }
+
+  function bulkDelete() {
+    const checked = [...document.querySelectorAll(".row-check:checked")].map(
+      (c) => c.value,
+    );
+    if (!checked.length) {
+      return Swal.fire({
+        icon: "info",
+        title: "No members selected",
+        text: "Please select members to delete.",
+      });
+    }
+
+    Swal.fire({
+      title: `<span style="color: #f97316;">Are you sure?</span>`,
+      text: `You are about to delete ${checked.length} member(s)!`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonText: "Yes, delete them!",
+    }).then((result) => {
+      if (result.isConfirmed) {
+        const fd = new FormData();
+        fd.append("action", "bulk_delete");
+        checked.forEach((id) => fd.append("ids", id));
+        fd.append("csrfmiddlewaretoken", "{{csrf_token}}");
+        fetch("", { method: "POST", body: fd }).then(() => {
+          Swal.fire({
+            title: `<span style="color: #16a34a;">Deleted Successfully!</span>`,
+            text: "Members have been deleted.",
+            icon: "success",
+            showConfirmButton: false,
+            timer: 1500,
+          }).then(() => location.reload());
+        });
+      }
+    });
+  }
+
+  function toggleMemberStatus(id, element) {
+    const fd = new FormData();
+    fd.append("action", "toggle_status");
+    fd.append("id", id);
+    fd.append("csrfmiddlewaretoken", "{{csrf_token}}");
+
+    $(element).css("opacity", "0.5");
+
+    fetch("", { method: "POST", body: fd })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.success) {
+          if (data.is_active) {
+            $(element)
+              .text("Active")
+              .removeClass("badge-rejected")
+              .addClass("badge-approved");
+            $(element).closest("tr").attr("data-status", "active");
+          } else {
+            $(element)
+              .text("Inactive")
+              .removeClass("badge-approved")
+              .addClass("badge-rejected");
+            $(element).closest("tr").attr("data-status", "inactive");
+          }
+          const $table = $(".appointment-table-card table.datatable");
+          if ($table.length && $.fn.DataTable.isDataTable($table[0])) {
+            $table
+              .DataTable()
+              .row($(element).closest("tr"))
+              .invalidate()
+              .draw(false);
+          }
+          Swal.fire({
+            toast: true,
+            position: "top-end",
+            icon: "success",
+            title: "Status updated",
+            showConfirmButton: false,
+            timer: 2000,
+          });
+        } else {
+          Swal.fire({
+            icon: "error",
+            title: `<span style="color: #ef4444;">Failed</span>`,
+            text: data.error || "Failed to update status.",
+          });
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        Swal.fire({
+          icon: "error",
+          title: `<span style="color: #ef4444;">Error</span>`,
+          text: "Error updating status.",
+        });
+      })
+      .finally(() => {
+        $(element).css("opacity", "1");
+      });
+  }
+
+  function exportExcel(e) {
+    e.preventDefault();
+    $(".btn-excel").click();
+  }
+
+  function exportPDF(e) {
+    e.preventDefault();
+    $(".btn-pdf").click();
+  }
+</script>
+{% endblock %}

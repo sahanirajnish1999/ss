@@ -1,0 +1,36 @@
+<div id="replyHistory" class="mb-4" style="max-height:250px; overflow-y:auto;">
+    <h6 class="fw-bold mb-3">Reply History</h6>
+
+    {% for s in suggestions %}
+        <div class="reply-container d-none" id="reply-{{ s.id }}">
+
+            {% for r in s.replies.all %}
+            <div class="border rounded p-2 mb-2 bg-light">
+
+                <div class="d-flex justify-content-between">
+                    <strong>{{ r.officer_incharge.username }}</strong>
+                    <small class="text-muted">{{ r.created_at|date:"d M Y H:i" }}</small>
+                </div>
+
+                <div class="mt-1">
+                    Progress: <b>{{ r.progress }}%</b>
+                </div>
+
+                <div class="mt-1">
+                    {{ r.description }}
+                </div>
+
+                {% if r.document %}
+                <div class="mt-1">
+                    <a href="{{ r.document.url }}" target="_blank">View Document</a>
+                </div>
+                {% endif %}
+
+            </div>
+            {% empty %}
+            <div class="text-muted small">No replies yet</div>
+            {% endfor %}
+
+        </div>
+    {% endfor %}
+</div>

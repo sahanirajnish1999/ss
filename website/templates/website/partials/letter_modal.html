@@ -1,0 +1,226 @@
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari&display=swap" rel="stylesheet">
+
+<div class="modal fade" id="letterModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Review & Edit Letter</h5>
+                <button type="button" id="toggleLang" class="btn btn-sm btn-outline-primary ms-2">हिंदी</button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <textarea id="letterEditor"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <!-- No submit here anymore -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.ckeditor.com/4.22.1/standard/ckeditor.js"></script>
+
+<script>
+    let editor;
+    let currentLang = "en";
+
+    // ─── Build letter content from form ───────────────────────────────────────
+    function buildLetterContent() {
+        let form = document.getElementById("complaintForm") || document.getElementById("suggestionForm");
+        if (!form) return "";
+        let title = form.querySelector("[name=title]")?.value || "";
+        let description = form.querySelector("[name=description]")?.value || "";
+        let date = form.querySelector("[name=start_date]")?.value || new Date().toISOString().split('T')[0];
+        let officerText = document.querySelector("#officerSelect option:checked")?.text || "";
+        const path = window.location.pathname;
+        let letterType = "Letter";
+        if (path === "/new_suggestion/") {
+            letterType = "Suggestion Letter";
+        } else if (path === "/new_complaint/") {
+            letterType = "Complaint Letter";
+        }
+        return `
+<div style="padding:60px 50px; font-family:'Times New Roman'; font-size:14px; line-height:1.6;">
+    <h2 style="text-align:center;">${letterType}</h2>
+    <p style="text-align:end;"><b>Date:</b> ${date}</p>
+    <p><b>To,</b><br>${officerText}</p>
+    <p><b>Subject:</b> ${title}</p>
+    <p>Respected Sir/Madam,</p>
+    <p>${description}</p>
+    <br>
+    <p style="text-align:end;">Regards,</p>
+    <p style="text-align:end;"><b>[Your Name / Department]</b></p>
+</div>`;
+    }
+
+    // ─── Open modal (Preview button OR preview link) ───────────────────────────
+    function openLetterModal() {
+        let form = document.getElementById("complaintForm") || document.getElementById("suggestionForm");
+        if (form && !form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        let content = buildLetterContent();
+        let modalEl = document.getElementById('letterModal');
+        
+        // Add a safety net listener on modal hide to clean up backdrop and scroll locks
+        modalEl.addEventListener('hidden.bs.modal', function () {
+            document.querySelectorAll('.modal-backdrop').forEach(el => el.remove());
+            document.body.classList.remove('modal-open');
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+        }, { once: true });
+
+        let modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+        modal.show();
+
+        if (!editor) {
+            editor = CKEDITOR.replace('letterEditor', {
+                height: window.innerHeight - 250,
+                allowedContent: true
+            });
+            setTimeout(() => editor.setData(content), 300);
+        } else {
+            editor.setData(content);
+        }
+
+        currentLang = "en";
+        document.getElementById("toggleLang").innerText = "हिंदी";
+    }
+
+    // Preview button (small one above Submit)
+    document.getElementById("openLetterModal").addEventListener("click", openLetterModal);
+
+    // Preview link in the form field
+    let previewLink = document.getElementById("previewLink");
+    if (previewLink) {
+        previewLink.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation(); // Stop propagation to previewLinkBox to prevent double opening
+            openLetterModal();
+        });
+    }
+
+
+    // ─── Language toggle ──────────────────────────────────────────────────────
+    async function translateText(text, targetLang) {
+        let res = await fetch(
+            "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+            targetLang + "&dt=t&q=" + encodeURIComponent(text)
+        );
+        let data = await res.json();
+        return data[0].map(item => item[0]).join("");
+    }
+
+    document.getElementById("toggleLang").addEventListener("click", async function () {
+        if (!editor) return;
+
+        let html = editor.getData();
+        let tempDiv = document.createElement("div");
+        tempDiv.innerHTML = html;
+        let text = tempDiv.innerText;
+
+        this.innerText = "Translating...";
+        this.disabled = true;
+
+        try {
+            let translated = await translateText(text, currentLang === "en" ? "hi" : "en");
+            let newContent = `
+<div style="padding:60px 50px; font-family:${currentLang === "en" ? "'Noto Sans Devanagari'" : "'Times New Roman'"}; font-size:14px; line-height:1.6;">
+    <p>${translated.replace(/\n/g, "<br>")}</p>
+</div>`;
+            editor.setData(newContent);
+            currentLang = currentLang === "en" ? "hi" : "en";
+            this.innerText = currentLang === "en" ? "हिंदी" : "English";
+        } catch (e) {
+            alert("Translation failed");
+        }
+
+        this.disabled = false;
+    });
+
+
+    // ─── MAIN SUBMIT — on Submit Complaint button ─────────────────────────────
+    document.getElementById("submitComplaintBtn").addEventListener("click", async function () {
+        let form = document.getElementById("complaintForm");
+
+        // Validate form fields
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        this.disabled = true;
+        this.innerText = "Generating PDF...";
+
+        // If editor was never opened, build default content
+        let html = editor ? editor.getData() : buildLetterContent();
+
+        // Render to canvas
+        let container = document.createElement("div");
+        container.innerHTML = html;
+        container.style.padding = "40px";
+        container.style.background = "#fff";
+        container.style.width = "800px";
+        container.style.position = "fixed";
+        container.style.top = "-9999px";  // off screen, not visible
+        container.style.left = "0";
+        document.body.appendChild(container);
+
+        try {
+            const canvas = await html2canvas(container, { scale: 2 });
+            const imgData = canvas.toDataURL("image/png");
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF("p", "pt", "a4");
+            const pageWidth = 595;
+            const pageHeight = (canvas.height * pageWidth) / canvas.width;
+            pdf.addImage(imgData, "PNG", 0, 0, pageWidth, pageHeight);
+            const pdfBlob = pdf.output("blob");
+
+            const file = new File([pdfBlob], "complaint_letter.pdf", { type: "application/pdf" });
+
+            // Remove old document input if any
+            document.querySelectorAll("input[name='document']").forEach(e => e.remove());
+
+            let newInput = document.createElement("input");
+            newInput.type = "file";
+            newInput.name = "document";
+            let dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            newInput.files = dataTransfer.files;
+            newInput.style.display = "none";
+            form.appendChild(newInput);
+
+        } catch (e) {
+            console.error(e);
+            alert("PDF generation failed. Please try again.");
+            this.disabled = false;
+            this.innerText = "Submit Complaint";
+            document.body.removeChild(container);
+            return;
+        }
+
+        document.body.removeChild(container);
+
+        // Attach selected images
+        document.querySelectorAll("input[name='images']").forEach(e => e.remove());
+        if (selectedFiles.length > 0) {
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            const input = document.createElement("input");
+            input.type = "file";
+            input.name = "images";
+            input.multiple = true;
+            input.files = dt.files;
+            input.style.display = "none";
+            form.appendChild(input);
+        }
+
+        form.submit();
+    });
+</script>

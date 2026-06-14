@@ -1,0 +1,107 @@
+<div class="container-fluid">
+
+    <!-- PROFILE HEADER -->
+    <div class="card-body d-flex align-items-center justify-content-between">
+
+        <div class="d-flex align-items-center gap-3">
+            <img src="{{ user.profile_photo.url|default:'/static/images/user.png' }}" class="rounded-circle border"
+                width="90" height="90">
+
+            <div>
+                <h5 class="mb-1 fw-bold">{{ user.first_name }} {{ user.last_name }}</h5>
+                <small class="text-muted">{{ user.email }}</small><br>
+                <span class="badge bg-secondary text-capitalize">{{ user.role }}</span>
+
+                <div class="mt-2 small text-muted">
+                    <b>{{ followers_count }}</b> Followers |
+                    <b>{{ following_count }}</b> Following
+                </div>
+            </div>
+        </div>
+
+        {% if request.user.id != user.id %}
+        <button class="btn {% if is_following %}btn-success{% else %}btn-primary{% endif %} btn-sm follow-btn" data-user="{{ user.id }}">
+            {% if is_following %}Following{% else %}Follow{% endif %}
+        </button>
+        {% endif %}
+
+    </div>
+
+
+    <!-- BASIC INFO -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-light fw-semibold">Basic Information</div>
+
+        <div class="card-body row g-2">
+
+            <div class="col-md-6"><b>First Name:</b> {{ user.first_name }}</div>
+            <div class="col-md-6"><b>Last Name:</b> {{ user.last_name }}</div>
+            <div class="col-md-6"><b>Email:</b> {{ user.email }}</div>
+            <div class="col-md-6"><b>DOB:</b> {{ user.dob }}</div>
+            <div class="col-md-6"><b>Designation:</b> {{ user.designation }}</div>
+            <div class="col-md-6"><b>Position:</b> {{ user.position }}</div>
+
+        </div>
+    </div>
+
+
+
+    <!-- ADDRESS -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-light fw-semibold">Address</div>
+
+        <div class="card-body">
+            {{ address.street }}, {{ address.city }},
+            {{ address.state }} - {{ address.postal_code }}
+        </div>
+
+    </div>
+
+
+
+    <!-- ELECTION HISTORY -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-light fw-semibold">Election History</div>
+
+        <div class="card-body">
+
+            {% for e in elections %}
+            <div class="border rounded p-2 mb-2">
+
+                <b>Party:</b> {{ e.political_party.name }} <br>
+                <b>Year:</b> {{ e.election_year }} <br>
+                <b>Opponent:</b> {{ e.opponent }} <br>
+                <b>Remark:</b> {{ e.remark }}
+
+            </div>
+            {% empty %}
+            No election history
+            {% endfor %}
+
+        </div>
+    </div>
+
+
+
+    <!-- EDUCATION -->
+    <div class="card shadow-sm border-0 mb-3">
+        <div class="card-header bg-light fw-semibold">Education</div>
+
+        <div class="card-body">
+
+            {% for ed in education %}
+            <div class="border rounded p-2 mb-2">
+
+                <b>{{ ed.name }}</b><br>
+                Year: {{ ed.passing_year }}<br>
+                Score: {{ ed.score }}
+
+            </div>
+            {% empty %}
+            No education data
+            {% endfor %}
+
+        </div>
+    </div>
+
+</div>

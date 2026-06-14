@@ -1,0 +1,770 @@
+<!-- ================= CREATE / UPDATE MODAL ================= -->
+<div class="modal fade" id="agendaModal" tabindex="-1">
+  <div
+    class="modal-dialog modal-dialog-centered modal-xl modal-fullscreen-md-down"
+  >
+    <div class="modal-content modal-glass border-0 rounded-5 overflow-hidden">
+      <div class="modal-header border-0 bg-transparent py-3 px-4">
+        <div class="d-flex align-items-center gap-3">
+          <button type="button" class="btn-back-gold" data-bs-dismiss="modal">
+            <i class="bi bi-arrow-left"></i>
+          </button>
+          <div>
+            <h4 class="modal-title mb-0 text-slate-900 fw-black" style="font-size: 16px; font-weight: 100 !important; letter-spacing: -0.01em; text-transform: uppercase;">
+              Create Agenda
+            </h4>
+            <p class="text-muted small mb-0">
+              Define objectives and track operational progress.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+
+      <div class="modal-body py-3 px-4">
+        <form
+          id="agendaModalForm"
+          method="post"
+          enctype="multipart/form-data"
+          action="{% url 'agenda_management' %}"
+        >
+          {% csrf_token %}
+          <input type="hidden" name="agenda_id" id="agendaId" />
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-8">
+              <label class="form-label-premium"
+                >Project Directive / Title</label
+              >
+              <div class="input-wrapper">
+                <input
+                  type="text"
+                  class="input-premium-new"
+                  name="title"
+                  id="agendaTitle"
+                  placeholder="e.g. Regional Infrastructure Overhaul"
+                />
+                <i class="bi bi-journal-text input-icon-left"></i>
+              </div>
+            </div>
+            <input type="hidden" name="type" id="agendaType" value="agenda" />
+            <div class="col-md-4">
+              <label class="form-label-premium">Operational Urgency</label>
+              <div class="input-wrapper">
+                <select
+                  class="form-select input-premium-new"
+                  name="priority"
+                  id="agendaPriority"
+                >
+                  <option value="low">Low Priority</option>
+                  <option value="medium" selected>Medium Priority</option>
+                  <option value="high">Critical / High</option>
+                </select>
+                <i class="bi bi-lightning-charge input-icon-left"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+              <label class="form-label-premium">Activation Date</label>
+              <div class="input-wrapper">
+                <input
+                  type="date"
+                  class="input-premium-new"
+                  name="start_date"
+                  id="agendaStart"
+                  placeholder="Select Date..."
+                />
+                <i class="bi bi-calendar-check input-icon-left"></i>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-premium">Target Delivery</label>
+              <div class="input-wrapper">
+                <input
+                  type="date"
+                  class="input-premium-new"
+                  name="delivery_date"
+                  id="agendaDelivery"
+                  placeholder="Select Date..."
+                />
+                <i class="bi bi-calendar-check input-icon-left"></i>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-premium">Strategic Region</label>
+              <div class="input-wrapper">
+                <select
+                  class="form-select input-premium-new"
+                  name="region"
+                  id="agendaRegion"
+                >
+                  {% for r in regions %}
+                  <option value="{{ r.id }}">{{ r.name }}</option>
+                  {% endfor %}
+                </select>
+                <i class="bi bi-geo-alt input-icon-left"></i>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label-premium">Officer In-Charge</label>
+              <div class="input-wrapper">
+                <select
+                  class="form-select input-premium-new"
+                  name="officer_incharge"
+                  id="agendaOfficer"
+                >
+                  {% for u in users %}
+                  <option value="{{ u.id }}">
+                    {{ u.get_full_name|default:u.username }}
+                  </option>
+                  {% endfor %}
+                </select>
+                <i class="bi bi-person-badge input-icon-left"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="form-label-premium">Execution Progress (%)</label>
+              <div class="input-wrapper">
+                <input
+                  type="number"
+                  class="input-premium-new"
+                  name="progress"
+                  id="agendaProgress"
+                  min="0"
+                  max="100"
+                  value="0"
+                />
+                <i class="bi bi-graph-up-arrow input-icon-left"></i>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label-premium">Operational Status</label>
+              <div class="input-wrapper">
+                <select
+                  class="form-select input-premium-new"
+                  name="status"
+                  id="agendaStatus"
+                >
+                  <option value="1">Active Command</option>
+                  <option value="0">Archived / Closed</option>
+                </select>
+                <i class="bi bi-activity input-icon-left"></i>
+              </div>
+            </div>
+          </div>
+
+          <hr class="opacity-5 my-4" />
+
+          <!-- PROOF SECTION -->
+          <div
+            class="p-3 bg-light rounded-4 mb-4 border border-dashed"
+            id="proofOfWorkSection"
+          >
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-900 mb-0 small text-uppercase">
+                <i class="bi bi-shield-check me-2"></i>Execution Proof & Work
+                Log
+              </h6>
+              <a
+                href="{% url 'create_report' %}"
+                target="_blank"
+                class="btn btn-gold-sm"
+              >
+                <i class="bi bi-file-earmark-plus me-1"></i> Generate Letter
+              </a>
+            </div>
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label-premium">Work Date</label>
+                <div class="input-wrapper">
+                  <input
+                    type="date"
+                    class="input-premium-new"
+                    id="tempWorkDate"
+                    placeholder="Select Date..."
+                  />
+                  <i class="bi bi-calendar-event input-icon-left"></i>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label-premium"
+                  >Proof Document
+                  <span class="fw-normal text-muted small"
+                    >(Optional)</span
+                  ></label
+                >
+                <input
+                  type="file"
+                  id="agenda_document"
+                  class="form-control-premium"
+                  name="document"
+                  accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                  multiple
+                />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label-premium">Brief Notes</label>
+                <textarea
+                  class="input-premium-new"
+                  rows="1"
+                  name="description"
+                  id="agendaDesc"
+                  placeholder="Log specific details..."
+                ></textarea>
+              </div>
+            </div>
+
+            <!-- Full-width attachment preview container -->
+            <div
+              id="agenda_attachment_preview_container"
+              class="d-flex flex-wrap gap-2 mt-3"
+            ></div>
+          </div>
+
+          <!-- PREVIOUS HISTORY LOGS (FULL WIDTH AT BOTTOM) -->
+          <div id="modalHistorySection" class="mb-4 d-none">
+            <h6
+              class="fw-900 mb-3 text-slate-700 small text-uppercase letter-spacing-1"
+            >
+              <i class="bi bi-clock-history me-2"></i>Previous Execution Logs
+            </h6>
+            <div class="modal-history-container">
+              {% for a in agendas %}
+              <div
+                class="agenda-history-block d-none"
+                id="modal-history-{{ a.id }}"
+              >
+                <div class="row g-3">
+                  {% for r in a.replies.all %}
+                  <div class="col-md-6">
+                    <div
+                      class="p-3 rounded-4 border bg-white shadow-sm history-item-block h-100 d-flex flex-column"
+                    >
+                      <div
+                        class="d-flex justify-content-between align-items-center mb-3"
+                      >
+                        <div class="d-flex align-items-center gap-2">
+                          {% if r.update_by.profile_photo %}
+                          <img
+                            src="{{ r.update_by.profile_photo.url }}"
+                            alt="{{ r.update_by.username }}"
+                            class="rounded-circle object-fit-cover shadow-sm"
+                            style="
+                              width: 32px;
+                              height: 32px;
+                              border: 2px solid #fff;
+                            "
+                          />
+                          {% else %}
+                          <div
+                            class="bg-primary bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                            style="width: 32px; height: 32px"
+                          >
+                            <span class="fw-bold" style="font-size: 14px"
+                              >{{ r.update_by.first_name|default:r.update_by.username|slice:":1"|upper }}</span
+                            >
+                          </div>
+                          {% endif %}
+                          <span
+                            class="fw-bold text-slate-800"
+                            style="font-size: 13px; text-transform: capitalize"
+                            >{{ r.update_by.first_name|default:r.update_by.username }} {{ r.update_by.last_name|default:"" }}</span
+                          >
+                        </div>
+                        <span
+                          class="text-muted fw-medium"
+                          style="
+                            font-size: 11px;
+                            background: #f8f9fa;
+                            padding: 4px 8px;
+                            border-radius: 6px;
+                          "
+                        >
+                          <i class="bi bi-calendar3 me-1"></i>{{ r.created_at|date:"d M, Y H:i" }}
+                        </span>
+                      </div>
+
+                      {% if r.description %}
+                      <div
+                        class="p-3 bg-slate-50 rounded-4 border border-slate-100 mb-3 flex-grow-1"
+                      >
+                        <p
+                          class="mb-0 text-slate-700"
+                          style="font-size: 13px; line-height: 1.6"
+                        >
+                          {{ r.description }}
+                        </p>
+                      </div>
+                      {% else %}
+                      <div class="flex-grow-1"></div>
+                      {% endif %}
+
+                      <div class="d-flex align-items-center gap-2 mb-2">
+                        {% if r.progress is not None %}
+                        <span
+                          class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 rounded-pill px-2 py-1 shadow-sm"
+                          style="font-size: 11px"
+                        >
+                          <i class="bi bi-graph-up-arrow me-1"></i>Progress
+                          Updated to {{ r.progress }}%
+                        </span>
+                        {% endif %}
+                      </div>
+
+                      <div class="mt-2 d-flex flex-wrap gap-2">
+                        {% if r.document %}
+                        {% if ".png" in r.document.url|lower or ".jpg" in r.document.url|lower or ".jpeg" in r.document.url|lower or ".gif" in r.document.url|lower %}
+                        <a
+                          href="javascript:void(0)"
+                          onclick="openImageModal('{{ r.document.url }}')"
+                          class="d-inline-block position-relative rounded-3 overflow-hidden border border-slate-200 shadow-sm"
+                          style="height: 60px; width: 80px"
+                          title="See full image"
+                        >
+                          <img
+                            src="{{ r.document.url }}"
+                            class="w-100 h-100 object-fit-cover"
+                          />
+                          <div
+                            class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0 hover-opacity-100 transition-all"
+                          >
+                            <i class="bi bi-zoom-in text-white fs-5"></i>
+                          </div>
+                        </a>
+                        {% else %}
+                        <a
+                          href="{{ r.document.url }}"
+                          target="_blank"
+                          class="btn btn-sm btn-light border border-slate-200 text-primary fw-bold rounded-pill px-3 shadow-sm hover-lift"
+                          style="font-size: 12px"
+                        >
+                          <i class="bi bi-file-earmark-arrow-down me-1"></i>
+                          Download Document
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                        {% for att in r.attachments.all %}
+                        {% if ".png" in att.document.url|lower or ".jpg" in att.document.url|lower or ".jpeg" in att.document.url|lower or ".gif" in att.document.url|lower %}
+                        <a
+                          href="javascript:void(0)"
+                          onclick="openImageModal('{{ att.document.url }}')"
+                          class="d-inline-block position-relative rounded-3 overflow-hidden border border-slate-200 shadow-sm"
+                          style="height: 60px; width: 80px"
+                          title="See full image"
+                        >
+                          <img
+                            src="{{ att.document.url }}"
+                            class="w-100 h-100 object-fit-cover"
+                          />
+                          <div
+                            class="position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0 hover-opacity-100 transition-all"
+                          >
+                            <i class="bi bi-zoom-in text-white fs-5"></i>
+                          </div>
+                        </a>
+                        {% else %}
+                        <a
+                          href="{{ att.document.url }}"
+                          target="_blank"
+                          class="btn btn-sm btn-light border border-slate-200 text-primary fw-bold rounded-pill px-3 shadow-sm hover-lift"
+                          style="font-size: 12px"
+                        >
+                          <i class="bi bi-file-earmark-arrow-down me-1"></i>
+                          Download File
+                        </a>
+                        {% endif %} {% endfor %}
+                      </div>
+                    </div>
+                  </div>
+                  {% empty %}
+                  <div class="col-12 text-center py-4 text-muted">
+                    <small>No previous logs found for this agenda.</small>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-4 d-none" id="agendaReplyWrap">
+            <label class="form-label-premium">Progress Reply Description</label>
+            <textarea
+              class="input-premium-new"
+              rows="3"
+              name="reply_description"
+              id="agendaReplyDescription"
+              placeholder="Describe what was achieved in this update..."
+            ></textarea>
+          </div>
+
+          <div class="mb-4 d-none" id="agendaReplyDocumentWrap">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <label class="form-label-premium mb-0">
+                Reply Attachment
+                <span class="fw-normal text-muted small">(Optional)</span>
+              </label>
+
+              <a
+                href="{% url 'create_report' %}"
+                target="_blank"
+                class="btn btn-gold-sm"
+              >
+                <i class="bi bi-file-earmark-plus me-1"></i>
+                Generate Letter
+              </a>
+            </div>
+            <input
+              type="file"
+              id="agendaReplyDocument"
+              class="form-control-premium"
+              name="reply_document"
+              accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+              multiple
+            />
+            <div
+              id="agenda_reply_attachment_preview_container"
+              class="d-flex flex-wrap gap-2 mt-2"
+            ></div>
+          </div>
+
+          <div
+            class="modal-footer border-0 p-3 d-flex justify-content-center gap-3"
+          >
+            <button
+              type="button"
+              class="btn btn-reset-outline"
+              onclick="
+                document.getElementById('agendaModalForm').reset();
+                if (typeof renderAgendaAttachmentPreviews === 'function') {
+                  agendaSelectedAttachments = [];
+                  renderAgendaAttachmentPreviews();
+                }
+                if (typeof renderAgendaReplyAttachmentPreviews === 'function') {
+                  agendaReplySelectedAttachments = [];
+                  renderAgendaReplyAttachmentPreviews();
+                }
+              "
+            >
+              <i class="bi bi-arrow-counterclockwise"></i> Reset Form
+            </button>
+            <button
+              type="submit"
+              id="agendaSubmitBtn"
+              class="btn btn-submit-gold"
+            >
+              <span>Confirm & Update Agenda</span>
+              <i class="bi bi-check2-circle"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen Image Modal -->
+<div
+  class="modal fade"
+  id="imagePreviewModal"
+  tabindex="-1"
+  style="z-index: 1060"
+>
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div
+      class="modal-content modal-glass border-0 rounded-5 overflow-hidden shadow-lg"
+    >
+      <div
+        class="modal-header border-0 bg-white bg-opacity-75 backdrop-blur py-3 px-4 border-bottom border-slate-100"
+      >
+        <h5
+          class="modal-title fw-900 text-slate-800 mb-0"
+          style="font-size: 15px"
+        >
+          <i class="bi bi-image text-primary me-2"></i>Attached Proof Preview
+        </h5>
+        <button
+          type="button"
+          class="btn-close shadow-sm bg-white rounded-circle"
+          data-bs-dismiss="modal"
+          aria-label="Close"
+        ></button>
+      </div>
+      <div
+        class="modal-body p-4 bg-slate-50 d-flex align-items-center justify-content-center"
+        style="min-height: 300px"
+      >
+        <img
+          id="previewModalImage"
+          src=""
+          class="img-fluid rounded-4 shadow-sm"
+          style="max-height: 75vh; object-fit: contain; border: 4px solid #fff"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hover-opacity-100 {
+    opacity: 0 !important;
+  }
+  .hover-opacity-100:hover {
+    opacity: 1 !important;
+  }
+
+  /* Attachment preview card styles */
+  .attachment-preview-wrapper {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 12px;
+    overflow: visible;
+    border: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+  .attachment-preview-wrapper:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+  }
+  .attachment-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .attachment-remove-btn {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #ef4444;
+    color: white;
+    border: 2px solid white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 10px;
+    box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+    transition: all 0.2s ease;
+  }
+  .attachment-remove-btn:hover {
+    background-color: #dc2626;
+    transform: scale(1.1);
+  }
+</style>
+
+<script>
+  function openImageModal(url) {
+    document.getElementById("previewModalImage").src = url;
+    new bootstrap.Modal(document.getElementById("imagePreviewModal")).show();
+  }
+
+  // JS Trick to include date in description without backend changes
+  document
+    .querySelector("#agendaModal form")
+    .addEventListener("submit", function (e) {
+      e.preventDefault();
+      const workDate = document.getElementById("tempWorkDate").value;
+      const desc = document.getElementById("agendaDesc");
+      if (workDate && desc.value && !desc.value.startsWith("Work Date:")) {
+        desc.value = `Work Date: ${workDate} | ${desc.value}`;
+      }
+
+      const form = e.target;
+      const fd = new FormData(form);
+
+      // Disable submit button during save
+      const submitBtn = document.getElementById("agendaSubmitBtn");
+      if (submitBtn) submitBtn.disabled = true;
+
+      fetch(form.action, {
+        method: "POST",
+        headers: {
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: fd,
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.status === "success") {
+            const modalEl = document.getElementById("agendaModal");
+            const modalInstance =
+              bootstrap.Modal.getInstance(modalEl) ||
+              new bootstrap.Modal(modalEl);
+            modalInstance.hide();
+
+            const isEdit = document.getElementById("agendaId").value !== "";
+            const titleText = isEdit
+              ? "Updated Successfully!"
+              : "Created Successfully!";
+
+            Swal.fire({
+              title: `<span style="color: #16a34a;">${titleText}</span>`,
+              text:
+                data.message ||
+                (isEdit
+                  ? "Agenda updated successfully."
+                  : "Agenda created successfully."),
+              icon: "success",
+              timer: 2000,
+              showConfirmButton: false,
+            }).then(() => {
+              location.reload();
+            });
+          } else {
+            Swal.fire({
+              icon: "error",
+              title: `<span style="color: #ef4444;">Failed</span>`,
+              text: data.message || "Failed to update agenda.",
+            });
+            if (submitBtn) submitBtn.disabled = false;
+          }
+        })
+        .catch((err) => {
+          console.error(err);
+          Swal.fire({
+            icon: "error",
+            title: `<span style="color: #ef4444;">Error</span>`,
+            text: "An error occurred while saving the agenda.",
+          });
+          if (submitBtn) submitBtn.disabled = false;
+        });
+    });
+
+  let agendaSelectedAttachments = [];
+  document
+    .getElementById("agenda_document")
+    .addEventListener("change", function (e) {
+      agendaSelectedAttachments = Array.from(e.target.files);
+      renderAgendaAttachmentPreviews();
+    });
+
+  window.renderAgendaAttachmentPreviews = function () {
+    const container = document.getElementById(
+      "agenda_attachment_preview_container",
+    );
+    if (!container) return;
+    container.innerHTML = "";
+
+    agendaSelectedAttachments.forEach((file, index) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "attachment-preview-wrapper";
+
+      if (file.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.className = "attachment-preview-img";
+        img.src = URL.createObjectURL(file);
+        wrapper.appendChild(img);
+      } else {
+        const icon = document.createElement("i");
+        icon.className = "bi bi-file-earmark-text text-slate-400 fs-1";
+        const label = document.createElement("div");
+        label.className =
+          "position-absolute bottom-0 start-0 w-100 text-center bg-light text-truncate px-1 small";
+        label.style.fontSize = "10px";
+        label.innerText = file.name;
+        wrapper.appendChild(icon);
+        wrapper.appendChild(label);
+      }
+
+      const removeBtn = document.createElement("span");
+      removeBtn.className = "attachment-remove-btn";
+      removeBtn.innerHTML = "<i class='bi bi-x'></i>";
+      removeBtn.onclick = function (e) {
+        e.stopPropagation();
+        agendaSelectedAttachments.splice(index, 1);
+
+        // Cannot cleanly manipulate FileList of an input, so we just clear it.
+        if (agendaSelectedAttachments.length === 0) {
+          document.getElementById("agenda_document").value = "";
+        } else {
+          // Trick: Create a DataTransfer object to update the FileList
+          const dt = new DataTransfer();
+          agendaSelectedAttachments.forEach((f) => dt.items.add(f));
+          document.getElementById("agenda_document").files = dt.files;
+        }
+        renderAgendaAttachmentPreviews();
+      };
+
+      wrapper.appendChild(removeBtn);
+      container.appendChild(wrapper);
+    });
+  };
+
+  let agendaReplySelectedAttachments = [];
+  document
+    .getElementById("agendaReplyDocument")
+    .addEventListener("change", function (e) {
+      agendaReplySelectedAttachments = Array.from(e.target.files);
+      renderAgendaReplyAttachmentPreviews();
+    });
+
+  window.renderAgendaReplyAttachmentPreviews = function () {
+    const container = document.getElementById(
+      "agenda_reply_attachment_preview_container",
+    );
+    if (!container) return;
+    container.innerHTML = "";
+
+    agendaReplySelectedAttachments.forEach((file, index) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "attachment-preview-wrapper";
+
+      if (file.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.className = "attachment-preview-img";
+        img.src = URL.createObjectURL(file);
+        wrapper.appendChild(img);
+      } else {
+        const icon = document.createElement("i");
+        icon.className = "bi bi-file-earmark-text text-slate-400 fs-1";
+        const label = document.createElement("div");
+        label.className =
+          "position-absolute bottom-0 start-0 w-100 text-center bg-light text-truncate px-1 small";
+        label.style.fontSize = "10px";
+        label.innerText = file.name;
+        wrapper.appendChild(icon);
+        wrapper.appendChild(label);
+      }
+
+      const removeBtn = document.createElement("span");
+      removeBtn.className = "attachment-remove-btn";
+      removeBtn.innerHTML = "<i class='bi bi-x'></i>";
+      removeBtn.onclick = function (e) {
+        e.stopPropagation();
+        agendaReplySelectedAttachments.splice(index, 1);
+
+        if (agendaReplySelectedAttachments.length === 0) {
+          document.getElementById("agendaReplyDocument").value = "";
+        } else {
+          const dt = new DataTransfer();
+          agendaReplySelectedAttachments.forEach((f) => dt.items.add(f));
+          document.getElementById("agendaReplyDocument").files = dt.files;
+        }
+        renderAgendaReplyAttachmentPreviews();
+      };
+
+      wrapper.appendChild(removeBtn);
+      container.appendChild(wrapper);
+    });
+  };
+</script>

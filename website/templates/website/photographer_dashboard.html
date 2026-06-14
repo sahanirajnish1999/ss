@@ -1,0 +1,2920 @@
+{% extends "website/website_base.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+    :root {
+        --primary-gold: #c5a059;
+        --gold-light: #fdfaf3;
+        --gold-glow: rgba(197, 160, 89, 0.2);
+        --slate-dark: #1e293b;
+        --slate-light: #f8fafc;
+        --card-radius: 24px;
+    }
+
+    .dashboard-shell {
+        max-width: 100%;
+        margin: 0 auto;
+        padding-top: 0.5rem;
+    }
+
+    /* PREMIUM TABS */
+    .nav-tabs-premium {
+        border: none;
+        gap: 12px;
+        background: rgba(241, 245, 249, 0.8);
+        padding: 8px;
+        border-radius: 20px;
+        display: inline-flex;
+    }
+
+    .nav-tabs-premium .nav-link {
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 8px 20px !important;
+        font-weight: 700 !important;
+        font-size: 11px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+        color: #64748b !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .nav-tabs-premium .nav-link.active {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    /* CONSOLE CARD */
+    .tool-card-premium {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.03);
+        border: 1px solid #f1f5f9;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .form-label-premium {
+        font-size: 11px;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 0.4rem;
+        display: block;
+    }
+
+    .form-control-premium {
+        background: #ffffff;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 0 1.25rem;
+        height: 44px;
+        /* Synchronized height */
+        font-size: 14px;
+        font-weight: 600;
+        color: #0f172a;
+        transition: all 0.2s ease;
+    }
+
+    .form-control-premium:focus {
+        border-color: var(--primary-gold);
+        box-shadow: 0 0 0 4px var(--gold-glow);
+        outline: none;
+    }
+
+    /* THE GOLD POST CARD */
+    .gold-post-card {
+        background: white;
+        border: 1.5px solid var(--primary-gold);
+        border-radius: 14px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 25px -5px rgba(197, 160, 89, 0.1);
+    }
+
+
+    .photo-view-area img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        /* ENSURE NO STRETCHING */
+        transition: transform 1.2s ease;
+    }
+
+    .gold-post-card:hover .photo-view-area img {
+        transform: scale(1.15);
+    }
+
+
+
+
+    .pulse-gold {
+        width: 8px;
+        height: 8px;
+        background: var(--primary-gold);
+        border-radius: 50%;
+        display: inline-block;
+        box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.7);
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.7);
+        }
+
+        70% {
+            box-shadow: 0 0 0 10px rgba(197, 160, 89, 0);
+        }
+
+        100% {
+            box-shadow: 0 0 0 0 rgba(197, 160, 89, 0);
+        }
+    }
+
+    .upload-btn-premium {
+        background: #0f172a;
+        color: white;
+        border: none;
+        padding: 0 1.5rem;
+        height: 44px;
+        /* Synchronized height */
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .upload-btn-premium:hover {
+        background: #1e293b;
+        transform: translateY(-1px);
+    }
+
+    /* FILE INPUT DROP */
+    .file-drop-area {
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        height: 44px;
+        /* Synchronized height */
+        padding: 0 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        pointer-events: none;
+        /* Let clicks pass through to the input */
+    }
+
+    .file-drop-area * {
+        pointer-events: none;
+    }
+
+    .file-input-hidden {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    .table-premium tr {
+        transition: all 0.2s ease;
+    }
+
+    .table-premium tbody tr:hover {
+        background-color: rgba(197, 160, 89, 0.02) !important;
+    }
+
+    .table-premium th {
+        background: #dfdfdf !important;
+        color: #1e293b !important;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.6rem 1.25rem !important;
+        border-bottom: 1.5px solid #cbd5e1 !important;
+        vertical-align: middle !important;
+    }
+
+    .table-premium td {
+        padding: 0.6rem 1.25rem !important;
+        vertical-align: middle !important;
+        font-size: 13px;
+        font-weight: 500;
+        color: #334155;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* APPOINTMENT CARDS */
+    .apt-card-premium {
+        background: #ffffff;
+        border: 1px solid #f1f5f9;
+        border-radius: 20px;
+        padding: 1.5rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .apt-card-premium:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(197, 160, 89, 0.1);
+        border-color: rgba(197, 160, 89, 0.2);
+    }
+
+    .apt-status-badge {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        padding: 0.4rem 1rem;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        background: var(--gold-glow);
+        color: var(--primary-gold);
+    }
+
+    .apt-avatar {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--primary-gold), #F5D18E);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.25rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 8px 16px rgba(197, 160, 89, 0.2);
+    }
+
+    .apt-name {
+        font-size: 16px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 0.25rem;
+    }
+
+    .apt-meta {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 1rem;
+    }
+
+    .apt-purpose {
+        font-size: 13px;
+        color: #475569;
+        line-height: 1.5;
+        margin-bottom: 1.5rem;
+        flex-grow: 1;
+    }
+
+    .btn-dispatch-gold {
+        background: #0f172a;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        width: 100%;
+    }
+
+    .btn-dispatch-gold:hover {
+        background: var(--primary-gold);
+        transform: scale(1.02);
+    }
+
+    /* PREMIUM UPLOADER IN MODAL */
+    .upload-zone-premium {
+        position: relative;
+        background: #f8fafc;
+        border: 2px dashed rgba(197, 160, 89, 0.4);
+        border-radius: 1.25rem;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .upload-zone-premium:hover {
+        border-color: var(--primary-gold);
+        background: rgba(197, 160, 89, 0.04);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(197, 160, 89, 0.08);
+    }
+
+    .upload-icon-wrapper {
+        width: 56px;
+        height: 56px;
+        background: linear-gradient(135deg, var(--primary-gold), #854d0e);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        box-shadow: 0 6px 15px rgba(197, 160, 89, 0.25);
+        color: white;
+        font-size: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .upload-zone-premium:hover .upload-icon-wrapper {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .modal-glass {
+        background: #ffffff !important;
+        border: 1px solid rgba(197, 160, 89, 0.3) !important;
+        box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .btn-submit-gold {
+        background: linear-gradient(135deg, #c5a059 0%, #854d0e 100%) !important;
+        color: white !important;
+        border: none !important;
+        border-radius: 99px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 0 6px 15px rgba(197, 160, 89, 0.25) !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.65rem 2rem !important;
+        margin: 0 auto;
+    }
+
+    .btn-submit-gold:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 10px 25px rgba(197, 160, 89, 0.4) !important;
+        filter: brightness(1.08);
+    }
+
+    .preview-container-gold {
+        position: relative;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        border: 3px solid #ffffff;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1), 0 0 0 2px var(--primary-gold);
+        margin-top: 1rem;
+        display: none;
+    }
+
+    .preview-media-el {
+        width: 100%;
+        max-height: 400px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .remove-media-btn {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(255, 255, 255, 0.9);
+        border: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+        z-index: 10;
+    }
+
+    .remove-media-btn:hover {
+        background: #ef4444;
+        color: white;
+        transform: rotate(90deg);
+    }
+
+    /* ===== RESPONSIVE OVERRIDES ===== */
+    @media (max-width: 991px) {
+        .dashboard-shell {
+            padding: 0.5rem 1rem 3rem !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-shell .d-flex.align-items-center.justify-content-between {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 1.25rem !important;
+        }
+
+        .nav-tabs-premium {
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: row !important;
+            overflow-x: auto !important;
+            white-space: nowrap !important;
+            border-radius: 12px !important;
+        }
+
+        .nav-tabs-premium .nav-item {
+            flex: 1 !important;
+        }
+
+        .nav-tabs-premium .nav-link {
+            width: 100% !important;
+            text-align: center !important;
+            padding: 8px 12px !important;
+        }
+
+        /* Adjust manual dispatch form */
+        .tool-card-premium form .row.g-4 {
+            flex-direction: column !important;
+            gap: 1rem !important;
+        }
+
+        .tool-card-premium form .col-lg-3,
+        .tool-card-premium form .col-lg-4,
+        .tool-card-premium form .col-lg-2 {
+            width: 100% !important;
+        }
+
+        /* Cinematic modal metadata sidebar stack layout */
+        .modal-content.border-0.rounded-4.overflow-hidden.bg-slate-900 .row.g-0 {
+            flex-direction: column !important;
+        }
+
+        .modal-content.border-0.rounded-4.overflow-hidden.bg-slate-900 .col-lg-9,
+        .modal-content.border-0.rounded-4.overflow-hidden.bg-slate-900 .col-lg-3 {
+            width: 100% !important;
+        }
+
+        .modal-content.border-0.rounded-4.overflow-hidden.bg-slate-900 .col-lg-9 {
+            min-height: auto !important;
+            height: 350px !important;
+        }
+
+        .modal-content.border-0.rounded-4.overflow-hidden.bg-slate-900 .col-lg-3 {
+            border-left: none !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+            padding: 1.5rem !important;
+        }
+    }
+
+    /* PREMIUM DYNAMIC SESSION GALLERY CARD */
+    .history-thumb-card {
+        background: #ffffff;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+        position: relative;
+        aspect-ratio: 1;
+        cursor: pointer;
+    }
+
+    .history-thumb-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--primary-gold);
+        box-shadow: 0 12px 28px rgba(197, 160, 89, 0.18);
+    }
+
+    .history-thumb-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .history-thumb-card:hover img {
+        transform: scale(1.08);
+    }
+
+    .history-thumb-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.85) 0%, rgba(15, 23, 42, 0) 60%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 0.75rem 1rem;
+        z-index: 2;
+    }
+
+    .history-thumb-card:hover .history-thumb-overlay {
+        opacity: 1;
+    }
+
+    .history-thumb-date {
+        color: var(--primary-gold);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* LIGHT THEMED IMAGE LIGHTBOX MODAL STYLING */
+    .btn-close-premium-light {
+        position: absolute !important;
+        top: 1.5rem !important;
+        right: 1.5rem !important;
+        background: #ffffff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%231e293b'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e") center/1.2em no-repeat !important;
+        border: 1px solid #cbd5e1 !important;
+        width: 40px !important;
+        height: 40px !important;
+        border-radius: 50% !important;
+        opacity: 0.8 !important;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        z-index: 1060 !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .btn-close-premium-light:hover {
+        background-color: var(--primary-gold) !important;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e") !important;
+        opacity: 1 !important;
+        transform: rotate(90deg) scale(1.05) !important;
+        border-color: var(--primary-gold) !important;
+        box-shadow: 0 0 15px rgba(197, 160, 89, 0.3) !important;
+    }
+
+    .metadata-card-light {
+        background: rgba(197, 160, 89, 0.04) !important;
+        border: 1.5px solid rgba(197, 160, 89, 0.25) !important;
+        border-left: 4px solid var(--primary-gold) !important;
+        border-radius: 12px !important;
+        padding: 0.75rem 1rem !important;
+        transition: all 0.3s ease !important;
+        box-shadow: inset 0 1px 2px rgba(197, 160, 89, 0.05) !important;
+    }
+
+    .metadata-card-light:hover {
+        background: rgba(197, 160, 89, 0.08) !important;
+        border-color: var(--primary-gold) !important;
+        transform: translateX(4px) !important;
+        box-shadow: 0 6px 15px rgba(197, 160, 89, 0.12) !important;
+    }
+
+    /* Django Gallery Pagination matching appointments table */
+    .pagination-premium {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        list-style: none !important;
+    }
+
+    .pagination-premium .page-link {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-width: 42px !important;
+        height: 42px !important;
+        padding: 0 16px !important;
+        border-radius: 12px !important;
+        border: 1px solid #e2e8f0 !important;
+        background: #ffffff !important;
+        color: #475569 !important;
+        font-size: 14px !important;
+        font-weight: 600 !important;
+        text-decoration: none !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .pagination-premium .page-link:hover {
+        background: #f8fafc !important;
+        color: var(--primary-gold) !important;
+        border-color: var(--primary-gold) !important;
+        transform: translateY(-1px) !important;
+    }
+
+    .pagination-premium .page-item.active .page-link {
+        background: var(--primary-gold) !important;
+        border-color: var(--primary-gold) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(197, 160, 89, 0.25) !important;
+    }
+
+    .pagination-premium .page-item.disabled .page-link {
+        opacity: 0.4 !important;
+        cursor: not-allowed !important;
+        pointer-events: none !important;
+        background: #f8fafc !important;
+        border-color: #e2e8f0 !important;
+        color: #94a3b8 !important;
+    }
+
+    /* Premium Back Button Style */
+    .btn-back-gold {
+        width: 34px !important;
+        height: 34px !important;
+        border-radius: 10px !important;
+        border: none !important;
+        background: var(--primary-gold) !important;
+        color: white !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: all 0.3s ease !important;
+        cursor: pointer !important;
+    }
+
+    .btn-back-gold:hover {
+        transform: translateX(-3px) !important;
+        box-shadow: 0 4px 12px rgba(197, 160, 89, 0.3) !important;
+    }
+
+    /* Premium Input System */
+    .input-wrapper {
+        position: relative !important;
+        width: 100% !important;
+    }
+
+    .input-premium-new {
+        width: 100% !important;
+        height: 46px !important;
+        border-radius: 12px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        background: #ffffff !important;
+        color: #1e293b !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+        padding: 0 16px 0 42px !important;
+        outline: none !important;
+        transition: all 0.25s ease !important;
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.02) !important;
+    }
+
+    .input-premium-new:focus {
+        border-color: var(--primary-gold) !important;
+        box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15) !important;
+    }
+
+    .input-icon-left {
+        position: absolute !important;
+        left: 14px !important;
+        top: 50% !important;
+        transform: translateY(-50%) !important;
+        color: #94a3b8 !important;
+        font-size: 16px !important;
+        pointer-events: none !important;
+        transition: color 0.25s ease !important;
+    }
+
+    .input-premium-new:focus ~ .input-icon-left {
+        color: var(--primary-gold) !important;
+    }
+
+    /* Standardized Modal Footer Buttons */
+    .modal-footer .btn {
+        height: 46px !important;
+        font-size: 14px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.05em !important;
+        border-radius: 12px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 0 24px !important;
+        transition: all 0.25s ease !important;
+    }
+
+    .modal-footer .btn-light {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #475569 !important;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+    }
+
+    .modal-footer .btn-light:hover {
+        background: #f8fafc !important;
+        border-color: #94a3b8 !important;
+        color: #1e293b !important;
+        transform: translateY(-1px) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05) !important;
+    }
+</style>
+
+<div class="dashboard-shell px-4">
+
+    <!-- HEADER SECTION -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="text-slate-900 fw-black mb-1"
+                style="font-size: 1.5rem; letter-spacing: -0.02em; text-transform: uppercase;">Photos</h1>
+            <p class="text-slate-500 fw-medium" style="font-size: 14px;">Unified dashboard for official media dispatches
+                and tactical verification.</p>
+        </div>
+
+        {% if request.session.role in 'politician,photographer,politician_staff' or 'photographer' in request.session.module_permissions %}
+        <ul class="nav nav-tabs-premium" id="uploadTabs">
+            <li class="nav-item">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabAppointment">
+                    <i class="bi bi-shield-lock-fill me-2"></i>Active Sessions
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabNormal">
+                    <i class="bi bi-send-fill me-2"></i>Manual Dispatch
+                </button>
+            </li>
+        </ul>
+        {% endif %}
+    </div>
+
+    {% if request.session.role in 'politician,photographer,politician_staff' or 'photographer' in request.session.module_permissions %}
+    <div class="tab-content mb-5">
+        <!-- PROTOCOL SESSIONS (NOW DEFAULT) -->
+        <div class="tab-pane fade show active" id="tabAppointment">
+            <div class="tool-card-premium p-0 overflow-hidden">
+                <!-- Removed empty header block -->
+
+
+<style>
+        .fw-900 {
+            font-weight: 300;
+        }
+
+        .premium-card {
+            background: #ffffff;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: visible;
+        }
+
+        .premium-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            border-color: rgba(197, 160, 89, 0.3);
+        }
+
+        .stat-icon-box {
+            width: 48px;
+            height: 48px;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            transition: all 0.3s ease;
+        }
+
+        .premium-card:hover .stat-icon-box {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .nav-pills-premium {
+            background: #f1f5f9;
+            padding: 0.2rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            gap: 0.2rem;
+        }
+
+        .pill-item {
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        /* NEW PREMIUM ACTIONS */
+        .btn-gold-gradient {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            border: none;
+            color: white !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            font-size: 12px !important;
+            padding: 0.5rem 1.25rem !important;
+        }
+
+        .btn-gold-gradient:hover {
+            transform: translateY(-1px);
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .dropdown-trigger-premium {
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid #e2e8f0;
+            background: white;
+            color: #64748b;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-trigger-premium:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+
+        .dropdown-menu-premium {
+            border: 1px solid rgba(226, 232, 240, 0.8) !important;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+            padding: 0.5rem !important;
+            min-width: 200px !important;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            z-index: 1060 !important;
+        }
+
+        .dropdown-toggle-nocaret::after {
+            display: none !important;
+        }
+
+        .dropdown-item-premium {
+            border-radius: 8px !important;
+            padding: 0.6rem 1rem !important;
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            color: #475569 !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .dropdown-item-premium i {
+            font-size: 1.1rem;
+        }
+
+        .dropdown-item-premium:hover {
+            background: #f8fafc !important;
+            color: #C5A059 !important;
+        }
+
+        .dropdown-item-premium.text-danger:hover {
+            background: #fef2f2 !important;
+            color: #dc2626 !important;
+        }
+
+        .pill-item {
+            border-radius: 0.5rem;
+            font-size: 11px;
+            font-weight: 300;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .pill-item.active {
+            background: #ffffff;
+            color: var(--theme-primary);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .pill-item:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.5);
+            color: #334155;
+        }
+
+        .appointment-table-card {
+            background: #ffffff;
+            border-radius: 1rem;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .table-premium tr {
+            transition: all 0.2s ease;
+            line-height: 1.2;
+        }
+
+        .table-premium tbody tr:hover {
+            background-color: rgba(var(--gold-rgb), 0.02) !important;
+        }
+
+        .table-premium thead th {
+            padding: 0.5rem 0.4rem !important;
+            font-size: 12px;
+            font-weight: 300;
+            text-transform: uppercase;
+            border-bottom: 1px solid #f1f5f9;
+            white-space: nowrap;
+            background: #dfdfdf;
+        }
+
+        /* Remove DataTables sorting arrows */
+        table.dataTable thead .sorting,
+        table.dataTable thead .sorting_asc,
+        table.dataTable thead .sorting_desc {
+            background-image: none !important;
+        }
+
+        table.dataTable thead th.sorting::before,
+        table.dataTable thead th.sorting::after,
+        table.dataTable thead th.sorting_asc::before,
+        table.dataTable thead th.sorting_asc::after,
+        table.dataTable thead th.sorting_desc::before,
+        table.dataTable thead th.sorting_desc::after {
+            display: none !important;
+            content: none !important;
+        }
+
+        .table-premium tbody td {
+            padding: 0.4rem 0.4rem !important;
+            font-size: 13px;
+            color: #334155;
+            border-bottom: 1px solid #ebebeb;
+            line-height: 1.5;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #ca8a04;
+            border-radius: 10px;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #854d0e;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 99px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .badge-approved {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .badge-pending {
+            background: rgba(197, 160, 89, 0.1);
+            color: var(--gold);
+        }
+
+        .badge-rejected {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+
+        .action-btn {
+            width: 24px;
+            height: 24px;
+            font-size: 11px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #f1f5f9;
+            background: #ffffff;
+            color: #64748b;
+            transition: all 0.2s ease;
+        }
+
+        .action-btn:hover {
+            background: #f8fafc;
+            color: var(--theme-primary);
+            border-color: var(--theme-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .appointment-user-avatar {
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
+            border: 1px solid #C5A059;
+            overflow: hidden;
+            background: #f8fafc;
+        }
+
+        .appointment-user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .appointment-user-avatar-initials {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            font-weight: 600;
+            color: #3b82f6;
+            text-transform: uppercase;
+        }
+
+        /* Appointments table toolbar */
+        .appointment-table-card .dataTables_wrapper>.dt-toolbar,
+        .appointment-table-card .dataTables_wrapper>.d-flex:first-of-type {
+            padding: 14px 16px !important;
+            margin-bottom: 0 !important;
+            border-bottom: 1px solid #eef2f7;
+            background: linear-gradient(180deg, #fafbfc 0%, #ffffff 100%);
+            border-radius: 1rem 1rem 0 0;
+        }
+
+        .appointment-table-card .dataTables_filter label {
+            max-width: 300px;
+        }
+
+        .appointment-table-card .dt-toolbar-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .appointment-table-card .dt-export-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px;
+            background: #f1f5f9;
+            border-radius: 999px;
+        }
+
+        .appointment-table-card .dt-filter-wrap {
+            position: relative;
+        }
+
+        .appointment-table-card .btn-dt-filter {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #c5a059 0%, #a67c2d 100%);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .appointment-table-card .btn-dt-filter:hover,
+        .appointment-table-card .btn-dt-filter.is-open {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(197, 160, 89, 0.4);
+            color: #fff;
+        }
+
+        .appointment-table-card .btn-dt-filter .filter-badge {
+            display: none;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #fff;
+            color: #854d0e;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 18px;
+        }
+
+        .appointment-table-card .btn-dt-filter.has-active-filters .filter-badge {
+            display: inline-block;
+        }
+
+        .appointment-table-card .dt-filter-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1100;
+            width: min(1100px, 95vw);
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #fff;
+            border: 2px solid #c5a059;
+            border-radius: 16px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            padding: 0;
+            display: flex !important;
+            flex-direction: column;
+        }
+
+        .appointment-table-card .dt-filter-panel.d-none {
+            display: none !important;
+        }
+
+        .appointment-table-card .dt-filter-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+
+        .appointment-table-card .dt-filter-panel-title {
+            font-size: 24px;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .appointment-table-card .dt-filter-close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #64748b;
+            cursor: pointer;
+            padding: 0;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease;
+        }
+
+        .appointment-table-card .dt-filter-close-btn:hover {
+            color: #1e293b;
+        }
+
+        .appointment-table-card .dt-filter-content {
+            padding: 28px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .appointment-table-card .dt-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .appointment-table-card .dt-filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+
+        .appointment-table-card .dt-filter-field label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .appointment-table-card .dt-filter-field select,
+        .appointment-table-card .dt-filter-field input {
+            width: 100%;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 10px 14px;
+            font-size: 13px;
+            color: #334155;
+            background: #fff;
+            transition: all 0.2s ease;
+        }
+
+        .appointment-table-card .dt-filter-field .input-premium-new {
+            padding-left: 2.25rem !important;
+        }
+
+        .appointment-table-card .dt-filter-field select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.85rem center;
+            background-size: 1.1em;
+            padding-right: 2.25rem;
+        }
+
+        .appointment-table-card .dt-filter-field select:hover,
+        .appointment-table-card .dt-filter-field input:hover {
+            border-color: #c5a059;
+        }
+
+        .appointment-table-card .dt-filter-field select:focus,
+        .appointment-table-card .dt-filter-field input:focus {
+            outline: none;
+            border-color: #c5a059;
+            box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.15);
+            background: #ffffff;
+        }
+
+        .appointment-table-card .dt-filter-date-range {
+            display: flex;
+            gap: 12px;
+        }
+
+        .appointment-table-card .dt-filter-date-range input {
+            flex: 1;
+        }
+
+        .appointment-table-card .dt-filter-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 0;
+            padding: 20px 28px;
+            border-top: 1px solid #e2e8f0;
+            justify-content: flex-end;
+        }
+
+        .appointment-table-card .dt-filter-actions .btn {
+            padding: 10px 24px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .appointment-table-card .dt-filter-actions .btn-reset {
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #0369a1;
+        }
+
+        .appointment-table-card .dt-filter-actions .btn-reset:hover {
+            background: #0369a1;
+            color: #fff;
+        }
+
+        .appointment-table-card .dt-filter-actions .btn-apply {
+            background: linear-gradient(135deg, #c5a059 0%, #854d0e 100%);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 12px rgba(197, 160, 89, 0.3);
+        }
+
+        .appointment-table-card .dt-filter-actions .btn-apply:hover {
+            box-shadow: 0 6px 16px rgba(197, 160, 89, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .dt-filter-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1099;
+            backdrop-filter: blur(4px);
+            display: none;
+        }
+
+        .dt-filter-overlay.active {
+            display: block;
+        }
+
+        @media (max-width: 767.98px) {
+
+            .appointment-table-card .dataTables_wrapper>.dt-toolbar,
+            .appointment-table-card .dataTables_wrapper>.d-flex:first-of-type {
+                flex-direction: column;
+                align-items: stretch !important;
+                gap: 12px !important;
+            }
+
+            .appointment-table-card .dataTables_filter label {
+                max-width: none;
+            }
+
+            .appointment-table-card .dt-toolbar-actions {
+                justify-content: center !important;
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .appointment-table-card .dataTables_wrapper .dt-buttons,
+            .appointment-table-card .dt-export-group {
+                justify-content: center !important;
+            }
+
+            .appointment-table-card .dt-filter-panel {
+                width: calc(100vw - 32px) !important;
+                max-height: calc(100vh - 40px);
+            }
+
+            .appointment-table-card .dt-filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .appointment-table-card .dt-filter-content {
+                padding: 20px;
+            }
+
+            .appointment-table-card .dt-filter-panel-header {
+                padding: 16px 20px;
+            }
+
+            .appointment-table-card .dt-filter-actions {
+                padding: 16px 20px;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .appointment-table-card .dt-filter-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+
+        .modal-glass {
+            background: #ffffff !important;
+            border: 1px solid rgba(197, 160, 89, 0.3) !important;
+            box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.1), 0 20px 40px -20px rgba(0, 0, 0, 0.1) !important;
+        }
+
+        .btn-submit-gold {
+            background: linear-gradient(135deg, #c5a059 0%, #854d0e 100%) !important;
+            color: white !important;
+            border: none !important;
+            border-radius: 0.75rem !important;
+            font-weight: 700 !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.1em !important;
+            transition: all 0.3s ease !important;
+            box-shadow: 0 8px 15px -4px rgba(197, 160, 89, 0.25) !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            padding: 0.9rem 3rem !important;
+            min-width: 200px;
+            margin: 0 auto;
+        }
+
+        .btn-submit-gold:hover {
+            transform: translateY(-3px) scale(1.01) !important;
+            box-shadow: 0 15px 30px -10px rgba(197, 160, 89, 0.4) !important;
+            filter: brightness(1.1) !important;
+        }
+
+        /* PAGINATION STYLES */
+        .dataTables_wrapper .dataTables_paginate {
+            padding: 1rem !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            border-radius: 8px !important;
+            border: 1px solid #f1f5f9 !important;
+            background: #ffffff !important;
+            color: #64748b !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            padding: 4px 12px !important;
+            margin: 0 2px !important;
+            transition: all 0.2s ease !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: #f8fafc !important;
+            color: var(--theme-primary) !important;
+            border-color: var(--theme-primary) !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: var(--theme-primary) !important;
+            color: white !important;
+            border-color: var(--theme-primary) !important;
+        }
+
+        .dataTables_wrapper .dataTables_info {
+            padding: 1rem !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            color: #94a3b8 !important;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .dataTables_wrapper .dataTables_length {
+            padding: 1rem !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            color: #94a3b8 !important;
+            text-transform: uppercase;
+        }
+
+        .dataTables_wrapper .dataTables_length select {
+            border-radius: 8px;
+            padding: 2px 8px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            outline: none;
+            margin: 0 4px;
+        }
+
+        /* ─── APPOINTMENTS RESPONSIVE ─── */
+        @media (max-width: 991.98px) {
+            /* Header filter row: stack pills and buttons */
+            .premium-card.mb-3 .d-flex.flex-column.flex-lg-row {
+                gap: 0.75rem;
+            }
+
+            /* Pills: scroll horizontally */
+            .nav-pills-premium {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scroll-snap-type: x mandatory;
+                white-space: nowrap;
+                max-width: 100%;
+                padding-bottom: 4px;
+                /* hide scrollbar but keep scroll */
+                scrollbar-width: none;
+            }
+            .nav-pills-premium::-webkit-scrollbar { display: none; }
+
+            .pill-item {
+                flex-shrink: 0;
+                scroll-snap-align: start;
+            }
+
+            .vr.mx-2 { display: none !important; }
+        }
+
+        @media (max-width: 767.98px) {
+            /* Stats row → 2-column grid */
+            .row.g-3.mb-4 .col-md-3 {
+                flex: 0 0 50% !important;
+                max-width: 50% !important;
+            }
+
+            /* Stat card content alignment */
+            .premium-card.p-3.d-flex {
+                gap: 0.75rem !important;
+            }
+
+            /* Action buttons full width */
+            .d-flex.gap-2 .btn-gold-gradient {
+                flex: 1;
+                justify-content: center;
+            }
+
+            /* Table wrapper horizontal scroll with visual cue */
+            .appointment-table-card .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 0 0 1rem 1rem;
+            }
+
+            /* Pagination centers */
+            .dataTables_wrapper .dataTables_paginate {
+                text-align: center !important;
+                padding: 0.75rem !important;
+            }
+
+            .dataTables_wrapper .paginate_button {
+                padding: 3px 8px !important;
+                font-size: 11px !important;
+            }
+
+            /* DataTable info + search stack */
+            .dataTables_wrapper .dt-toolbar {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                gap: 0.75rem !important;
+            }
+
+            .dataTables_wrapper .dataTables_filter {
+                max-width: 100%;
+            }
+
+            .dataTables_wrapper .dataTables_filter label {
+                width: 100%;
+                max-width: none;
+            }
+
+            .dataTables_wrapper .dataTables_filter input {
+                width: 100% !important;
+                box-sizing: border-box;
+            }
+
+            /* Export buttons center */
+            .dt-buttons {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            /* Container padding */
+            .container-fluid.py-3 {
+                padding: 0.75rem !important;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            /* Stats → 1 column */
+            .row.g-3.mb-4 .col-md-3 {
+                flex: 0 0 100% !important;
+                max-width: 100% !important;
+            }
+
+            /* Tighter stat cards */
+            .premium-card.p-3 {
+                padding: 0.65rem !important;
+            }
+
+            .stat-icon-box {
+                width: 38px;
+                height: 38px;
+                font-size: 0.95rem;
+                flex-shrink: 0;
+            }
+
+            /* Header card tighter */
+            .premium-card.mb-3 {
+                padding: 0.75rem !important;
+            }
+
+            /* Pills font */
+            .pill-item { font-size: 11px; }
+
+            /* Table font tighter */
+            .table-premium tbody td {
+                font-size: 11px !important;
+                padding: 0.35rem 0.3rem !important;
+            }
+
+            .table-premium thead th {
+                font-size: 10px !important;
+                padding: 0.4rem 0.3rem !important;
+            }
+        }
+    </style>
+<div class="premium-card mb-3" style="padding: 1rem 1.25rem !important; z-index: 10;">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <h5 class="fw-900 mb-0 text-slate-900">Session Protocol Queue</h5>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="nav-pills-premium" id="photoFilters">
+    <a href="javascript:void(0)" onclick="filterTable('all', this)" class="pill-item active">All</a>
+    <a href="javascript:void(0)" onclick="filterTable('upload', this)" class="pill-item">Upload</a>
+    <a href="javascript:void(0)" onclick="filterTable('not_upload', this)" class="pill-item">Not Upload</a>
+</div>
+
+                <div class="vr mx-2 d-none d-lg-block"></div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="appointment-table-card">
+        <div class="table-responsive">
+            <table class="table table-premium table-hover align-middle mb-0 datatable">
+                <thead>
+                    <tr class="text-uppercase" style="font-weight: 300; font-size: 15px;">
+                        <th style="width: 1%; white-space: nowrap; font-weight: 300;"><input type="checkbox"
+                                class="form-check-input" onclick="toggleAll(this)"></th>
+                        <th class="fw-light" style="width: 1%; white-space: nowrap; font-weight: 300;">
+                            S.No</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300;">User Identity</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300;">Req Location</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300;">Final Location/Time</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300;">Priority</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300;">Connect Via</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300;">Send Date</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300;">Preferred Date</th>
+                        <th class="fw-light" style="white-space: nowrap; font-weight: 300;">Approve Date</th>
+                        
+                        <th class="fw-light text-end" style="white-space: nowrap; font-weight: 300;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="appointmentTableBody">
+                    {% now "Y-m-d" as today %}
+                    {% for a in appointments %}
+                    {% if a.status == "approved" and a.is_past_meeting %}
+                    <tr data-status="{{ a.status }}" data-date="{{ a.visit_date|date:'Y-m-d' }}"
+                        data-sent-date="{{ a.sent_at|date:'Y-m-d' }}"
+                        data-priority="{{ a.priority|default:'low' }}" data-state="{{ a.user.state|default:'' }}"
+                        data-district="{{ a.user.district|default:'' }}"
+                        data-constituency="{{ a.filter_constituency|default:'' }}"
+                        data-party="{{ a.user.party_name|default:'' }}"
+                        data-approve-date="{{ a.visit_date|date:'Y-m-d'|default:'' }}">
+                        <td style="width: 1%; padding: 0.5rem 0.4rem !important;"><input type="checkbox"
+                                class="form-check-input row-check" value="{{a.id}}"></td>
+                        <td style="width: 1%; padding: 0.5rem 0.4rem !important;" class=" text-muted">
+                            {{ forloop.counter }}
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; max-width: 200px;">
+                            <div class="d-flex align-items-center gap-1" style="white-space: nowrap;">
+                                <div class="appointment-user-avatar rounded-circle">
+                                    {% if a.user.profile_photo %}
+                                    <img src="{{ a.user.profile_photo.url }}"
+                                        alt="{{ a.user.first_name }} {{ a.user.last_name }}">
+                                    {% else %}
+                                    <div class="bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle">
+                                        <i class="bi bi-person-fill fs-5"></i>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="text-truncate" style="line-height: 1.2; max-width: 140px;">
+                                    <div class=" text-slate-900" style="font-size: 14px;">
+                                        {{ a.user.first_name }}
+                                        {{ a.user.last_name }}
+                                    </div>
+                                    <small class="text-muted d-block" style="font-size: 12px;">
+                                        {{ a.user.contact_no }}
+                                    </small>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; max-width: 120px;">
+                            <div class="text-muted fw-medium text-truncate"
+                                style="font-size: 13px; line-height: 1.4; max-width: 110px;"
+                                title="{{ a.requested_location|default:'-' }}">
+                                {{ a.requested_location|default:"-" }}
+                            </div>
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; max-width: 140px;">
+                            <div class="text-slate-900 text-truncate" style="font-size: 13px; max-width: 130px;"
+                                title="{{ a.location|default:'-' }}">{{ a.location|default:"-" }}</div>
+                            <div class="text-dark text-truncate"
+                                style="font-size: 12px; opacity: 0.8; max-width: 130px;"
+                                title="{{ a.duration|default:'0' }}m protocol">
+                                {{ a.duration|default:"0" }} minutes
+                            </div>
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important;">
+                            {% if a.priority == 'critical' %}
+                            <span
+                                class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 rounded-pill px-2 py-1"
+                                style="font-size: 12px;">Critical</span>
+                            {% elif a.priority == 'high' %}
+                            <span
+                                class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 rounded-pill px-2 py-1"
+                                style="font-size: 12px;">High</span>
+                            {% elif a.priority == 'medium' %}
+                            <span
+                                class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 rounded-pill px-2 py-1"
+                                style="font-size: 12px;">Medium</span>
+                            {% else %}
+                            <span
+                                class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 rounded-pill px-2 py-1"
+                                style="font-size: 12px;">Low</span>
+                            {% endif %}
+                        </td>
+                        
+                        <td style="padding: 0.5rem 0.4rem !important;">
+                            <span class="text-slate-900" style="font-size: 13px;">{{ a.connect_via|default:"-"|title }}</span>
+                        </td>
+
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; white-space: nowrap;">
+                            {% if a.sent_at %}
+                            <div class=" text-primary" style="font-size: 13px;">
+                                {{ a.sent_at|date:"M d, Y" }}
+                            </div>
+                            <small class="text-muted d-block" style="font-size: 12px;">
+                                {{ a.sent_at|date:"h:i A" }}
+                            </small>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; white-space: nowrap;">
+                            <div class=" text-slate-900" style="font-size: 13px;">
+                                {{ a.requested_visit_date|date:"M d, Y" }}
+                            </div>
+                            <small class="text-muted d-block" style="font-size: 12px;">
+                                Applied: {{ a.visit_date|date:"M d" }}
+                            </small>
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; white-space: nowrap;">
+                            {% if a.approved_at %}
+                            <div class=" text-success" style="font-size: 13px;">{{ a.visit_date|date:"M d, Y" }}</div>
+                            <div class="text-primary" style="font-size: 12px;">{{ a.visit_time|default:"TBD" }}</div>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end" style="width: 1%; white-space: nowrap; padding: 0.5rem 0.75rem 0.5rem 0.25rem !important;">
+    <div class="d-flex justify-content-end gap-1">
+        <button class="btn btn-outline-primary rounded-pill p-0 d-flex align-items-center justify-content-center view-gallery-btn d-none"
+            style="width: 28px; height: 28px; border-width: 1.5px;"
+            data-apt-id="{{ a.id }}"
+            onclick="openHistoryModal('{{ a.id }}', '{{ a.user.first_name|escapejs }} {{ a.user.last_name|escapejs }}')"
+            title="View Session Gallery">
+            <i class="bi bi-images" style="font-size: 14px;"></i>
+        </button>
+
+        <button class="btn btn-gold-premium rounded-pill px-3 py-1 fw-bold"
+            style="font-size: 11px;"
+            onclick="openUploadModal('{{ a.user.contact_no }}', '{{ a.user.first_name|escapejs }} {{ a.user.last_name|escapejs }}', '{{ a.id }}')">
+            <i class="bi bi-camera-fill me-1"></i> Upload
+        </button>
+    </div>
+</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+</div>
+
+            </div>
+        <!-- MANUAL DISPATCH -->
+        <div class="tab-pane fade" id="tabNormal">
+            <div class="tool-card-premium">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <h4 class="text-slate-900 fw-black m-0" style="font-size: 16px; text-transform: uppercase;">Manual
+                        Asset Dispatch</h4>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="pulse-gold"></span>
+                        <span class="text-slate-400 small fw-bold text-uppercase"
+                            style="letter-spacing: 1px; font-size: 10px;">Live Channel</span>
+                    </div>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="upload_type" value="normal">
+                    <div class="row g-4 align-items-end">
+                        <div class="col-lg-3">
+                            <label class="form-label-premium">Target Contact (Mobile)</label>
+                            <input type="text" name="mobile" class="form-control-premium w-100"
+                                placeholder="+91 00000 00000" required>
+                        </div>
+                        <div class="col-lg-3">
+                            <label class="form-label-premium">Primary Assets</label>
+                            <div class="position-relative">
+                                <div class="file-drop-area">
+                                    <i class="bi bi-camera-fill text-muted"></i>
+                                    <span class="file-name-display text-muted fw-bold small">Upload Photos...</span>
+                                </div>
+                                <input type="file" name="image" class="file-input-hidden" accept="image/*" multiple
+                                    required
+                                    onchange="this.previousElementSibling.querySelector('.file-name-display').innerText = this.files.length > 1 ? this.files.length + ' photos selected' : this.files[0].name">
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <label class="form-label-premium">Contextual Note</label>
+                            <input type="text" name="note" class="form-control-premium w-100"
+                                placeholder="Optional dispatch metadata...">
+                        </div>
+                        <div class="col-lg-2">
+                            <button class="upload-btn-premium" style="background: var(--primary-gold);">
+                                <i class="bi bi-cloud-arrow-up-fill"></i>
+                                Dispatch
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="{% if request.session.role in 'politician,photographer,politician_staff' or 'photographer' in request.session.module_permissions %}d-none{% endif %}">
+    <!-- MEDIA REPOSITORY -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <h4 class="text-slate-900 fw-black m-0" style="font-size: 18px; text-transform: uppercase;">Media Dispatch
+            Repository</h4>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-slate-400 small fw-bold text-uppercase tracking-widest" style="font-size: 11px;">
+                {{ page_obj.paginator.count }} ASSETS LOGGED</span>
+        </div>
+    </div>
+
+    <div class="row g-4" id="galleryGrid">
+        {% for p in page_obj %}
+        <div class="col-6 col-md-4 col-xl-3 gallery-item-wrapper" data-mobile="{{ p.mobile }}"
+            data-note="{{ p.note|default:'' }}" data-uploaded-date="{{ p.created_at|date:'Y-m-d' }}" data-image-id="{{ p.id }}"
+            data-photographer-id="{{ p.photographer.id }}">
+            <!-- IMAGE-ONLY GALLERY CARD -->
+            <div class="gold-post-card position-relative" style="border-radius: 14px; overflow: hidden;">
+                {% if p.photographer.id == request.session.user_id %}
+                <div class="position-absolute top-0 end-0 p-2 z-3 d-flex gap-2">
+                    <button class="btn btn-sm btn-light rounded-circle shadow-sm" style="width: 32px; height: 32px; display:flex; align-items:center; justify-content:center;" onclick="directEdit(event, '{{ p.id }}', '{{ p.mobile }}', '{{ p.note|escapejs }}', '{{ p.image.url }}')">
+                        <i class="bi bi-pencil-fill text-secondary"></i>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light rounded-circle shadow-sm" style="width: 32px; height: 32px; display:flex; align-items:center; justify-content:center;" onclick="confirmDeleteAsset(event, '{{ p.id }}')">
+                        <i class="bi bi-trash-fill text-danger"></i>
+                    </button>
+                </div>
+                {% endif %}
+                <div class="photo-view-area" onclick="openImage(this)" style="aspect-ratio: 1/1; cursor: pointer;">
+                    <img src="{{ p.image.url }}" alt="Dispatch Asset" class="gallery-img-src">
+                </div>
+                <!-- Hidden span needed by JS date grouping -->
+                <span class="display-date-text d-none">{{ p.created_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <div class="tool-card-premium p-5 border-dashed">
+                <i class="bi bi-camera-fill text-slate-200 mb-4" style="font-size: 80px;"></i>
+                <h5 class="text-slate-400 fw-black">Repository Empty</h5>
+                <p class="text-slate-300">Awaiting first tactical media dispatch.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- PAGINATION -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="d-flex justify-content-center mt-5 pt-4">
+        <nav>
+            <ul class="pagination pagination-premium border-0">
+                <!-- Previous Page Button -->
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                        &lsaquo; Prev
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link" aria-label="Previous">
+                        &lsaquo; Prev
+                    </span>
+                </li>
+                {% endif %}
+
+                <!-- Page Numbers -->
+                {% for num in page_obj.paginator.page_range %}
+                {% if num >= page_obj.number|add:'-2' and num <= page_obj.number|add:'2' %}
+                <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+
+                <!-- Next Page Button -->
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Next">
+                        Next &rsaquo;
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link" aria-label="Next">
+                        Next &rsaquo;
+                    </span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+
+</div>
+
+<!-- IMAGE PREVIEW MODAL -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content border-0 rounded-4 overflow-hidden modal-glass shadow-2xl">
+            <div class="modal-body p-0 position-relative">
+                <!-- Premium Light Close Button -->
+                <button type="button" class="btn-close-premium-light" data-bs-dismiss="modal"></button>
+
+                <div class="row g-0">
+                    <!-- Image View (Light Frosted Theme Background with Ambient Blurred Backdrop) -->
+                    <div class="col-lg-9 d-flex align-items-center justify-content-center p-0 position-relative overflow-hidden"
+                        style="min-height: 75vh; border-right: 1px solid rgba(197, 160, 89, 0.2); background: #fdfaf3;">
+                        <!-- Ambient Blurred Backdrop -->
+                        <div id="previewImgBlur" class="position-absolute" style="top: -20px; left: -20px; right: -20px; bottom: -20px; background-size: cover; background-position: center; filter: blur(30px) brightness(0.97); opacity: 0.35; z-index: 1;"></div>
+                        <!-- Actual framed image -->
+                        <img id="previewImg" class="img-fluid position-relative"
+                            style="width: 100%; height: 100%; min-height: 75vh; max-height: 75vh; object-fit: cover; z-index: 2;">
+                    </div>
+
+                    <!-- Metadata Panel (Light Theme Gold) -->
+                    <div class="col-lg-3 p-4 p-xl-5 d-flex flex-column"
+                        style="background: #fdfaf3 !important; border-left: 1px solid rgba(197, 160, 89, 0.2);">
+                        <div class="mb-auto">
+
+                            <h4 class="text-slate-900 fw-black mb-3"
+                                style="font-size: 22px; letter-spacing: -0.02em; line-height: 1.2;">Uploaded Image</h4>
+                            <p class="text-slate-600 small mb-5" style="line-height: 1.6; font-size: 13px;"
+                                id="modalPhotoNote">
+                                This image has been uploaded and logged within the session repository.</p>
+
+                            <div class="d-flex flex-column gap-3">
+                                <!-- Linked Appointment Card (Dynamic) -->
+                                <div class="metadata-card-light" id="modalAptCard" style="display: none;">
+                                    <label class="text-slate-400 fw-bold small text-uppercase d-block mb-1"
+                                        style="font-size: 9px; letter-spacing: 1px;">Appointment Objective</label>
+                                    <span class="text-slate-800 fw-bold small d-block" style="font-size: 13px;"
+                                        id="modalAptPurpose">General Inquiry</span>
+                                    <span class="badge bg-gold-glow text-primary-gold fw-bold mt-1"
+                                        style="font-size: 10px; color: #1e293b;" id="modalAptIdBadge">APT ID: #N/A</span>
+                                </div>
+
+                                <!-- Contact Card (Dynamic) -->
+                                <div class="metadata-card-light" id="modalContactCard" style="display: none;">
+                                    <label class="text-slate-400 fw-bold small text-uppercase d-block mb-1"
+                                        style="font-size: 9px; letter-spacing: 1px;">User Details</label>
+                                    <span class="text-slate-800 fw-bold small d-block" style="font-size: 13px;"
+                                        id="modalSubjectName">Test User</span>
+                                    <small class="text-muted d-block mt-1" id="modalSubjectMobile"
+                                        style="font-size: 11px;">+91 7225812110</small>
+                                </div>
+
+                                <div class="metadata-card-light">
+                                    <label class="text-slate-400 fw-bold small text-uppercase d-block mb-1"
+                                        style="font-size: 9px; letter-spacing: 1px;">Appointment Date</label>
+                                    <span class="text-slate-800 fw-bold small" style="font-size: 13px;"
+                                        id="modalPhotoDate">N/A</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 pt-4" style="border-top: 1px solid rgba(197, 160, 89, 0.2);">
+                            <div class="d-flex flex-column gap-2">
+                                <a id="downloadBtn" class="btn btn-submit-gold py-3 hover-lift w-100"
+                                    style="font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; border-radius: 12px !important;"
+                                    download>
+                                    <!-- <i class="bi bi-cloud-arrow-down-fill me-2"></i> -->
+                                    Download
+                                </a>
+                                <div id="editActionsContainer" class="d-flex gap-2 w-100 mt-2 d-none">
+                                    <button type="button" id="editImageBtn" class="btn btn-outline-secondary flex-fill" style="border-radius: 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 44px;" onclick="openEditModal()">
+                                        <i class="bi bi-pencil-square"></i> EDIT
+                                    </button>
+                                    <button type="button" class="btn btn-outline-danger flex-fill" style="border-radius: 12px; font-size: 12px; font-weight: 700; text-transform: uppercase; display: flex; align-items: center; justify-content: center; gap: 0.5rem; height: 44px;" onclick="openDeleteModal()">
+                                        <i class="bi bi-trash-fill"></i> DELETE
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- APPOINTMENT UPLOAD MODAL -->
+<div class="modal fade" id="aptUploadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg modal-glass rounded-4 overflow-hidden">
+            <div class="modal-header border-0 bg-transparent py-3 px-4">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-back-gold" data-bs-dismiss="modal">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h4 class="modal-title mb-0 text-slate-900" style="font-size: 18px; font-weight: 700;">Dispatch Session Asset</h4>
+                        <p class="text-muted small mb-0">Capture or upload official media verification.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4 p-3 rounded-3 bg-light border">
+                        <div class="apt-avatar mb-0" style="width: 40px; height: 40px; font-size: 1rem;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark" id="modalTargetName" style="font-size: 15px;">Target Name
+                            </div>
+                            <small class="text-muted" id="modalTargetMobile">+91 00000 00000</small>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="mobile" id="modalMobileInput">
+                    <input type="hidden" name="upload_type" value="normal">
+                    <input type="hidden" id="modalAptId">
+
+                    <div class="mb-4">
+                        <label class="form-label-premium">Photo Attachment</label>
+                        <div class="upload-zone-premium" onclick="document.getElementById('modalFileInput').click()">
+                            <div id="modalUploadPrompt">
+                                <div class="upload-icon-wrapper">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Click to Capture/Upload</h6>
+                                <p class="text-muted small mb-0">Official asset documentation</p>
+                            </div>
+                            <div id="modalFilePreview" class="preview-container-gold">
+                                <button type="button" class="remove-media-btn" id="modalRemoveMedia">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                                <img id="modalPreviewImg" class="preview-media-el">
+                            </div>
+                            <input type="file" name="image" id="modalFileInput" class="d-none" accept="image/*" multiple
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label-premium">Dispatch Note</label>
+                        <input type="text" name="note" id="modalNoteInput" class="form-control-premium w-100"
+                            placeholder="Optional context...">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-between gap-3">
+                    <button type="button" class="btn btn-light flex-grow-1"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-submit-gold flex-grow-1"
+                        onclick="prepareUpload(event, this.form)">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- EDIT ASSET MODAL -->
+<div class="modal fade" id="editAssetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg modal-glass rounded-4 overflow-hidden">
+            <div class="modal-header border-0 bg-transparent py-3 px-4">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-back-gold" data-bs-dismiss="modal">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h4 class="modal-title mb-0 text-slate-900" style="font-size: 18px; font-weight: 700;">Edit Dispatch Asset</h4>
+                        <p class="text-muted small mb-0">Modify target contact and replacement image.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editAssetForm" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body p-4">
+                    <div class="mb-4 text-center">
+                        <img id="editAssetPreview" style="max-height: 180px; border-radius: 12px; border: 2px solid #e2e8f0;">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-premium">Target Contact (Mobile)</label>
+                        <div class="input-wrapper">
+                            <input type="text" name="mobile" id="editMobileInput" class="input-premium-new" style="background-color: #f8fafc; color: #94a3b8; cursor: not-allowed;" readonly required>
+                            <i class="bi bi-telephone input-icon-left"></i>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label-premium">Replace Asset (Optional)</label>
+                        <div class="upload-zone-premium" onclick="document.getElementById('editFileInput').click()" style="padding: 1.5rem 1rem;">
+                            <div id="editUploadPrompt">
+                                <div class="mb-2">
+                                    <i class="bi bi-cloud-arrow-up" style="font-size: 2.5rem; color: #c8952b;"></i>
+                                </div>
+                                <h6 class="fw-bold text-dark mb-1">Add Image</h6>
+                            </div>
+                            <div id="editFilePreview" class="preview-container-gold" style="display: none; position: relative;">
+                                <button type="button" class="remove-media-btn" id="editRemoveMedia" onclick="resetEditFileInput(event)">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                                <img id="editFilePreviewImg" class="preview-media-el" style="max-height: 120px; object-fit: contain;">
+                            </div>
+                            <input type="file" name="image" id="editFileInput" class="d-none" accept="image/*" onchange="previewEditFile(this)">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-between gap-3">
+                    <button type="button" class="btn btn-light flex-grow-1"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-submit-gold flex-grow-1">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- SESSION HISTORY MODAL -->
+<div class="modal fade" id="historyModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg modal-glass rounded-4 overflow-hidden">
+            <div class="modal-header border-0 bg-transparent py-3 px-4">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-back-gold" data-bs-dismiss="modal">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h4 class="modal-title mb-0 text-slate-900" style="font-size: 18px; font-weight: 700;">Session Gallery</h4>
+                        <small class="text-muted fw-bold" id="historyTargetName">Target Name</small>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4" style="background: #fdfaf3 !important;">
+                <div id="historyGallery" class="row g-4">
+                    <!-- Images will be injected here -->
+                </div>
+                <div id="historyEmpty" class="text-center py-5 d-none">
+                    <div class="tool-card-premium p-5 border-dashed" style="background: transparent;">
+                        <i class="bi bi-camera-fill text-slate-300 mb-3" style="font-size: 48px;"></i>
+                        <h6 class="text-slate-400 fw-black">No Session Assets</h6>
+                        <p class="text-slate-500 small mb-0">No media dispatches have been registered for this target
+                            session.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DELETE ASSET MODAL -->
+<div class="modal fade" id="deleteAssetModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content border-0 shadow-lg modal-glass rounded-4 overflow-hidden">
+            <div class="modal-header border-0 bg-transparent py-3 px-4">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn-back-gold" data-bs-dismiss="modal">
+                        <i class="bi bi-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h4 class="modal-title mb-0 text-slate-900" style="font-size: 18px; font-weight: 700;">Delete Asset</h4>
+                        <p class="text-muted small mb-0">Confirm permanent removal.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="deleteAssetForm">
+                {% csrf_token %}
+                <div class="modal-body p-4 text-center">
+                    <i class="bi bi-exclamation-triangle-fill text-danger mb-3" style="font-size: 48px;"></i>
+                    <h5 class="fw-bold text-dark">Are you sure?</h5>
+                    <p class="text-muted small mb-0">This action cannot be undone. The dispatch asset will be permanently removed.</p>
+                </div>
+                <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-between gap-3">
+                    <button type="button" class="btn btn-light flex-grow-1"
+                        data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger flex-grow-1">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openImage(param, noteText, dateText, passedImageId, passedMobile, passedPhotographerId) {
+        let imgUrl = "";
+        let note = "";
+        let displayDate = "";
+        let imageId = "";
+        let mobile = "";
+        let photographerId = "";
+
+        if (typeof param === 'string') {
+            imgUrl = param;
+            note = noteText || "";
+            displayDate = dateText || "N/A";
+            imageId = passedImageId || "";
+            mobile = passedMobile || "";
+            photographerId = passedPhotographerId || "";
+        } else {
+            // It is an element (this)
+            const card = param.closest('.gallery-item-wrapper');
+            imgUrl = card.querySelector('.gallery-img-src').src;
+            note = card.dataset.note || "";
+            displayDate = card.querySelector('.display-date-text').innerText;
+            imageId = card.dataset.imageId || "";
+            mobile = card.dataset.mobile || "";
+            photographerId = card.dataset.photographerId || "";
+        }
+        
+        // Store on modal for edit logic
+        const modal = document.getElementById('imageModal');
+        modal.dataset.currentImageId = imageId;
+        modal.dataset.currentMobile = mobile;
+        modal.dataset.currentNote = note;
+        modal.dataset.currentImgUrl = imgUrl;
+
+        // Set form actions if present
+        const deleteForm = document.getElementById('deleteAssetForm');
+        if (deleteForm && imageId) {
+            deleteForm.action = `/photographer-dashboard/delete/${imageId}/`;
+        }
+
+        // Dynamically toggle Edit/Delete actions based on ownership
+        const isUploader = (photographerId == "{{ request.session.user_id }}");
+        const editActions = document.getElementById('editActionsContainer');
+        if (editActions) {
+            if (isUploader) {
+                editActions.classList.remove('d-none');
+            } else {
+                editActions.classList.add('d-none');
+            }
+        }
+
+        // Check if history modal is open and hide it
+        const historyModalEl = document.getElementById('historyModal');
+        const historyModalInstance = bootstrap.Modal.getInstance(historyModalEl);
+        if (historyModalInstance && historyModalEl.classList.contains('show')) {
+            const nameText = document.getElementById('historyTargetName').innerText;
+            const matchAptId = nameText.match(/ID: #(\d+)/);
+            const aptId = matchAptId ? matchAptId[1] : "";
+            const targetName = nameText.split(' | ')[0];
+            
+            historyModalReturnContext = { id: aptId, name: targetName };
+            historyModalInstance.hide();
+        }
+
+        document.getElementById('previewImg').src = imgUrl;
+        document.getElementById('downloadBtn').href = imgUrl;
+        const blurEl = document.getElementById('previewImgBlur');
+        if (blurEl) {
+            blurEl.style.backgroundImage = `url('${imgUrl}')`;
+        }
+
+        const cleanNote = note.replace(/\[[^\]]+\]/g, '').trim();
+        document.getElementById('modalPhotoNote').innerText = cleanNote || "No dispatch note was provided with this uploaded asset.";
+        document.getElementById('modalPhotoDate').innerText = displayDate || "N/A";
+
+        // Parse Linked Appointment ID if present
+        const match = note.match(/\[APTID:(\d+)\]/);
+        const aptCard = document.getElementById('modalAptCard');
+        const contactCard = document.getElementById('modalContactCard');
+
+        if (match && appointmentMap[match[1]]) {
+            const aptDetails = appointmentMap[match[1]];
+
+            // Populate Appointment Card
+            document.getElementById('modalAptPurpose').innerText = aptDetails.purpose || "General Session";
+            document.getElementById('modalAptIdBadge').innerText = "APT ID: #" + match[1];
+            aptCard.style.setProperty('display', 'block', 'important');
+
+            // Populate Contact/Subject Card
+            if (aptDetails.subject_name) {
+                document.getElementById('modalSubjectName').innerText = aptDetails.subject_name;
+                document.getElementById('modalSubjectMobile').innerText = aptDetails.mobile || "N/A";
+                contactCard.style.setProperty('display', 'block', 'important');
+            } else {
+                contactCard.style.setProperty('display', 'none', 'important');
+            }
+        } else {
+            aptCard.style.setProperty('display', 'none', 'important');
+            contactCard.style.setProperty('display', 'none', 'important');
+        }
+
+        new bootstrap.Modal(document.getElementById('imageModal')).show();
+    }
+    
+    function openEditModal() {
+        const modal = document.getElementById('imageModal');
+        const imageId = modal.dataset.currentImageId;
+        const mobile = modal.dataset.currentMobile;
+        const note = modal.dataset.currentNote;
+        const imgUrl = modal.dataset.currentImgUrl;
+        
+        if (!imageId) return;
+        
+        document.getElementById('editAssetForm').action = `/photographer-dashboard/edit/${imageId}/`;
+        document.getElementById('editMobileInput').value = mobile;
+        const noteInput = document.getElementById('editNoteInput');
+        if (noteInput) {
+            noteInput.value = note;
+        }
+        document.getElementById('editAssetPreview').src = imgUrl;
+        
+        // Reset file input and preview inside the edit modal
+        resetEditFileInput();
+        
+        // Hide image modal, show edit modal
+        isModalTransitioning = true;
+        bootstrap.Modal.getInstance(modal).hide();
+        new bootstrap.Modal(document.getElementById('editAssetModal')).show();
+    }
+    
+    function openDeleteModal() {
+        const modal = document.getElementById('imageModal');
+        
+        // Hide image modal, show delete modal
+        isModalTransitioning = true;
+        if (modal) {
+            const instance = bootstrap.Modal.getInstance(modal);
+            if (instance) instance.hide();
+        }
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteAssetModal'));
+        deleteModal.show();
+    }
+    
+    let historyModalReturnContext = null;
+    let isModalTransitioning = false;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const imageModalEl = document.getElementById('imageModal');
+        if (imageModalEl) {
+            imageModalEl.addEventListener('hidden.bs.modal', function () {
+                if (historyModalReturnContext && !isModalTransitioning) {
+                    openHistoryModal(historyModalReturnContext.id, historyModalReturnContext.name);
+                    historyModalReturnContext = null;
+                }
+                isModalTransitioning = false;
+            });
+        }
+
+        const deleteForm = document.getElementById('deleteAssetForm');
+        if (deleteForm) {
+            deleteForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const actionUrl = this.action;
+                const imageIdMatch = actionUrl.match(/\/delete\/(\d+)\//);
+                const imageId = imageIdMatch ? imageIdMatch[1] : null;
+                
+                fetch(actionUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Close delete modal
+                        const deleteModalInstance = bootstrap.Modal.getInstance(document.getElementById('deleteAssetModal'));
+                        if (deleteModalInstance) deleteModalInstance.hide();
+                        
+                        // Remove from main gallery grid
+                        if (imageId) {
+                            const gridItem = document.querySelector(`.gallery-item-wrapper[data-image-id="${imageId}"]`);
+                            if (gridItem) gridItem.remove();
+                        }
+                        
+                        // Re-evaluate buttons
+                        const galleryItems = document.querySelectorAll('.gallery-item-wrapper');
+                        const viewButtons = document.querySelectorAll('.view-gallery-btn');
+                        const uploadedIds = new Set();
+                        galleryItems.forEach(item => {
+                            const note = item.dataset.note || "";
+                            const match = note.match(/\[APTID:(\d+)\]/);
+                            if (match) uploadedIds.add(match[1]);
+                        });
+                        viewButtons.forEach(btn => {
+                            if (!uploadedIds.has(btn.dataset.aptId)) {
+                                btn.classList.add('d-none');
+                            }
+                        });
+
+                        // If it was opened from history modal, refresh it
+                        if (historyModalReturnContext) {
+                            openHistoryModal(historyModalReturnContext.id, historyModalReturnContext.name);
+                            new bootstrap.Modal(document.getElementById('historyModal')).show();
+                        }
+                        
+                        historyModalReturnContext = null;
+                        
+                        // Re-group main gallery
+                        groupGalleryByDate();
+
+                    } else {
+                        alert('Failed to delete image. Permission denied or image not found.');
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert('An error occurred while deleting the asset.');
+                });
+            });
+        }
+    });
+    
+    function confirmDeleteAsset(e, id, fromHistory = false, aptId = '', aptName = '') {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        document.getElementById('deleteAssetForm').action = `/photographer-dashboard/delete/${id}/`;
+        
+        historyModalReturnContext = fromHistory ? { id: aptId, name: aptName } : null;
+        
+        // Hide history modal if it's open
+        const historyModalEl = document.getElementById('historyModal');
+        const historyModalInstance = bootstrap.Modal.getInstance(historyModalEl);
+        if (historyModalInstance) {
+            historyModalInstance.hide();
+        }
+        
+        // Hide image modal if it's open
+        const imageModalEl = document.getElementById('imageModal');
+        const imageModalInstance = bootstrap.Modal.getInstance(imageModalEl);
+        if (imageModalInstance) {
+            imageModalInstance.hide();
+        }
+        
+        setTimeout(() => {
+            new bootstrap.Modal(document.getElementById('deleteAssetModal')).show();
+        }, 150);
+    }
+    
+    function directEdit(e, id, mobile, note, url) {
+        if (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+        
+        document.getElementById('editAssetForm').action = `/photographer-dashboard/edit/${id}/`;
+        document.getElementById('editMobileInput').value = mobile;
+        const noteInput = document.getElementById('editNoteInput');
+        if (noteInput) {
+            noteInput.value = note;
+        }
+        document.getElementById('editAssetPreview').src = url;
+        
+        // Reset file input and preview inside the edit modal
+        resetEditFileInput();
+        
+        // Hide history modal if it's open
+        const historyModalEl = document.getElementById('historyModal');
+        const historyModalInstance = bootstrap.Modal.getInstance(historyModalEl);
+        if (historyModalInstance) {
+            historyModalInstance.hide();
+        }
+        
+        // Hide image modal if it's open
+        const imageModalEl = document.getElementById('imageModal');
+        const imageModalInstance = bootstrap.Modal.getInstance(imageModalEl);
+        if (imageModalInstance) {
+            imageModalInstance.hide();
+        }
+        
+        // Small delay to allow fade out of previous modals before showing new one
+        setTimeout(() => {
+            new bootstrap.Modal(document.getElementById('editAssetModal')).show();
+        }, 150);
+    }
+
+    function openUploadModal(mobile, name, id) {
+        document.getElementById('modalTargetName').innerText = name;
+        document.getElementById('modalTargetMobile').innerText = mobile;
+        document.getElementById('modalMobileInput').value = mobile;
+        document.getElementById('modalAptId').value = id;
+
+        // Reset modal state
+        document.getElementById('modalFileInput').value = '';
+        document.getElementById('modalNoteInput').value = '';
+        document.getElementById('modalUploadPrompt').classList.remove('d-none');
+        document.getElementById('modalFilePreview').style.display = 'none';
+
+        const previewImg = document.getElementById('modalPreviewImg');
+        if (previewImg) {
+            previewImg.src = '';
+            previewImg.style.display = 'block';
+        }
+        const oldThumbs = document.querySelector('#modalFilePreview .thumbnails-container');
+        if (oldThumbs) oldThumbs.remove();
+
+        new bootstrap.Modal(document.getElementById('aptUploadModal')).show();
+    }
+
+    function prepareUpload(event, form) {
+        const id = document.getElementById('modalAptId').value;
+        const note = document.getElementById('modalNoteInput');
+        if (id) {
+            // Append Appointment ID tag to the note before submission
+            const idTag = "[APTID:" + id + "]";
+            if (!note.value.includes(idTag)) {
+                note.value = (note.value ? note.value + " " : "") + idTag;
+            }
+        }
+    }
+
+    function openHistoryModal(id, name) {
+        document.getElementById('historyTargetName').innerText = name + " | ID: #" + id;
+        const gallery = document.getElementById('historyGallery');
+        const empty = document.getElementById('historyEmpty');
+        gallery.innerHTML = '';
+
+        const items = document.querySelectorAll('.gallery-item-wrapper');
+        const idTag = "[APTID:" + id + "]";
+        let count = 0;
+
+        items.forEach(item => {
+            const itemNote = item.dataset.note || "";
+            if (itemNote.includes(idTag)) {
+                const imgUrl = item.querySelector('.gallery-img-src').src;
+                let displayDate = item.querySelector('.display-date-text').innerText;
+                
+                // Force appointment's approve date if available
+                if (appointmentMap[id] && appointmentMap[id].formatted_date) {
+                    displayDate = appointmentMap[id].formatted_date;
+                }
+                
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-4';
+
+                // Escape note safely
+                const escapedNote = itemNote.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                const imageId = item.dataset.imageId || "";
+                const mobile = item.dataset.mobile || "";
+                const photographerId = item.dataset.photographerId || "";
+                
+                let actionsHtml = "";
+                if (photographerId == "{{ request.session.user_id }}") {
+                    actionsHtml = `
+                        <div class="position-absolute top-0 end-0 p-2 z-3 d-flex gap-2">
+                            <button class="btn btn-sm btn-light rounded-circle shadow-sm" style="width: 28px; height: 28px; display:flex; align-items:center; justify-content:center;" onclick="directEdit(event, '${imageId}', '${mobile}', '${escapedNote}', '${imgUrl}')">
+                                <i class="bi bi-pencil-fill text-secondary" style="font-size: 12px;"></i>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-light rounded-circle shadow-sm" style="width: 28px; height: 28px; display:flex; align-items:center; justify-content:center;" onclick="confirmDeleteAsset(event, '${imageId}', true, '${id}', '${name}')">
+                                <i class="bi bi-trash-fill text-danger" style="font-size: 12px;"></i>
+                            </button>
+                        </div>
+                    `;
+                }
+                
+                col.innerHTML = `
+                    <div class="history-thumb-card position-relative" onclick="openImage('${imgUrl}', '${escapedNote}', '${displayDate}', '${imageId}', '${mobile}', '${photographerId}')">
+                        ${actionsHtml}
+                        <img src="${imgUrl}">
+                        <div class="history-thumb-overlay">
+                            <div class="d-flex align-items-center justify-content-between w-100">
+                                <span class="history-thumb-date">${displayDate}</span>
+                                <i class="bi bi-zoom-in text-white" style="font-size: 14px;"></i>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                gallery.appendChild(col);
+                count++;
+            }
+        });
+
+        if (count === 0) {
+            empty.classList.remove('d-none');
+        } else {
+            empty.classList.add('d-none');
+        }
+
+        new bootstrap.Modal(document.getElementById('historyModal')).show();
+    }
+
+    // PASS APPOINTMENT DATA TO JS (populated for photographer role)
+    let appointmentMap = {
+        {% for apt in appointments %}
+    "{{ apt.id }}": {
+        "date": "{{ apt.visit_date|date:'Y-m-d' }}",
+            "formatted_date": "{{ apt.visit_date|date:'M d, Y' }}",
+                "subject_name": "{{ apt.user.first_name|escapejs }} {{ apt.user.last_name|escapejs }}",
+                    "mobile": "{{ apt.user.contact_no|escapejs }}",
+                        "purpose": "{{ apt.purpose|default:'General Session'|escapejs }}"
+    } {% if not forloop.last %}, {% endif %}
+    {% endfor %}
+    };
+
+    function groupGalleryByDate() {
+        const grid = document.getElementById('galleryGrid');
+        if (!grid) return;
+
+        const items = Array.from(grid.querySelectorAll('.gallery-item-wrapper'));
+        if (items.length === 0) return;
+
+        const groups = {};
+
+        items.forEach(item => {
+            const note = item.dataset.note || "";
+            const uploadedDate = item.dataset.uploadedDate;
+            const match = note.match(/\[APTID:(\d+)\]/);
+
+            let targetDate = uploadedDate;
+            let displayDateText = item.querySelector('.display-date-text').innerText;
+
+            if (match && appointmentMap[match[1]]) {
+                const aptDate = appointmentMap[match[1]].date;
+                if (aptDate && aptDate !== 'None' && aptDate !== '') {
+                    targetDate = aptDate;
+                    displayDateText = appointmentMap[match[1]].formatted_date;
+                    item.querySelector('.display-date-text').innerText = displayDateText;
+                }
+            }
+
+            // Strip ALL bracket tags ([APTID:xx], [REF:...], etc.) from visible note text
+            const noteEl = item.querySelector('.post-description');
+            if (noteEl) {
+                noteEl.innerText = noteEl.innerText.replace(/\[[^\]]+\]/g, '').trim() || "No situational metadata was provided with this official dispatch asset.";
+            }
+
+            if (!groups[targetDate]) {
+                groups[targetDate] = [];
+            }
+            groups[targetDate].push(item);
+        });
+
+        // Sort dates descending
+        const sortedDates = Object.keys(groups).sort((a, b) => new Date(b) - new Date(a));
+
+        // Clear grid
+        grid.innerHTML = '';
+
+        sortedDates.forEach(date => {
+            if (!date || date === 'undefined' || date === 'null') return;
+            // Use local date parts to avoid UTC timezone shifts
+            const parts = date.split('-');
+            const dateObj = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+            if (isNaN(dateObj.getTime())) return;
+
+            const formattedHeader = dateObj.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }).toUpperCase();
+
+            const headerCol = document.createElement('div');
+            headerCol.className = 'col-12 mt-5 mb-2';
+            headerCol.innerHTML = `
+                <div class="d-flex align-items-center gap-3">
+                    <div style="height: 1px; background: linear-gradient(to right, var(--primary-gold), transparent); flex-grow: 1; opacity: 0.4;"></div>
+                    <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-3" style="background: rgba(197,160,89,0.08); border: 1px solid rgba(197,160,89,0.2);">
+                        <i class="bi bi-calendar3" style="color: var(--primary-gold); font-size: 13px;"></i>
+                        <h6 class="fw-black m-0 text-uppercase" style="font-size: 12px; letter-spacing: 2px; color: #1e293b;">${formattedHeader}</h6>
+                    </div>
+                    <div style="height: 1px; background: linear-gradient(to left, var(--primary-gold), transparent); flex-grow: 1; opacity: 0.4;"></div>
+                </div>
+            `;
+            grid.appendChild(headerCol);
+
+            groups[date].forEach(item => {
+                grid.appendChild(item);
+            });
+        });
+    }
+
+    // Sync View Icons on Page Load
+    document.addEventListener('DOMContentLoaded', function () {
+        const galleryItems = document.querySelectorAll('.gallery-item-wrapper');
+        const viewButtons = document.querySelectorAll('.view-gallery-btn');
+
+        const uploadedIds = new Set();
+        galleryItems.forEach(item => {
+            const note = item.dataset.note || "";
+            const match = note.match(/\[APTID:(\d+)\]/);
+            if (match) uploadedIds.add(match[1]);
+        });
+
+        viewButtons.forEach(btn => {
+            if (uploadedIds.has(btn.dataset.aptId)) btn.classList.remove('d-none');
+        });
+
+        // Multiple photo preview logic for active session upload modal
+        const fileInput = document.getElementById('modalFileInput');
+        const uploadPrompt = document.getElementById('modalUploadPrompt');
+        const filePreview = document.getElementById('modalFilePreview');
+        const previewImg = document.getElementById('modalPreviewImg');
+        const removeBtn = document.getElementById('modalRemoveMedia');
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function () {
+                if (this.files && this.files.length > 0) {
+                    uploadPrompt.classList.add('d-none');
+                    filePreview.style.display = 'block';
+
+                    // Remove existing thumbnails container if it exists
+                    const oldThumbs = filePreview.querySelector('.thumbnails-container');
+                    if (oldThumbs) oldThumbs.remove();
+
+                    if (this.files.length === 1) {
+                        const reader = new FileReader();
+                        reader.onload = function (e) {
+                            previewImg.src = e.target.result;
+                            previewImg.style.display = 'block';
+                        };
+                        reader.readAsDataURL(this.files[0]);
+                    } else {
+                        // Multiple files: hide single preview and show thumbnails
+                        previewImg.style.display = 'none';
+
+                        const thumbs = document.createElement('div');
+                        thumbs.className = 'thumbnails-container d-flex flex-wrap gap-2 justify-content-center p-3 mt-2';
+                        filePreview.appendChild(thumbs);
+
+                        const countTitle = document.createElement('div');
+                        countTitle.className = 'w-100 fw-bold text-slate-800 mb-2 small text-uppercase';
+                        countTitle.innerText = `${this.files.length} Photos Selected`;
+                        thumbs.appendChild(countTitle);
+
+                        Array.from(this.files).forEach(file => {
+                            const reader = new FileReader();
+                            reader.onload = function (e) {
+                                const thumb = document.createElement('img');
+                                thumb.src = e.target.result;
+                                thumb.className = 'rounded border shadow-sm';
+                                thumb.style.width = '60px';
+                                thumb.style.height = '60px';
+                                thumb.style.objectFit = 'cover';
+                                thumbs.appendChild(thumb);
+                            };
+                            reader.readAsDataURL(file);
+                        });
+                    }
+                } else {
+                    resetFileInput();
+                }
+            });
+        }
+
+        if (removeBtn) {
+            removeBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                resetFileInput();
+            });
+        }
+
+        function resetFileInput() {
+            if (fileInput) fileInput.value = '';
+            if (uploadPrompt) uploadPrompt.classList.remove('d-none');
+            if (filePreview) filePreview.style.display = 'none';
+            if (previewImg) {
+                previewImg.src = '';
+                previewImg.style.display = 'block';
+            }
+            const thumbs = filePreview ? filePreview.querySelector('.thumbnails-container') : null;
+            if (thumbs) thumbs.remove();
+        }
+
+        function parseDMYDate(dateStr) {
+            if (!dateStr) return null;
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                // parts[0] is DD, parts[1] is MM, parts[2] is YYYY
+                return `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        {% if request.session.role != 'photographer' %}
+        // For regular users: fetch their own appointments to build the date map
+        const userId = "{{ request.session.user_id }}";
+        if (userId) {
+            fetch(`/user-appointment-history/?user_id=${userId}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (Array.isArray(data)) {
+                        data.forEach(apt => {
+                            if (!appointmentMap[apt.id] && apt.visit_date) {
+                                const parsedISO = parseDMYDate(apt.visit_date);
+                                const d = new Date(parsedISO);
+                                appointmentMap[apt.id] = {
+                                    date: parsedISO,
+                                    formatted_date: d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                                    purpose: apt.purpose || "General Session"
+                                };
+                            }
+                        });
+                    }
+                    groupGalleryByDate();
+                })
+                .catch(() => groupGalleryByDate()); // fallback to upload date on error
+        } else {
+            groupGalleryByDate();
+        }
+        {% else %}
+        // For photographers: use server-injected map
+        groupGalleryByDate();
+        {% endif %}
+    
+        // Filtering Logic for Photo Uploads
+        window.currentFilter = 'all';
+        window.filterTable = function(filterType, el) {
+            document.querySelectorAll('#photoFilters .pill-item').forEach(p => p.classList.remove('active'));
+            if (el) el.classList.add('active');
+            window.currentFilter = filterType;
+            const table = $('.datatable').DataTable();
+            table.draw();
+        };
+
+        $.fn.dataTable.ext.search.push(function(settings, data, dataIndex, rowData, counter) {
+            if (window.currentFilter === 'all') return true;
+            var $row = $(settings.aoData[dataIndex].nTr);
+            var hasUpload = !$row.find('.view-gallery-btn').hasClass('d-none');
+            if (window.currentFilter === 'upload') return hasUpload;
+            if (window.currentFilter === 'not_upload') return !hasUpload;
+            return true;
+        });
+
+        // Auto-number S.NO column on draw
+        // Use delegated events to survive DataTables being destroyed/reinitialized
+        $(document).on('draw.dt', '.datatable', function (e, settings) {
+            var api = new $.fn.dataTable.Api(settings);
+            var info = api.page.info();
+            var startIndex = info.start;
+            var i = 1;
+            
+            // Iterate only over the rows currently displayed on this page
+            api.rows({ page: 'current' }).nodes().each(function (row) {
+                var cell = $(row).find('td:eq(1)');
+                if (cell.length) {
+                    cell.html(startIndex + i);
+                    i++;
+                }
+            });
+        });
+        
+        // Trigger an initial draw on window load to ensure it runs after base init
+        $(window).on('load', function() {
+            if ($.fn.dataTable.isDataTable('.datatable')) {
+                $('.datatable').DataTable().draw(false);
+            }
+        });
+    });
+
+    window.resetEditFileInput = function(event) {
+        if (event) {
+            event.stopPropagation();
+            event.preventDefault();
+        }
+        const fileInput = document.getElementById('editFileInput');
+        if (fileInput) fileInput.value = '';
+        
+        const uploadPrompt = document.getElementById('editUploadPrompt');
+        if (uploadPrompt) uploadPrompt.classList.remove('d-none');
+        
+        const filePreview = document.getElementById('editFilePreview');
+        if (filePreview) filePreview.style.display = 'none';
+        
+        const previewImg = document.getElementById('editFilePreviewImg');
+        if (previewImg) previewImg.src = '';
+    };
+
+    window.previewEditFile = function(input) {
+        const uploadPrompt = document.getElementById('editUploadPrompt');
+        const filePreview = document.getElementById('editFilePreview');
+        const previewImg = document.getElementById('editFilePreviewImg');
+        
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                if (uploadPrompt) uploadPrompt.classList.add('d-none');
+                if (filePreview) filePreview.style.display = 'block';
+                if (previewImg) previewImg.src = e.target.result;
+            };
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            window.resetEditFileInput();
+        }
+    };
+</script>
+{% endblock %}

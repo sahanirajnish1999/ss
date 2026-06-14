@@ -1,0 +1,800 @@
+{% extends "website/website_base.html" %}
+{% load static %}
+{% block title %}My Appointments{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/custom.css' %}">
+{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --premium-gold: #c5a059;
+        --premium-gold-dark: #854d0e;
+        --gold-gradient: linear-gradient(135deg, #c5a059 0%, #854d0e 100%);
+        --glass-bg: rgba(255, 255, 255, 0.8);
+        --glass-border: rgba(197, 160, 89, 0.2);
+    }
+
+    .appointments-shell {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .dashboard_text {
+        font-size: 28px !important;
+        font-weight: 100;
+    }
+
+    .location-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px;
+        background: rgba(197, 160, 89, 0.1);
+        color: var(--premium-gold-dark);
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 300;
+        margin-top: 4px;
+    }
+
+    /* Override white header text and dark background from portal base to match admin view */
+    .table-premium thead th {
+        background: #dfdfdf !important;
+        color: #334155 !important;
+    }
+
+    /* Remove alternating blue/white rows from portal base */
+    .datatable tbody tr.odd,
+    .datatable tbody tr.even {
+        background-color: transparent !important;
+    }
+
+    /* DataTable Toolbar & Search Input Styling */
+    .dataTables_wrapper>.dt-toolbar,
+    .dataTables_wrapper>.d-flex:first-of-type {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 16px !important;
+        width: 100%;
+        min-height: 52px;
+        margin-bottom: 0 !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter {
+        float: none !important;
+        text-align: left !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        order: 1;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .dataTables_wrapper .dataTables_filter label {
+        display: flex !important;
+        align-items: center !important;
+        margin: 0 !important;
+        width: 100%;
+        max-width: 320px;
+        font-size: 0 !important;
+    }
+
+    .dataTables_wrapper .dt-search-inner {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 40px;
+        padding: 0 14px 0 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 999px;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dataTables_wrapper .dt-search-inner:focus-within {
+        border-color: #ca8a04;
+        box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.12);
+        background: #fff;
+    }
+
+    .dataTables_wrapper .dt-search-inner>i {
+        font-size: 15px;
+        color: #ca8a04;
+        flex-shrink: 0;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        outline: none !important;
+        margin: 0 !important;
+        padding: 8px 0 !important;
+        width: 100% !important;
+        min-width: 0;
+        font-size: 13px !important;
+        color: #334155;
+        height: 40px;
+        line-height: 40px;
+    }
+
+    /* Pagination Disabled buttons style */
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover,
+    .dataTables_wrapper .dataTables_paginate .paginate_button.disabled:active {
+        opacity: 0.3 !important;
+        cursor: not-allowed !important;
+        pointer-events: none !important;
+        color: #94a3b8 !important;
+    }
+
+    /* ===== RESPONSIVE OVERRIDES ===== */
+    @media (max-width: 991px) {
+        .appointments-shell {
+            padding: 0.5rem 1rem 3rem !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .appointments-shell .d-flex.align-items-center.justify-content-between {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 1rem !important;
+        }
+
+        .appointments-shell h1 {
+            font-size: 20px !important;
+        }
+
+        .btn-premium {
+            width: 100% !important;
+            justify-content: center !important;
+            border-radius: 12px !important;
+            padding: 0.75rem 1.25rem !important;
+            font-size: 13px !important;
+        }
+    }
+</style>
+
+<div class="container-fluid px-4 pt-0 pb-5 appointments-shell">
+
+    <!-- STATS OVERVIEW -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="premium-card p-3 d-flex align-items-center gap-3">
+                <div class="stat-icon-box bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase" style="letter-spacing: 0.1em; font-size: 9px;">Total Appointments</div>
+                    <div class="dashboard_text mb-0 text-slate-900">{{ all_count|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="premium-card p-3 d-flex align-items-center gap-3">
+                <div class="stat-icon-box bg-warning bg-opacity-10 text-warning">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase" style="letter-spacing: 0.1em; font-size: 9px;">Pending Authorization</div>
+                    <div class="dashboard_text mb-0 text-slate-900">{{ pending_count|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="premium-card p-3 d-flex align-items-center gap-3">
+                <div class="stat-icon-box bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase" style="letter-spacing: 0.1em; font-size: 9px;">Approved Visits</div>
+                    <div class="dashboard_text mb-0 text-slate-900">{{ approved_count|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="premium-card p-3 d-flex align-items-center gap-3">
+                <div class="stat-icon-box bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div>
+                    <div class="text-muted small text-uppercase" style="letter-spacing: 0.1em; font-size: 9px;">Today's Dossier</div>
+                    <div class="dashboard_text mb-0 text-slate-900">{{ today_count|default:"0" }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HEADER & FILTERS -->
+    <div class="premium-card mb-3" style="padding: 1rem 1.25rem !important; z-index: 10;">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+                <h5 class="mb-0 text-slate-900 fw-black" style="font-size: 16px; letter-spacing: -0.01em; text-transform: uppercase;">Protocol Schedule</h5>
+                <p class="text-muted extra-small mb-0" style="font-size: 11px;">Review and track the status of your formal appointment requests.</p>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="nav-pills-premium">
+                    <a href="javascript:void(0)" onclick="filterTable('today_received', this)" class="pill-item active">Received Today</a>
+                    <a href="javascript:void(0)" onclick="filterTable('today', this)" class="pill-item">Today's Visits</a>
+                    <a href="javascript:void(0)" onclick="filterTable('pending', this)" class="pill-item">Pending</a>
+                    <a href="javascript:void(0)" onclick="filterTable('approved', this)" class="pill-item">Approved</a>
+                    <a href="javascript:void(0)" onclick="filterTable('rejected', this)" class="pill-item">Rejected</a>
+                    <a href="javascript:void(0)" onclick="filterTable('all', this)" class="pill-item">All</a>
+                </div>
+
+                <div class="vr mx-2 d-none d-lg-block"></div>
+
+                <a href="/request_appointment/" class="btn btn-gold-gradient rounded-pill">
+                    <i class="bi bi-calendar-plus me-2"></i> Request Session
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="appointment-table-card">
+        <div class="table-responsive">
+            <table class="table table-premium table-hover align-middle datatable">
+                <thead>
+                    <tr class="text-uppercase" style="font-size: 15px;">
+                        <th class="fw-light text-center" style="width: 1%; white-space: nowrap; font-weight: 300;">S.No.</th>
+                        <th class="fw-light" style="width: 20%; white-space: nowrap; font-weight: 300;">Target Authority</th>
+                        <th class="fw-light" style="width: 12%; white-space: nowrap; font-weight: 300;">Req. Loc</th>
+                        <th class="fw-light" style="width: 10%; white-space: nowrap; font-weight: 300;">Approve Date/Time</th>
+                        <th class="fw-light" style="width: 12%; white-space: nowrap; font-weight: 300;">Preferred Date</th>
+                        <th class="fw-light" style="width: 10%; white-space: nowrap; font-weight: 300;">Send Date</th>
+                        <th class="fw-light" style="width: 15%; white-space: nowrap; font-weight: 300;">Final Location</th>
+                        <th class="fw-light text-center" style="width: 1%; white-space: nowrap; font-weight: 300;">Status</th>
+                        <th class="fw-light text-end" style="width: 1%; white-space: nowrap; font-weight: 300;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in appointments %}
+                    <tr data-status="{{ a.status }}" data-date="{{ a.visit_date|date:'Y-m-d' }}" data-sent-date="{{ a.sent_at|date:'Y-m-d' }}">
+                        <td class="text-muted text-center" style="width: 1%; padding: 0.5rem 0.4rem !important;">
+                            {{ forloop.counter }}
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; max-width: 200px;">
+                            <div class="d-flex align-items-center gap-1" style="white-space: nowrap;">
+                                <div class="appointment-user-avatar rounded-circle">
+                                    {% if a.politician.profile_photo %}
+                                    <img src="{{ a.politician.profile_photo.url }}"
+                                        alt="{{ a.politician.first_name }} {{ a.politician.last_name }}">
+                                    {% else %}
+                                    <div class="bg-secondary bg-opacity-10 text-secondary d-flex align-items-center justify-content-center w-100 h-100 rounded-circle" style="font-size: 9px; font-weight: 700;">
+                                        {{ a.politician.first_name|slice:":1" }}{{ a.politician.last_name|slice:":1" }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="text-truncate" style="line-height: 1.2; max-width: 140px;">
+                                    <div class="text-slate-900" style="font-size: 13px; font-weight: 300;">
+                                        {{ a.politician.first_name }} {{ a.politician.last_name }}
+                                    </div>
+                                    <small class="text-muted d-block" style="font-size: 10px; font-weight: 300;">
+                                        {{ a.politician.position|upper }}
+                                    </small>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; max-width: 120px;">
+                            <div class="text-muted text-truncate" style="font-size: 13px; line-height: 1.4; max-width: 110px;" title="{{ a.requested_location|default:'-' }}">
+                                {{ a.requested_location|default:"-" }}
+                            </div>
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; white-space: nowrap;">
+                            {% if a.visit_date %}
+                            <div class="text-success" style="font-size: 13px;">
+                                {{ a.visit_date|date:"M d, Y" }}
+                            </div>
+                            <small class="text-muted" style="font-size: 12px;">{{ a.duration|default:"0" }} minutes</small>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; white-space: nowrap;">
+                            <div class="text-slate-900" style="font-size: 13px;">
+                                {{ a.requested_visit_date|date:"M d, Y" }}
+                            </div>
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; white-space: nowrap;">
+                            {% if a.sent_at %}
+                            <div class="text-primary" style="font-size: 13px;">
+                                {{ a.sent_at|date:"M d, Y" }}
+                            </div>
+                            <small class="text-muted d-block" style="font-size: 12px;">
+                                {{ a.sent_at|date:"h:i A" }}
+                            </small>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 0.5rem 0.4rem !important; line-height: 1.2; max-width: 140px;">
+                            <div class="text-slate-900 text-truncate" style="font-size: 13px; max-width: 130px;" title="{{ a.location|default:'-' }}">
+                                {{ a.location|default:"-" }}
+                            </div>
+                            {% if a.visit_time %}
+                            <div class="location-pill" style="font-size: 12px; margin-top: 2px; padding: 2px 6px;">
+                                <i class="bi bi-clock-fill" style="font-size: 11px;"></i> {{ a.visit_time }}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td style="width: 1%; padding: 0.5rem 0.4rem !important;">
+                            <div class="d-flex justify-content-center">
+                                {% if a.status == 'approved' %}
+                                <div class="bg-success bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                                    style="width: 24px; height: 24px; border: 1px solid rgba(40, 167, 69, 0.2);"
+                                    title="Approved">
+                                    <i class="bi bi-flag-fill text-success" style="font-size: 11px;"></i>
+                                </div>
+                                {% elif a.status == 'rejected' %}
+                                <div class="bg-danger bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                                    style="width: 24px; height: 24px; border: 1px solid rgba(220, 53, 69, 0.2);"
+                                    title="Rejected">
+                                    <i class="bi bi-flag-fill text-danger" style="font-size: 11px;"></i>
+                                </div>
+                                {% else %}
+                                <div class="bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center shadow-sm"
+                                    style="width: 24px; height: 24px; background-color: rgba(139, 69, 19, 0.1); border: 1px solid rgba(139, 69, 19, 0.2);"
+                                    title="Pending">
+                                    <i class="bi bi-flag-fill" style="font-size: 11px; color: #8B4513;"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="text-end" style="width: 1%; white-space: nowrap; padding: 0.5rem 0.75rem 0.5rem 0.25rem !important;">
+                            <button class="action-btn text-primary border-primary border-opacity-25 btn-appointment-trigger" title="View Dossier"
+                                data-name="{{ a.politician.first_name|escapejs }} {{ a.politician.last_name|escapejs }}"
+                                data-position="{{ a.politician.position|escapejs }}"
+                                data-profile-photo="{% if a.politician.profile_photo %}{{ a.politician.profile_photo.url }}{% else %}{% static 'images/default_user.png' %}{% endif %}"
+                                data-date="{{ a.visit_date|date:'d M Y'|escapejs }}"
+                                data-time="{% if a.visit_time %}{{ a.visit_time|escapejs }}{% else %}TBD{% endif %}"
+                                data-persons="{{ a.total_persons|escapejs }}" data-status="{{ a.status|escapejs }}"
+                                data-purpose="{{ a.purpose|escapejs }}"
+                                data-location="{{ a.location|default:'-'|escapejs }}"
+                                data-req-location="{{ a.requested_location|default:'-'|escapejs }}"
+                                data-duration="{{ a.duration|default:'0' }}"
+                                data-visitors='[{% for v in a.visitors.all %}{ "id": "{{ v.id }}", "name": "{{ v.name|escapejs }}", "mobile": "{{ v.mobile|escapejs }}", "aadhar_no": "{{ v.aadhar_no|escapejs }}", "designation": "{{ v.designation|default:''|escapejs }}", "location": "{{ v.location|default:''|escapejs }}", "is_allowed": "{{ v.is_allowed }}" }{% if not forloop.last %},{% endif %}{% endfor %}]'>
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- DETAILED MODAL -->
+<style>
+    /* Executive Glassmorphic Dossier - Light Theme */
+    .modal-backdrop.show {
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        background-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .dossier-content {
+        background: rgba(255, 255, 255, 0.95) !important;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(197, 160, 89, 0.4) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 25px 50px -12px rgba(197, 160, 89, 0.15);
+        color: #1e293b;
+        overflow: hidden;
+    }
+
+    .dossier-header {
+        background: linear-gradient(135deg, rgba(197, 160, 89, 0.05) 0%, rgba(255, 255, 255, 0) 100%);
+        border-bottom: 1px solid rgba(197, 160, 89, 0.2);
+        padding: 24px 32px;
+    }
+
+    .dossier-body {
+        padding: 32px;
+    }
+
+    .dossier-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: rgba(30, 41, 59, 0.5);
+        font-weight: 400;
+        margin-bottom: 4px;
+    }
+
+    .dossier-value {
+        font-size: 15px;
+        font-weight: 300;
+        color: #1e293b;
+    }
+
+    .dossier-pill-container {
+        display: flex;
+        gap: 16px;
+        flex-wrap: wrap;
+        background: rgba(0, 0, 0, 0.02);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 24px;
+        margin-bottom: 32px;
+    }
+
+    .dossier-pill {
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .visitor-glass-row {
+        display: flex;
+        align-items: center;
+        padding: 12px 16px;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 10px;
+        margin-bottom: 8px;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .visitor-glass-row:hover {
+        background: rgba(197, 160, 89, 0.03);
+        border-color: rgba(197, 160, 89, 0.3);
+    }
+
+    .visitor-details-grid {
+        display: grid;
+        grid-template-columns: 2fr 1.5fr 1.2fr;
+        gap: 16px;
+        align-items: center;
+        width: 100%;
+    }
+
+    @media (max-width: 768px) {
+        .visitor-details-grid {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+    }
+</style>
+
+<div class="modal fade" id="appointmentModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content dossier-content">
+            <div class="dossier-header d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="dossier-label" style="color: var(--premium-gold); font-weight: 500;">Security Clearance
+                    </div>
+                    <div id="m_status_badge" style="font-weight: 300;">-</div>
+                </div>
+                <div class="text-end d-flex align-items-center justify-content-end gap-3">
+                    <div>
+                        <div class="dossier-label">Target Authority</div>
+                        <div id="m_politician"
+                            style="font-size: 20px; font-weight: 400; letter-spacing: -0.02em; color: #1e293b;">-</div>
+                        <div id="m_position" style="font-size: 12px; color: rgba(30, 41, 59, 0.6); font-weight: 300;">-
+                        </div>
+                    </div>
+                    <div class="position-relative flex-shrink-0">
+                        <img id="m_politician_photo" src="" alt="Authority" class="rounded-circle border shadow-sm"
+                            style="width:56px;height:56px;object-fit:cover;"
+                            onerror="this.classList.add('d-none'); document.getElementById('m_politician_icon').classList.remove('d-none'); document.getElementById('m_politician_icon').classList.add('d-flex');">
+                        <div id="m_politician_icon" class="rounded-circle bg-secondary bg-opacity-10 text-secondary d-none align-items-center justify-content-center"
+                            style="width:56px;height:56px;"><i class="bi bi-person-fill fs-2"></i></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dossier-body">
+                <div class="dossier-label">Meeting Purpose & Objectives</div>
+                <div id="m_purpose" style="font-size: 16px; font-weight: 400; line-height: 1.6; color: #0f172a;">-</div>
+
+                <div class="dossier-pill-container">
+                    <div class="dossier-pill">
+                        <div class="dossier-label">Scheduled Date</div>
+                        <div id="m_date" class="dossier-value">-</div>
+                    </div>
+                    <div class="dossier-pill">
+                        <div class="dossier-label">Reporting Time</div>
+                        <div id="m_time" class="dossier-value">-</div>
+                    </div>
+                    <div class="dossier-pill" style="flex: 2;">
+                        <div class="dossier-label">Final Meeting Location</div>
+                        <div id="m_location" style="font-size: 15px; color: var(--premium-gold); font-weight: 400;">-
+                        </div>
+                    </div>
+                    <div class="dossier-pill"
+                        style="flex: none; display: flex; flex-direction: column; justify-content: center;">
+                        <span class="badge rounded-pill px-3 py-2"
+                            style="background-color: rgba(197, 160, 89, 0.1); color: var(--premium-gold); font-size: 12px; font-weight: 400; border: 1px solid rgba(197, 160, 89, 0.2);">
+                            <i class="bi bi-clock-history me-1"></i> <span id="m_duration">0</span>m Session
+                        </span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="dossier-label mb-0" style="font-size: 12px;">Visitor Manifest</div>
+                    <div class="dossier-label mb-0" style="color: var(--premium-gold); font-weight: 500;"><span
+                            id="m_persons">0</span> Authorized</div>
+                </div>
+
+                <div id="m_visitors_container">
+                    <!-- JS Inject -->
+                </div>
+
+                <div class="mt-4 text-center">
+                    <button type="button" class="btn btn-outline-dark px-5 py-2"
+                        style="border-radius: 20px; font-weight: 400; letter-spacing: 1px; border-color: rgba(0,0,0,0.1);"
+                        data-bs-dismiss="modal">CLOSE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const appointmentColumnFilters = {
+        status: ''
+    };
+
+    let appointmentFilterSearchAttached = false;
+
+    function attachAppointmentFilterSearch() {
+        if (appointmentFilterSearchAttached) return;
+        appointmentFilterSearchAttached = true;
+
+        $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+            const tableNode = settings.nTable;
+            if (!tableNode || !tableNode.closest('.appointment-table-card')) {
+                return true;
+            }
+
+            const api = new $.fn.dataTable.Api(settings);
+            const row = api.row(dataIndex).node();
+            if (!row) return true;
+
+            const f = appointmentColumnFilters;
+            const d = new Date();
+            const today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+            if (f.status) {
+                if (f.status === 'today') {
+                    if (row.getAttribute('data-date') !== today) return false;
+                } else if (f.status === 'today_received') {
+                    if (row.getAttribute('data-sent-date') !== today) return false;
+                } else if (row.getAttribute('data-status') !== f.status) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
+
+    function applyAppointmentTableFilters() {
+        const $table = $('.appointment-table-card table.datatable');
+        if ($table.length && $.fn.DataTable.isDataTable($table[0])) {
+            $table.DataTable().draw();
+        }
+    }
+
+    function filterTable(status, el) {
+        const pills = document.querySelectorAll('.pill-item');
+
+        pills.forEach(p => p.classList.remove('active'));
+        if (el) el.classList.add('active');
+
+        appointmentColumnFilters.status = (status === 'all') ? '' : status;
+        applyAppointmentTableFilters();
+    }
+
+    $(document).ready(function () {
+        var $table = $('.datatable');
+
+        // Destroy global instance created by base template
+        if ($.fn.DataTable.isDataTable($table)) {
+            $table.DataTable().destroy();
+        }
+
+        // Re-initialize to match the design of appointments.html
+        $table.DataTable({
+            pageLength: 10,
+            ordering: true,
+            searching: true,
+            lengthChange: false,
+            autoWidth: false,
+            dom: '<"dt-toolbar d-flex justify-content-between align-items-center mb-3"f>rtip',
+            language: {
+                search: "",
+                searchPlaceholder: "Search...",
+                paginate: {
+                    previous: "‹ Prev",
+                    next: "Next ›"
+                }
+            }
+        });
+
+        // Attach dynamic table filters search
+        attachAppointmentFilterSearch();
+
+        // Listen for draw events to update sequential S.No numbers
+        if ($table.length) {
+            $table.on('draw.dt', function () {
+                let i = 1;
+                const dtApi = $table.DataTable();
+                dtApi.rows({ search: 'applied' }).nodes().each(function (row) {
+                    $(row).find('td:eq(0)').text(i);
+                    i++;
+                });
+            });
+        }
+
+        // Wrap the search input in the same custom container as appointments.html
+        function polishTableToolbar() {
+            const $card = $('.appointment-table-card');
+            if (!$card.length) return;
+
+            const $filter = $card.find('.dataTables_filter');
+            const $input = $filter.find('input');
+            if ($filter.length && $input.length && !$filter.find('.dt-search-inner').length) {
+                $filter.find('label').contents().filter(function () {
+                    return this.nodeType === 3;
+                }).remove();
+                $input.detach();
+                $filter.find('label').append(
+                    $('<div class="dt-search-inner">')
+                        .append('<i class="bi bi-search" aria-hidden="true"></i>')
+                        .append($input)
+                );
+            }
+        }
+
+        setTimeout(polishTableToolbar, 50);
+        setTimeout(polishTableToolbar, 350);
+
+        // Apply initial filter based on URL tab or default today_received
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        if (tab) {
+            const pill = Array.from(document.querySelectorAll('.pill-item')).find(p => p.getAttribute('onclick').includes("'" + tab + "'"));
+            if (pill) filterTable(tab, pill);
+        } else {
+            const defaultPill = Array.from(document.querySelectorAll('.pill-item')).find(p => p.getAttribute('onclick').includes("'today_received'"));
+            if (defaultPill) filterTable('today_received', defaultPill);
+        }
+    });
+
+    document.querySelectorAll('.btn-appointment-trigger').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const d = this.dataset;
+            let visitors = [];
+            try {
+                visitors = JSON.parse(d.visitors);
+            } catch (e) {
+                console.error("Error parsing visitors", e);
+            }
+            viewDetails(
+                d.name, d.position, d.profilePhoto, d.date, d.time, d.persons, d.status, d.purpose, visitors, d.location, d.duration
+            );
+        });
+    });
+
+    function viewDetails(name, position, profilePhoto, date, time, persons, status, purpose, visitors, location, duration) {
+        document.getElementById("m_politician").innerText = name || "-";
+        document.getElementById("m_position").innerText = position || "-";
+        
+        let photoEl = document.getElementById("m_politician_photo");
+        photoEl.src = profilePhoto || "{% static 'images/default_user.png' %}";
+        photoEl.classList.remove('d-none');
+        let iconEl = document.getElementById("m_politician_icon");
+        iconEl.classList.add('d-none');
+        iconEl.classList.remove('d-flex');
+        
+        document.getElementById("m_date").innerText = date || "-";
+        document.getElementById("m_time").innerText = time || "-";
+        document.getElementById("m_persons").innerText = persons || "0";
+        document.getElementById("m_purpose").innerText = purpose || "No specific purpose provided.";
+        document.getElementById("m_location").innerText = location || "TBD";
+        document.getElementById("m_duration").innerText = duration || "0";
+
+        // Status Badge
+        // Status Badge
+        let sHtml = `<div class="d-flex align-items-center gap-2 text-slate-800" style="font-size: 16px;"><i class="bi bi-hourglass-split"></i> <span>PENDING REVIEW</span></div>`;
+        if (status === "approved") sHtml = `<div class="d-flex align-items-center gap-2" style="font-size: 16px; color: #10b981;"><i class="bi bi-check-circle-fill"></i> <span>APPROVED</span></div>`;
+        else if (status === "rejected") sHtml = `<div class="d-flex align-items-center gap-2 text-danger" style="font-size: 16px;"><i class="bi bi-x-circle-fill"></i> <span>REJECTED</span></div>`;
+        document.getElementById("m_status_badge").innerHTML = sHtml;
+
+        // Visitors
+        let vContainer = document.getElementById("m_visitors_container");
+        vContainer.innerHTML = "";
+        if (visitors && visitors.length > 0) {
+            visitors.forEach(v => {
+                let dotColor = v.is_allowed === 'True' ? '#10b981' : '#ef4444';
+
+                let notAllowedMsg = '';
+                if (v.is_allowed !== 'True') {
+                    notAllowedMsg = `<div class="text-danger mt-1" style="font-size: 11px; font-weight: 400; width: 100%;"><i class="bi bi-exclamation-circle-fill"></i>This Visitor is not allow</div>`;
+                }
+
+                vContainer.innerHTML += `
+                <div class="visitor-glass-row" id="visitor-card-${v.id}">
+                    <div style="width: 8px; height: 8px; border-radius: 50%; background-color: ${dotColor}; margin-right: 16px; flex-shrink: 0; box-shadow: 0 0 0 2px rgba(${v.is_allowed === 'True' ? '16, 185, 129' : '239, 68, 68'}, 0.2);"></div>
+                    <div class="flex-grow-1">
+                        <div class="visitor-details-grid">
+                            <div style="min-width: 0;">
+                                <div style="font-size: 14px; font-weight: 500; color: #0f172a; word-break: break-word;">${v.name}</div>
+                                <div style="font-size: 11px; color: rgba(15, 23, 42, 0.5); word-break: break-word;">${v.designation || 'N/A'}</div>
+                            </div>
+                            <div style="min-width: 0;">
+                                <div style="font-size: 12px; color: rgba(15, 23, 42, 0.8);">${v.mobile}</div>
+                                <div style="font-size: 11px; color: rgba(15, 23, 42, 0.5); word-break: break-word;">${v.location || 'N/A'}</div>
+                            </div>
+                            <div style="min-width: 0; font-size: 12px; color: var(--premium-gold); font-weight: 400; word-break: break-word;">
+                                ID: ${v.aadhar_no || 'N/A'}
+                            </div>
+                        </div>
+                        ${notAllowedMsg}
+                    </div>
+                </div>
+                `;
+            });
+        } else {
+            vContainer.innerHTML = `<div class="text-slate-400 py-3" style="font-weight: 400; font-size: 13px;">No authorized visitors listed.</div>`;
+        }
+
+        new bootstrap.Modal(document.getElementById("appointmentModal")).show();
+    }
+
+    function removeVisitorApi(visitorId, btn) {
+        if (!confirm("Are you sure you want to remove this visitor?")) return;
+
+        let fd = new FormData();
+        fd.append("visitor_id", visitorId);
+        fd.append("csrfmiddlewaretoken", "{{ csrf_token }}");
+
+        let originalHtml = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+        btn.disabled = true;
+
+        fetch("/remove-visitor/", {
+            method: "POST",
+            body: fd
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "success") {
+                    let card = document.getElementById("visitor-card-" + visitorId);
+                    let dot = card.querySelector(".me-3 div");
+                    if (dot) dot.style.backgroundColor = "#ef4444";
+
+                    let flexContainer = card.querySelector(".flex-grow-1");
+                    if (flexContainer) {
+                        flexContainer.innerHTML += `<div class="text-danger mt-2" style="font-size: 11px; font-weight: 600;"><i class="bi bi-exclamation-circle-fill"></i> this visitor not allow to visit</div>`;
+                    }
+
+                    btn.closest(".ms-3").remove();
+                } else {
+                    alert("Error removing visitor");
+                    btn.innerHTML = originalHtml;
+                    btn.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Network error");
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            });
+    }
+</script>
+{% endblock %}

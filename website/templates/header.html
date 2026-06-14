@@ -1,0 +1,357 @@
+{% load static %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+
+    :root {
+        --gold-h: 35;
+        --gold-s: 30%;
+        --gold-l: 60%;
+        --theme-primary: hsl(var(--gold-h), var(--gold-s), var(--gold-l));
+    }
+
+    .admin-topbar,
+    .admin-topbar input,
+    .admin-topbar button,
+    .admin-topbar select,
+    .admin-topbar textarea {
+        font-family: "Outfit", "Segoe UI", system-ui, sans-serif !important;
+    }
+
+    .admin-topbar {
+        background: linear-gradient(135deg, hsl(35, 32%, 52%) 0%, hsl(35, 28%, 45%) 100%);
+        color: #fff;
+        height: 4rem;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .admin-topbar .brand-logo {
+        height: 48px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+        transition: transform 0.3s ease;
+    }
+
+    .admin-topbar .brand-logo:hover {
+        transform: scale(1.05);
+    }
+
+    /* ─ Hamburger / icon buttons ─ */
+    .admin-topbar .topbar-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.12);
+        color: #fff;
+        text-decoration: none;
+        position: relative;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .admin-topbar .topbar-icon:hover,
+    .admin-topbar .topbar-icon:focus-visible {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.6);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .admin-topbar .topbar-icon:active {
+        transform: scale(0.94);
+    }
+
+    /* Hamburger icon enlarged */
+    #drawerToggle i {
+        font-size: 1.45rem;
+        line-height: 1;
+    }
+
+    .admin-topbar .profile-img {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 2px solid rgba(255, 255, 255, 0.6);
+    }
+
+    .admin-topbar .notification-badge {
+        position: absolute;
+        top: -4px;
+        right: -4px;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: #f59e0b;
+        color: #1a1a1a;
+        font-size: 10px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 3px;
+        border: 2px solid var(--theme-primary);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .admin-topbar .search-container {
+        width: 100%;
+        max-width: 320px;
+    }
+
+    .admin-topbar .search-input {
+        border-radius: 99px;
+        border: none;
+        padding: 0.55rem 1.2rem 0.55rem 2.75rem;
+        background: rgba(255, 255, 255, 0.15);
+        color: #fff;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        width: 100%;
+        backdrop-filter: blur(8px);
+    }
+
+    .admin-topbar .search-input::placeholder {
+        color: rgba(255, 255, 255, 0.65);
+    }
+
+    .admin-topbar .search-input:focus {
+        background: rgba(255, 255, 255, 0.25);
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+    }
+
+    .admin-topbar .search-icon {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .header-user-info {
+        display: none;
+        text-align: right;
+    }
+
+    @media (min-width: 1200px) {
+        .header-user-info {
+            display: block;
+        }
+    }
+
+    .header-username {
+        font-size: 13px;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.1;
+    }
+
+    .header-user-role {
+        font-size: 10px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.7);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* ─ Mobile tweaks ─ */
+    @media (max-width: 991.98px) {
+        .admin-topbar .brand-logo {
+            height: 38px;
+        }
+
+        /* Hide logout from topbar on mobile (it's in sidebar) */
+        .admin-topbar .topbar-logout-btn {
+            display: none;
+        }
+
+        .admin-topbar .container-fluid {
+            padding-left: 0.75rem;
+            padding-right: 0.75rem;
+        }
+
+        .topbar-left-group {
+            gap: 0.6rem !important;
+        }
+
+        .topbar-right-group {
+            gap: 0.5rem !important;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .admin-topbar {
+            height: 3.75rem;
+        }
+
+        .admin-topbar .topbar-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+        }
+
+        .admin-topbar .brand-logo {
+            height: 34px;
+        }
+    }
+</style>
+
+<header id="mainHeader" class="fixed-top">
+    <div class="admin-topbar">
+        <div class="container-fluid px-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <!-- Left: Logo & Search -->
+                <div class="d-flex align-items-center gap-4 flex-grow-1 topbar-left-group">
+                    <button type="button" id="drawerToggle" class="topbar-icon" title="Toggle Menu"
+                        onclick="window.toggleSidebar && window.toggleSidebar(event)">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <a href="/">
+                        <img src="{% static 'images/logo.png' %}" alt="POI Logo" class="brand-logo">
+                    </a>
+                    <div class="d-none d-lg-block search-container">
+                        <div class="position-relative">
+                            <i
+                                class="bi bi-search position-absolute start-0 top-50 translate-middle-y ms-3 search-icon"></i>
+                            <input type="text" class="search-input" placeholder="Search analytics or documents...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Tools & Profile -->
+                <div class="d-flex align-items-center gap-2 topbar-right-group">
+                    <!-- Premium Clock -->
+                    <div class="header-clock-premium">
+                        <div class="clock-display">
+                            <span id="currentTime" class="time-main">--:--:--</span>
+                            <span id="currentPeriod" class="time-period">--</span>
+                        </div>
+                        <div id="currentDate" class="date-display">Loading...</div>
+                    </div>
+
+                    <style>
+                        .header-clock-premium {
+                            display: none;
+                            flex-direction: column;
+                            align-items: flex-end;
+                            padding: 0 .25rem;
+                            min-width: 140px;
+                            transition: all 0.3s ease;
+                        }
+
+                        @media (min-width: 1300px) {
+                            .header-clock-premium {
+                                display: flex;
+                            }
+                        }
+
+                        .header-clock-premium:hover {
+                            opacity: 0.8;
+                        }
+
+                        .clock-display {
+                            display: flex;
+                            align-items: baseline;
+                            gap: 0.25rem;
+                            color: white;
+                        }
+
+                        .time-main {
+                            font-family: 'JetBrains Mono', 'Courier New', monospace;
+                            font-size: 1.25rem;
+                            font-weight: 800;
+                            line-height: 1;
+                            letter-spacing: -0.02em;
+                        }
+
+                        .time-period {
+                            font-size: 0.75rem;
+                            font-weight: 900;
+                            text-transform: uppercase;
+                            opacity: 0.9;
+                        }
+
+                        .date-display {
+                            font-size: 0.65rem;
+                            font-weight: 700;
+                            color: rgba(255, 255, 255, 0.7);
+                            text-transform: uppercase;
+                            letter-spacing: 0.08em;
+                            margin-top: 0.15rem;
+                        }
+                    </style>
+
+                    <script>
+                        (function () {
+                            function updateClock() {
+                                const now = new Date();
+                                const timeEl = document.getElementById('currentTime');
+                                const periodEl = document.getElementById('currentPeriod');
+                                const dateEl = document.getElementById('currentDate');
+                                if (!timeEl || !dateEl) return;
+
+                                // Format Time
+                                let hours = now.getHours();
+                                const minutes = String(now.getMinutes()).padStart(2, '0');
+                                const seconds = String(now.getSeconds()).padStart(2, '0');
+                                const ampm = hours >= 12 ? 'PM' : 'AM';
+                                hours = hours % 12;
+                                hours = hours ? hours : 12; // the hour '0' should be '12'
+                                const hoursStr = String(hours).padStart(2, '0');
+
+                                if (timeEl.textContent !== `${hoursStr}:${minutes}:${seconds}`) {
+                                    timeEl.textContent = `${hoursStr}:${minutes}:${seconds}`;
+                                }
+                                if (periodEl && periodEl.textContent !== ampm) {
+                                    periodEl.textContent = ampm;
+                                }
+
+                                // Format Date
+                                const dateStr = now.toLocaleDateString('en-GB', {
+                                    day: '2-digit', month: 'long', year: 'numeric'
+                                });
+                                if (dateEl.textContent !== dateStr) {
+                                    dateEl.textContent = dateStr;
+                                }
+                            }
+                            setInterval(updateClock, 1000);
+                            updateClock();
+                        })();
+                    </script>
+
+                    <!-- Actions -->
+                    <a href="/notifications/" class="topbar-icon" title="Notifications">
+                        <i class="bi bi-bell"></i>
+                        <span class="notification-badge" id="notifBadge" style="display: none;">0</span>
+                    </a>
+
+                    <!-- Profile -->
+                    <a href="/my_profile/"
+                        class="d-flex align-items-center gap-3 text-decoration-none hover-opacity-80">
+                        <div class="header-user-info">
+                            <div class="header-username">{{ request.session.name|default:"User Session" }}</div>
+                            <div class="header-user-role">{{ request.session.role|upper|default:"CITIZEN" }}</div>
+                        </div>
+                        <div class="topbar-icon p-0 overflow-hidden">
+                            {% if request.session.profile_photo %}
+                            <img src="{{ request.session.profile_photo }}" alt="Profile"
+                                class="profile-img w-100 h-100">
+                            {% else %}
+                            <i class="bi bi-person-circle" style="font-size: 1.5rem;"></i>
+                            {% endif %}
+                        </div>
+                    </a>
+
+                    <!-- Logout -->
+                    <a href="/logout/" class="topbar-icon" title="Logout">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

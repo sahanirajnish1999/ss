@@ -1,0 +1,284 @@
+{% extends "website/website_base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<link href="{% static 'css/custom.css' %}?v={% now 'U' %}" rel="stylesheet" />
+<style>
+    .contact-container {
+        max-width: 1300px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+        position: relative;
+        background: radial-gradient(circle at 10% 20%, rgba(197, 160, 89, 0.04) 0%, transparent 40%),
+            radial-gradient(circle at 90% 80%, rgba(30, 41, 59, 0.03) 0%, transparent 40%);
+    }
+
+    .hero-title {
+        font-size: 2.25rem;
+        font-weight: 800;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+        color: var(--slate-900);
+        margin-bottom: 1.25rem;
+    }
+
+    .hero-subtitle {
+        font-size: 0.95rem;
+        color: var(--slate-500);
+        font-weight: 400;
+        line-height: 1.6;
+        max-width: 480px;
+    }
+
+    .contact-method-card {
+        background: rgba(255, 255, 255, 0.75);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(226, 232, 240, 0.8);
+        border-radius: 1.25rem;
+        padding: 1.5rem;
+        transition: all var(--transition-normal);
+        cursor: default;
+    }
+
+    .contact-method-card:hover {
+        background: var(--poi-surface);
+        border-color: var(--poi-gold);
+        transform: translateY(-4px);
+        box-shadow: 0 20px 40px -10px rgba(197, 160, 89, 0.12);
+    }
+
+    .icon-box-premium {
+        width: 44px;
+        height: 44px;
+        background: rgba(197, 160, 89, 0.1);
+        color: var(--poi-gold-dark);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 1.25rem;
+        transition: all var(--transition-fast);
+    }
+
+    .contact-method-card:hover .icon-box-premium {
+        background: var(--poi-gold);
+        color: #ffffff;
+        transform: rotate(-8deg);
+    }
+
+    .form-card-premium {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(197, 160, 89, 0.2);
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        box-shadow: 0 40px 80px -20px rgba(15, 23, 42, 0.08), 0 20px 40px -30px rgba(197, 160, 89, 0.08);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .form-card-premium::after {
+        content: '';
+        position: absolute;
+        bottom: -50px;
+        right: -50px;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(circle, rgba(197, 160, 89, 0.04) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    .pulse-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(197, 160, 89, 0.08);
+        color: var(--poi-gold-dark);
+        padding: 6px 14px;
+        border-radius: 0.5rem;
+        font-weight: 800;
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        position: relative;
+        margin-bottom: 1.5rem;
+        border: 1px solid rgba(197, 160, 89, 0.25);
+    }
+
+    .pulse-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--poi-gold-dark);
+        border-radius: 50%;
+        position: relative;
+    }
+
+    .pulse-dot::after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: inherit;
+        border-radius: inherit;
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+            opacity: 0.8;
+        }
+        100% {
+            transform: scale(3.5);
+            opacity: 0;
+        }
+    }
+
+    .social-link-box {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(197, 160, 89, 0.06);
+        color: var(--poi-gold-dark);
+        border-radius: 10px;
+        font-size: 1.2rem;
+        transition: all var(--transition-normal);
+        text-decoration: none;
+        border: 1px solid rgba(197, 160, 89, 0.2);
+    }
+
+    .social-link-box:hover {
+        background: var(--poi-gold);
+        color: #ffffff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(197, 160, 89, 0.25);
+    }
+
+    @media (max-width: 991px) {
+        .contact-container {
+            padding: 1rem 1rem 3rem !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="contact-container">
+    <div class="row g-5 align-items-center pt-2 pb-5">
+
+        <!-- LEFT CONTENT: CINEMATIC TYPOGRAPHY -->
+        <div class="col-xl-5">
+            <div class="pe-xl-5">
+                <div class="pulse-badge">
+                    <div class="pulse-dot"></div>
+                    PROTOCOL STATUS: ONLINE
+                </div>
+                <h1 class="hero-title">Connecting Intelligence with Action.</h1>
+                <p class="hero-subtitle mb-5">Our executive protocol team is standing by to assist with strategic inquiries, partnership proposals, and administrative coordination.</p>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="contact-method-card">
+                            <div class="icon-box-premium">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <div class="text-slate-900 fw-bold mb-1" style="font-size: 14px;">Regional HQ</div>
+                            <div class="text-slate-500 small fw-medium">Hyderabad, Telangana, India</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="contact-method-card">
+                            <div class="icon-box-premium">
+                                <i class="bi bi-envelope-paper-heart-fill"></i>
+                            </div>
+                            <div class="text-slate-900 fw-bold mb-1" style="font-size: 14px;">Official Mail</div>
+                            <div class="text-slate-500 small fw-medium">support@poi.gov.in</div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="contact-method-card d-flex align-items-center gap-4">
+                            <div class="icon-box-premium mb-0">
+                                <i class="bi bi-telephone-outbound-fill"></i>
+                            </div>
+                            <div>
+                                <div class="text-slate-900 fw-bold mb-0" style="font-size: 14px;">Direct Executive Line</div>
+                                <div class="text-slate-500 small fw-medium">+91 90000 00000 (Mon-Fri)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-5 d-flex align-items-center gap-3">
+                    <span class="text-slate-400 small fw-bold text-uppercase tracking-widest" style="font-size: 11px; letter-spacing: 0.1em;">Connect Globally</span>
+                    <div class="d-flex gap-2">
+                        <a href="#" class="social-link-box"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="social-link-box"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="social-link-box"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="social-link-box"><i class="bi bi-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT CONTENT: HIGH-END FORM CARD -->
+        <div class="col-xl-7">
+            <div class="form-card-premium">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="mb-5">
+                        <h3 class="text-slate-900 fw-black mb-1" style="font-size: 1.25rem;">Send a Secure Message</h3>
+                        <p class="text-slate-400 fw-medium small mb-0">Your communication is encrypted and handled with protocol priority.</p>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label-premium">Full Legal Name</label>
+                            <div class="input-wrapper">
+                                <input name="name" class="input-premium-new" placeholder="Full Name" required>
+                                <i class="bi bi-person-badge input-icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-premium">Correspondence Email</label>
+                            <div class="input-wrapper">
+                                <input type="email" name="email" class="input-premium-new" placeholder="Email Address" required>
+                                <i class="bi bi-envelope-at input-icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-premium">Phone Reference</label>
+                            <div class="input-wrapper">
+                                <input name="phone" class="input-premium-new" placeholder="Phone Number">
+                                <i class="bi bi-phone input-icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label-premium">Inquiry Subject</label>
+                            <div class="input-wrapper">
+                                <input name="subject" class="input-premium-new" placeholder="Subject" required>
+                                <i class="bi bi-shield-lock input-icon-left"></i>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label-premium">Message Intelligence</label>
+                            <textarea name="message" rows="4" class="form-control-premium" placeholder="Your Message" required style="min-height: 120px;"></textarea>
+                        </div>
+                        <div class="col-12 pt-2">
+                            <button type="submit" class="btn-premium w-100">
+                                <span>Send Message</span>
+                                <i class="bi bi-send-fill" style="font-size: 0.9rem;"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
